@@ -10,6 +10,7 @@ func unjson<T: Decodable>(_ s: String) throws -> T { try JSONDecoder().decode(T.
 
 extension Store {
     // MARK: accounts
+
     static func decodeAccount(_ r: Row) -> Account {
         Account(id: r["id"], name: r["name"], kind: AccountKind(rawValue: r["kind"]) ?? .checking, onBudget: r["on_budget"], closed: r["closed"],
                 note: r["note"], simplefinID: r["simplefin_id"], ynabID: r["ynab_id"], lastReconciledDate: r["last_reconciled_date"],
@@ -28,6 +29,7 @@ extension Store {
     }
 
     // MARK: groups
+
     static func decodeGroup(_ r: Row) -> CategoryGroup { CategoryGroup(id: r["id"], name: r["name"], order: r["position"], hidden: r["hidden"]) }
 
     static func group(_ id: String, _ db: Database) throws -> CategoryGroup? {
@@ -39,6 +41,7 @@ extension Store {
     }
 
     // MARK: categories
+
     static func decodeCategory(_ r: Row) -> Category {
         let kind: CategoryKind
         switch r["kind"] as String {
@@ -70,6 +73,7 @@ extension Store {
     }
 
     // MARK: payees
+
     static func decodePayee(_ r: Row) -> Payee {
         Payee(id: r["id"], name: r["name"], defaultCategoryID: r["default_category_id"], defaultLocked: r["default_locked"], transferAccountID: r["transfer_account_id"])
     }
@@ -84,6 +88,7 @@ extension Store {
     }
 
     // MARK: assignments and targets
+
     static func assignment(_ categoryID: String, _ month: String, _ db: Database) throws -> Assignment? {
         try Row.fetchOne(db, sql: "SELECT * FROM assignments WHERE category_id = ? AND month = ?", arguments: [categoryID, month])
             .map { Assignment(categoryID: $0["category_id"], month: $0["month"], amount: $0["amount"]) }
@@ -104,6 +109,7 @@ extension Store {
     }
 
     // MARK: transactions
+
     static func decodeTransaction(_ r: Row, splits: [SplitLine]) -> Transaction {
         Transaction(id: r["id"], accountID: r["account_id"], date: r["date"], payeeID: r["payee_id"], categoryID: r["category_id"], memo: r["memo"],
                     amount: r["amount"], cleared: ClearedState(rawValue: r["cleared"]) ?? .uncleared, approved: r["approved"],

@@ -2,7 +2,7 @@ import ArgumentParser
 import CoinboxCore
 import Foundation
 
-func decodeJSON<T: Decodable>(_ type: T.Type, _ text: String) throws -> T {
+func decodeJSON<T: Decodable>(_: T.Type, _ text: String) throws -> T {
     do { return try JSONDecoder().decode(T.self, from: Data(text.utf8)) }
     catch { throw CoinboxError.invalid("couldn't read the JSON as \(T.self): \(error)") }
 }
@@ -40,7 +40,7 @@ enum GroupEntity: CLIEntity {
     static let noun = "category group"
     static func list(_ c: Coinbox) throws -> [CategoryGroup] { try c.categoryGroups() }
     static func get(_ c: Coinbox, _ id: String) throws -> CategoryGroup? { try c.categoryGroup(id: id) }
-    static func putOps(_ c: Coinbox, _ v: CategoryGroup) throws -> [Op] { [.putCategoryGroup(v)] }
+    static func putOps(_: Coinbox, _ v: CategoryGroup) throws -> [Op] { [.putCategoryGroup(v)] }
     static func deleteOps(_ id: String) -> [Op] { [.deleteCategoryGroup(id: id)] }
 }
 
@@ -48,7 +48,7 @@ enum CategoryEntity: CLIEntity {
     static let noun = "category"
     static func list(_ c: Coinbox) throws -> [CoinboxCore.Category] { try c.categories() }
     static func get(_ c: Coinbox, _ id: String) throws -> CoinboxCore.Category? { try c.category(id: id) }
-    static func putOps(_ c: Coinbox, _ v: CoinboxCore.Category) throws -> [Op] { [.putCategory(v)] }
+    static func putOps(_: Coinbox, _ v: CoinboxCore.Category) throws -> [Op] { [.putCategory(v)] }
     static func deleteOps(_ id: String) -> [Op] { [.deleteCategory(id: id)] }
 }
 
@@ -56,7 +56,7 @@ enum PayeeEntity: CLIEntity {
     static let noun = "payee"
     static func list(_ c: Coinbox) throws -> [Payee] { try c.payees() }
     static func get(_ c: Coinbox, _ id: String) throws -> Payee? { try c.payee(id: id) }
-    static func putOps(_ c: Coinbox, _ v: Payee) throws -> [Op] { [.putPayee(v)] }
+    static func putOps(_: Coinbox, _ v: Payee) throws -> [Op] { [.putPayee(v)] }
     static func deleteOps(_ id: String) -> [Op] { [.deletePayee(id: id)] }
 }
 
@@ -64,7 +64,7 @@ enum TransactionEntity: CLIEntity {
     static let noun = "transaction"
     static func list(_ c: Coinbox) throws -> [Transaction] { try c.transactions() }
     static func get(_ c: Coinbox, _ id: String) throws -> Transaction? { try c.transaction(id: id) }
-    static func putOps(_ c: Coinbox, _ v: Transaction) throws -> [Op] { [.putTransaction(v)] }
+    static func putOps(_: Coinbox, _ v: Transaction) throws -> [Op] { [.putTransaction(v)] }
     static func deleteOps(_ id: String) -> [Op] { [.deleteTransaction(id: id)] }
 }
 

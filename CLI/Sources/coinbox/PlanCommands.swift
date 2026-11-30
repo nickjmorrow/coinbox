@@ -40,7 +40,8 @@ struct PlanCommand: ParsableCommand {
     @Argument var month: String
 
     struct Row: Codable { var id: String; var name: String; var assigned: Milliunits; var activity: Milliunits; var available: Milliunits
-                          var underfunded: Milliunits; var cashOverspent: Milliunits; var creditOverspent: Milliunits; var hidden: Bool }
+                          var underfunded: Milliunits; var cashOverspent: Milliunits; var creditOverspent: Milliunits; var hidden: Bool
+    }
     struct Group: Codable { var name: String; var categories: [Row] }
     struct Output: Codable { var month: String; var readyToAssign: Milliunits; var readyToAssignDisplay: String; var cashOverspending: Milliunits; var groups: [Group] }
 

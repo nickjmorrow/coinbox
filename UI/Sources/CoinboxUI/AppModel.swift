@@ -114,7 +114,7 @@ public final class AppModel {
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: UInt64(interval * 1_000_000_000))
                 guard let self else { return }
-                self.reloadIfChanged()
+                reloadIfChanged()
             }
         }
     }

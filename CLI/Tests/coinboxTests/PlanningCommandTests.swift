@@ -1,6 +1,6 @@
+import CoinboxCore
 import Foundation
 import Testing
-import CoinboxCore
 @testable import coinbox
 
 @Suite struct PlanningCommandTests {

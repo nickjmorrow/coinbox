@@ -86,7 +86,7 @@ import Testing
                                          items: [AmazonItem(name: "Dog bed", amount: usd(40), categoryID: "pets"), AmazonItem(name: "Novel", amount: usd(20), categoryID: "books")], tax: usd(4.30))
         try f.c.perform(ops, author: .claude)
         let t = try #require(try f.c.transaction(id: "amz"))
-        #expect(t.categoryID == nil && t.splits.map(\.amount) == [usd(-42.867), usd(-21.433)] && t.splits.reduce(0, { $0 + $1.amount }) == t.amount)
+        #expect(t.categoryID == nil && t.splits.map(\.amount) == [usd(-42.867), usd(-21.433)] && t.splits.reduce(0) { $0 + $1.amount } == t.amount)
         #expect(t.splits.map(\.memo) == ["Dog bed", "Novel"])
         #expect(try f.c.amazonLink(transactionID: "amz")?.orderID == "111-2223334-5556667")
         #expect(try f.summary("2026-01").categories["pets"]?.activity == usd(-42.867))

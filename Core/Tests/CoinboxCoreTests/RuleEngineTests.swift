@@ -105,7 +105,7 @@ import Testing
 }
 
 @Suite struct FriendlyJSONTests {
-    private func decode<T: Decodable>(_ type: T.Type, _ json: String) throws -> T { try JSONDecoder().decode(T.self, from: Data(json.utf8)) }
+    private func decode<T: Decodable>(_: T.Type, _ json: String) throws -> T { try JSONDecoder().decode(T.self, from: Data(json.utf8)) }
 
     @Test func enumsUseATypeKey() throws {
         #expect(try decode(CategoryKind.self, #"{"type":"cardPayment","accountID":"visa"}"#) == .cardPayment(accountID: "visa"))

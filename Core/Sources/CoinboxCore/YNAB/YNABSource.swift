@@ -53,7 +53,7 @@ public struct YNABSource: Sendable {
     private struct OneMonth: Decodable { var month: YNABMonth }
     private struct Transactions: Decodable { var transactions: [YNABTransaction] }
 
-    private func decode<T: Decodable>(_ type: T.Type, _ path: String) async throws -> T {
+    private func decode<T: Decodable>(_: T.Type, _ path: String) async throws -> T {
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
         do { return try decoder.decode(Wrapper<T>.self, from: try await fetcher.get(path)).data }

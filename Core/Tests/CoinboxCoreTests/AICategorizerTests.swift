@@ -7,7 +7,7 @@ private final class Canned: CategorizerModel, @unchecked Sendable {
     var answers: [String: (String, String)]
     var prompts: [String] = []
     init(_ answers: [String: (String, String)]) { self.answers = answers }
-    func complete(system: String, user: String, schema: [String: Any]) async throws -> Data {
+    func complete(system _: String, user: String, schema _: [String: Any]) async throws -> Data {
         prompts.append(user)
         let results = answers.map { "{\"id\":\"\($0.key)\",\"category\":\"\($0.value.0)\",\"confidence\":\"\($0.value.1)\"}" }
         return Data("{\"results\":[\(results.joined(separator: ","))]}".utf8)

@@ -1,6 +1,6 @@
+import CoinboxCore
 import Foundation
 import Testing
-import CoinboxCore
 @testable import coinbox
 
 private func opCount(_ c: Coinbox) throws -> Int { try c.changes(since: 0).count }

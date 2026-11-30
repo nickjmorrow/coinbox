@@ -37,7 +37,7 @@ import Testing
         #expect(d.categories.first { $0.id == Category.cardInterestID }?.ynabID == nil)
     }
 
-    @Test func startingBalanceTransactions() throws {
+    @Test func startingBalanceTransactions() {
         let d = desired()
         func start(_ a: String) -> Transaction? { d.transactions.first { $0.id == "ynab-start-\(a)" } }
         #expect(start("a-chk")?.amount == 1_000_000 && start("a-chk")?.categoryID == Category.readyToAssignID && start("a-chk")?.date == "2025-12-31")

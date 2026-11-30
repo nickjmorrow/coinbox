@@ -98,7 +98,7 @@ extension Coinbox {
 
     /// Transactions matching every part of the filter, newest first.
     public func search(_ f: TransactionFilter) throws -> [Transaction] {
-        let payees = Dictionary(try self.payees().map { ($0.id, $0.name) }, uniquingKeysWith: { a, _ in a })
+        let payees = Dictionary(try payees().map { ($0.id, $0.name) }, uniquingKeysWith: { a, _ in a })
         let cats = Dictionary(try categories().map { ($0.id, $0.name) }, uniquingKeysWith: { a, _ in a })
         let needle = f.text?.trimmingCharacters(in: .whitespaces).lowercased().nilIfEmpty
         return try transactions(accountID: f.accountID).filter { t in

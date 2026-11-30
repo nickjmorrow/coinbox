@@ -29,7 +29,7 @@ extension Coinbox {
         var report = SimpleFINReport()
         report.fetchedAccounts = response.accounts.count
         report.bridgeMessages = response.errors.map(SimpleFIN.redact)
-        let accounts = Dictionary(try self.accounts().map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let accounts = Dictionary(try accounts().map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         let bySF = Dictionary(accounts.values.compactMap { a in a.simplefinID.map { ($0, a) } }, uniquingKeysWith: { a, _ in a })
         let existing = try transactions()
         var all: [String: Transaction] = Dictionary(existing.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
@@ -77,7 +77,7 @@ extension Coinbox {
         // Card payments: the card's inflow and the checking outflow of exactly the same amount, a few days apart, are one transfer.
         func isCard(_ t: Transaction) -> Bool { accounts[t.accountID]?.kind == .creditCard }
         func onBudget(_ t: Transaction) -> Bool { accounts[t.accountID]?.onBudget == true }
-        /// Unpaired bank rows that could be the other side of `t`, nearest date first.
+        // Unpaired bank rows that could be the other side of `t`, nearest date first.
         func partners(of t: Transaction) -> [Transaction] {
             guard onBudget(t), (isCard(t) && t.amount > 0) || (!isCard(t) && t.amount < 0) else { return [] }
             return all.values.filter { c in

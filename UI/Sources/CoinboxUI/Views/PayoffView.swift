@@ -31,7 +31,7 @@ struct PayoffView: View {
         }.background(Theme.background)
     }
 
-    @ViewBuilder private func result(_ plan: PayoffPlan) -> some View {
+    private func result(_ plan: PayoffPlan) -> some View {
         Card {
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(plan.warnings, id: \.self) { Text($0).font(.callout).foregroundStyle(Theme.gold) }

@@ -140,7 +140,7 @@ import Testing
 
     private struct Canned: SimpleFINFetcher {
         let data: Data
-        func fetch(since: Date) async throws -> Data { data }
+        func fetch(since _: Date) async throws -> Data { data }
     }
 
     @Test func syncImportsThenRulesCategorizeAndApprove() async throws {

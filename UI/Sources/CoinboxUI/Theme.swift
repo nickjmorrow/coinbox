@@ -101,13 +101,13 @@ struct QuietButtonStyle: ButtonStyle {
 extension View {
     /// The app's window-level look: dark, ember tint, ink ground.
     func coinboxTheme() -> some View {
-        self.preferredColorScheme(.dark)
+        preferredColorScheme(.dark)
             .tint(Theme.accent)                       // buttons and links take the tint; a root foregroundStyle would flatten them to text color
             .background(Theme.background.ignoresSafeArea())
     }
 
     /// For a `List` or `Form`: ink ground instead of the system gray.
     func themedList() -> some View {
-        self.scrollContentBackground(.hidden).background(Theme.background.ignoresSafeArea())
+        scrollContentBackground(.hidden).background(Theme.background.ignoresSafeArea())
     }
 }

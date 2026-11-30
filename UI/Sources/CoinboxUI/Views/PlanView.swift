@@ -184,7 +184,8 @@ struct ActivityList: View {
             if txs.isEmpty { Text("No transactions.").foregroundStyle(Theme.dim) }
             ForEach(txs.prefix(40)) { t in
                 HStack { Text(Fmt.shortDate(t.date)).frame(width: 52, alignment: .leading); Text(model.payeeName(t.payeeID).isEmpty ? (t.rawPayee ?? "") : model.payeeName(t.payeeID)).lineLimit(1)
-                    Spacer(minLength: 20); Text(Money.format(t.splits.first { $0.categoryID == category.id }?.amount ?? t.amount)).monospacedDigit() }.font(.callout)
+                    Spacer(minLength: 20); Text(Money.format(t.splits.first { $0.categoryID == category.id }?.amount ?? t.amount)).monospacedDigit()
+                }.font(.callout)
             }
             if category.kind != .normal, case .cardPayment = category.kind { Text("Card spending moves here as it's covered; payments come out.").font(.caption).foregroundStyle(Theme.dim) }
         }.padding(14).frame(width: 380)

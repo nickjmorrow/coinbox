@@ -118,7 +118,7 @@ func note(_ id: String, _ text: String) -> MonthNote { MonthNote(month: id, text
         #expect(try w.hub.head() == 1)
     }
 
-    @Test func retryingAPushIsIdempotent() async throws {
+    @Test func retryingAPushIsIdempotent() throws {
         let w = try World()
         try w.a.perform([.putMonthNote(note("r", "x"))], author: .mac)
         let op = try #require(try w.a.outgoingOps().first)
@@ -154,7 +154,6 @@ func note(_ id: String, _ text: String) -> MonthNote { MonthNote(month: id, text
         #expect(report.applied == 0)
         #expect(try w.a.monthNotes().count == 1)
     }
-
 }
 
 @Suite struct DeviceIdentityTests {
@@ -200,7 +199,6 @@ func note(_ id: String, _ text: String) -> MonthNote { MonthNote(month: id, text
         #expect(http.handle(method: "POST", path: "/sync/pull", query: ["since": "x"], authorization: "Bearer secret", body: Data()).status == 400)
     }
 }
-
 
 @Suite struct SyncRobustnessTests {
     private func world() throws -> (hub: SyncHub, a: Coinbox, b: Coinbox, clockA: TestClock, clockB: TestClock) {
@@ -266,7 +264,7 @@ func note(_ id: String, _ text: String) -> MonthNote { MonthNote(month: id, text
         #expect(try one.monthNotes().count == 160)
     }
 
-    @Test func firstOpensRacingEachOtherAllSucceed() throws {
+    @Test func firstOpensRacingEachOtherAllSucceed() {
         let path = NSTemporaryDirectory() + "coinbox-first-\(UUID().uuidString)/coinbox.sqlite"
         let lock = NSLock()
         nonisolated(unsafe) var failures = 0
@@ -279,7 +277,7 @@ func note(_ id: String, _ text: String) -> MonthNote { MonthNote(month: id, text
 
 private final class CapturingProtocol: URLProtocol, @unchecked Sendable {
     nonisolated(unsafe) static var last: URLRequest?
-    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canInit(with _: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func startLoading() {
         Self.last = request

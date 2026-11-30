@@ -30,7 +30,7 @@ extension Coinbox {
     /// Ops that lock an account's cleared transactions as reconciled against the bank's balance. A difference needs `adjust` (an
     /// uncategorized "Reconciliation Balance Adjustment" for the gap) or the reconcile is refused.
     public func reconcileOps(accountID: String, date: String, bankBalance: Milliunits, adjust: Bool, author: Author) throws -> [Op] {
-        guard var account = try self.account(id: accountID) else { throw CoinboxError.notFound("account \(accountID)") }
+        guard var account = try account(id: accountID) else { throw CoinboxError.notFound("account \(accountID)") }
         guard MonthKey.isValidDate(date) else { throw CoinboxError.invalid("date must look like 2026-01-31") }
         let cleared = try accountBalance(accountID: accountID).cleared
         let difference = bankBalance - cleared

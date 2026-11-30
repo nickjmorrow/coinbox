@@ -96,8 +96,7 @@ extension Coinbox {
         var targets: [Transaction] = []
         for id in ids.sorted() {
             guard let t = b.original[id] else { b.skip(id, "not found"); continue }
-            guard !t.approved || options.ids != nil, t.splits.isEmpty, t.transferPairID == nil, !t.pending else { continue }
-            guard options.includeCategorized || t.categoryID == nil else { continue }
+            guard !t.approved || options.ids != nil, t.splits.isEmpty, t.transferPairID == nil, !t.pending, options.includeCategorized || t.categoryID == nil else { continue }
             targets.append(t)
         }
         targets.sort { ($0.date, $0.id) < ($1.date, $1.id) }

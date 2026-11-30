@@ -182,7 +182,7 @@ public struct BudgetCalculator: Sendable {
         var carry: [String: Milliunits] = [:]
         var priorCash: Milliunits = 0
         var current: Step?
-        for m in (min(earliest ?? month, month)).monthsThrough(month) {
+        for m in min(earliest ?? month, month).monthsThrough(month) {
             let s = step(m, carry: carry)
             if m < month { priorCash += s.cashOverspent }
             carry = s.nextCarry

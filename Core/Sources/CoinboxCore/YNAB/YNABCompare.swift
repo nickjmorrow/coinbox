@@ -14,7 +14,7 @@ extension Coinbox {
         var out: [YNABDifference] = []
         let cats = try categories()
         let byYNAB = Dictionary(cats.compactMap { c in c.ynabID.map { ($0, c) } }, uniquingKeysWith: { a, _ in a })
-        let calculator = try self.calculator()
+        let calculator = try calculator()
         for m in snapshot.months {
             guard let key = m.key else { continue }
             let ours = calculator.summary(for: key)

@@ -43,7 +43,7 @@ public struct HTTPSimpleFINFetcher: SimpleFINFetcher {
 public struct FileSimpleFINFetcher: SimpleFINFetcher {
     let url: URL
     public init(url: URL) { self.url = url }
-    public func fetch(since: Date) async throws -> Data {
+    public func fetch(since _: Date) async throws -> Data {
         guard let data = try? Data(contentsOf: url) else { throw CoinboxError.notFound("saved SimpleFIN response \(url.lastPathComponent)") }
         return data
     }

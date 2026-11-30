@@ -1,6 +1,6 @@
+import CoinboxCore
 import Foundation
 import Testing
-import CoinboxCore
 @testable import coinbox
 
 @Suite struct SimpleFINCommandTests {
@@ -36,7 +36,7 @@ import CoinboxCore
         #expect(rows.count == 1 && rows[0]["simplefinID"] as? String == "ACT-1" && rows[0]["bank"] as? String == "Bank" && rows[0]["linkedTo"] as? String == "Checking")
     }
 
-    @Test func linkingAnUnknownAccountFails() async throws {
+    @Test func linkingAnUnknownAccountFails() async {
         #expect(await run(["simplefin-link", "ACT-1", "nope"], tempDB()).code == 1)
     }
 

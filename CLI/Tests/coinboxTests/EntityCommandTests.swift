@@ -1,6 +1,6 @@
+import CoinboxCore
 import Foundation
 import Testing
-import CoinboxCore
 @testable import coinbox
 
 func parse(_ s: String) throws -> Any { try JSONSerialization.jsonObject(with: Data(s.utf8)) }
@@ -62,7 +62,7 @@ func parse(_ s: String) throws -> Any { try JSONSerialization.jsonObject(with: D
         #expect((try parse(r.err) as? [String: Any])?["error"] as? String == "an outflow can't be categorized to Ready to Assign")
     }
 
-    @Test func badAmountIsAnError() async throws {
+    @Test func badAmountIsAnError() async {
         let r = await run(["assign", "x", "2026-01", "lots"], tempDB())
         #expect(r.code == 1)
     }

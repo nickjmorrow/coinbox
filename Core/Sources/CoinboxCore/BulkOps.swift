@@ -183,7 +183,7 @@ extension Coinbox {
     /// payee's default category (not approved). Plans only.
     public func planRuleApplication(ids: [String]? = nil) throws -> PlannedBatch {
         let b = try BatchPlanner(self)
-        let rules = try self.rules()
+        let rules = try rules()
         let targets = (ids ?? b.original.values.filter { !$0.approved }.sorted { ($0.date, $0.id) < ($1.date, $1.id) }.map(\.id))
         for id in targets {
             guard var t = b.current(id) else { b.skip(id, "not found"); continue }

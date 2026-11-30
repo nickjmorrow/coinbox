@@ -7,9 +7,9 @@ struct Entry: TimelineEntry {
 }
 
 struct Provider: TimelineProvider {
-    func placeholder(in context: Context) -> Entry { Entry(date: Date(), snapshot: .placeholder) }
+    func placeholder(in _: Context) -> Entry { Entry(date: Date(), snapshot: .placeholder) }
     func getSnapshot(in context: Context, completion: @escaping (Entry) -> Void) { completion(Entry(date: Date(), snapshot: context.isPreview ? .placeholder : WidgetSnapshot.read())) }
-    func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> Void) {
+    func getTimeline(in _: Context, completion: @escaping (Timeline<Entry>) -> Void) {
         // The app asks for a reload after every sync; this is only the fallback.
         completion(Timeline(entries: [Entry(date: Date(), snapshot: WidgetSnapshot.read())], policy: .after(Date().addingTimeInterval(30 * 60))))
     }
