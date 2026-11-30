@@ -132,6 +132,16 @@ class McpTests(unittest.TestCase):
         self.assertEqual((plan["months"], plan["debtFreeMonth"]), (1, "2026-02"))
         self.assertEqual(self.ok("list_card_terms")[0]["minimumPayment"], 25000)
 
+    def test_subscriptions(self):
+        self.ok("put_account", account={"id": "chk", "name": "Checking"})
+        self.ok("put_payee", payee={"id": "stream", "name": "Stream"})
+        for i, d in enumerate(["2026-01-10", "2026-02-10", "2026-03-10"]):
+            self.ok("put_transaction", transaction={"id": f"s{i}", "accountID": "chk", "date": d, "amount": -12000, "payeeID": "stream"})
+        self.ok("mark_subscription", key="stream", decision="cancel")
+        report = self.ok("list_subscriptions", as_of="2026-03-20")
+        self.assertEqual([(s["key"], s["state"]) for s in report["subscriptions"]], [("stream", "cancelling")])
+        self.assertEqual(report["monthlySavings"], 12000)
+
     def test_errors_are_flagged(self):
         text, err = self.tool("get_account", id="nope")
         self.assertTrue(err)

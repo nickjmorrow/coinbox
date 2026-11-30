@@ -72,3 +72,32 @@ struct AmazonLinkCommand: ParsableCommand {
         try Output.json(l)
     }
 }
+
+struct SubscriptionsCommand: ParsableCommand {
+    static let configuration = CommandConfiguration(commandName: "subscriptions",
+        abstract: "Payees that charge a steady amount on a schedule (found from the history), what they cost a month and a year, and what was decided about each.")
+    @OptionGroup var global: GlobalOptions
+    @Option(help: "The day to judge from, YYYY-MM-DD (default today).") var asOf: String?
+    func run() throws {
+        try Output.json(try global.open().subscriptions(asOf: asOf ?? ISO8601DateFormatter().string(from: Date()).prefix(10).description))
+    }
+}
+
+struct SubscriptionMarkCommand: ParsableCommand {
+    static let configuration = CommandConfiguration(commandName: "subscription-mark", abstract: "Decide about a subscription: keep, cancel, ignore (not a subscription) or clear.")
+    @OptionGroup var global: GlobalOptions
+    @Argument(help: "The subscription's key: a payee id, or raw:… for bank text with no payee.") var key: String
+    @Argument(help: "keep, cancel, ignore or clear.") var decision: String
+    func run() throws {
+        let c = try global.open()
+        if decision == "clear" {
+            try c.perform([.deleteSubscriptionMark(key: key)], author: global.author)
+            try Output.json(["cleared": key])
+            return
+        }
+        guard let d = SubscriptionDecision(rawValue: decision) else { throw CoinboxError.invalid("the decision must be keep, cancel, ignore or clear") }
+        let mark = SubscriptionMark(key: key, decision: d)
+        try c.perform([.putSubscriptionMark(mark)], author: global.author)
+        try Output.json(mark)
+    }
+}

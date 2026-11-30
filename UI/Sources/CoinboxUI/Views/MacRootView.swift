@@ -11,7 +11,7 @@ public struct MacRootView: View {
     public init() {}
 
     enum Destination: Hashable {
-        case plan, review, all, account(String), payoff, rules, payees, settings
+        case plan, review, all, account(String), payoff, subscriptions, rules, payees, settings
         var key: String {
             switch self {
             case .plan: return "plan"
@@ -19,6 +19,7 @@ public struct MacRootView: View {
             case .all: return "all"
             case let .account(id): return "account:" + id
             case .payoff: return "payoff"
+            case .subscriptions: return "subscriptions"
             case .rules: return "rules"
             case .payees: return "payees"
             case .settings: return "settings"
@@ -29,6 +30,7 @@ public struct MacRootView: View {
             case "all": self = .all
             case "review": self = .review
             case "payoff": self = .payoff
+            case "subscriptions": self = .subscriptions
             case "rules": self = .rules
             case "payees": self = .payees
             case "settings": self = .settings
@@ -53,6 +55,7 @@ public struct MacRootView: View {
                 accountSection("Tracking", model.trackingAccounts)
                 Section("Tools") {
                     Label("Card Payoff", systemImage: "creditcard").tag(Destination.payoff)
+                    Label("Subscriptions", systemImage: "repeat").tag(Destination.subscriptions)
                     Label("Rules", systemImage: "wand.and.stars").tag(Destination.rules)
                     Label("Payees", systemImage: "person.text.rectangle").tag(Destination.payees)
                     Label("Sync", systemImage: "arrow.triangle.2.circlepath").tag(Destination.settings)
@@ -71,6 +74,7 @@ public struct MacRootView: View {
             case .all: RegisterView(accountID: nil)
             case let .account(id): RegisterView(accountID: id).id(id)
             case .payoff: PayoffView()
+            case .subscriptions: SubscriptionsView()
             case .rules: RulesView()
             case .payees: PayeesView()
             case .settings: SettingsView()

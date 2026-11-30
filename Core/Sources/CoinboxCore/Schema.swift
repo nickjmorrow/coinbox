@@ -84,6 +84,9 @@ enum Schema {
             CREATE TABLE amazon_links (transaction_id TEXT PRIMARY KEY, body TEXT NOT NULL);
             """)
         }
+        m.registerMigration("v5") { db in
+            try db.execute(sql: "CREATE TABLE subscription_marks (key TEXT PRIMARY KEY, decision TEXT NOT NULL);")
+        }
         return m
     }
 }

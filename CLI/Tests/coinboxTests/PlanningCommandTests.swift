@@ -34,6 +34,23 @@ import CoinboxCore
         #expect(moves.count == 1 && moves[0]["author"] as? String == "claude")
     }
 
+    @Test func subscriptionsAndMarks() async throws {
+        let db = tempDB()
+        await seed(db)
+        _ = await run(["payee", "put", "--json", #"{"id":"stream","name":"Stream"}"#], db)
+        for (i, d) in ["2026-01-10", "2026-02-10", "2026-03-10"].enumerated() {
+            _ = await run(["transaction", "put", "--json", #"{"id":"s\#(i)","accountID":"chk","date":"\#(d)","amount":-12000,"payeeID":"stream"}"#], db)
+        }
+        let report = try #require(try parse(await run(["subscriptions", "--as-of", "2026-03-20"], db).out) as? [String: Any])
+        let subs = try #require(report["subscriptions"] as? [[String: Any]])
+        #expect(subs.map { $0["key"] as? String } == ["stream"] && report["monthlyTotal"] as? Int == 12_000)
+        #expect(await run(["subscription-mark", "stream", "cancel"], db).code == 0)
+        #expect(try Coinbox.open(path: db, device: "t").subscriptionMarks() == [SubscriptionMark(key: "stream", decision: .cancel)])
+        #expect(await run(["subscription-mark", "stream", "maybe"], db).code == 1)
+        #expect(await run(["subscription-mark", "stream", "clear"], db).code == 0)
+        #expect(try Coinbox.open(path: db, device: "t").subscriptionMarks().isEmpty)
+    }
+
     @Test func reconcileNeedsAdjustForADifference() async throws {
         let db = tempDB()
         await seed(db)

@@ -121,6 +121,13 @@ TOOLS.update({
     "payoff_plan": (*S("A card payoff plan from the balances and the card terms: avalanche (highest APR first) or snowball (smallest balance first), payoff months and interest saved against minimums only.",
                        budget=("string", "Dollars a month for all cards together"), strategy=("string", "avalanche or snowball", "opt"), month=("string", "First month YYYY-MM", "opt")),
                     lambda a: opt(opt(opt(["payoff"], "--budget", a["budget"]), "--strategy", a.get("strategy")), "--month", a.get("month"))),
+    "list_subscriptions": (*S("Subscriptions found from the history (a payee charging a steady amount weekly, every two weeks, monthly, quarterly or yearly), most expensive first, with monthly and yearly totals. "
+                              "state: active, cancelling (marked to cancel, still charging), cancelled, stopped (stopped charging without a decision) or ignored (not a subscription).",
+                              as_of=("string", "Judge from this day YYYY-MM-DD (default today)", "opt")),
+                           lambda a: opt(["subscriptions"], "--as-of", a.get("as_of"))),
+    "mark_subscription": (*S("Record the user's decision about a subscription. Only mark what the user decided.", key=("string", "The subscription's key from list_subscriptions (a payee id, or raw:… for bank text with no payee)"),
+                             decision=("string", "keep, cancel, ignore (not a subscription) or clear")),
+                          lambda a: positional(["subscription-mark"], a["key"], a["decision"])),
     "amazon_split": (*S("Split an Amazon charge by what was in the order (read the order history in Chrome; Amazon has no API). Tax is prorated across the items and the lines add up exactly. Give tax in dollars, or leave it out to work it out from the charge.",
                         transaction_id=("string", "The Amazon transaction id"), order=("string", "Amazon order number"),
                         items=("array", "Items: {name, amount (milliunits before tax, positive), categoryID}"), tax=("string", "Total tax in dollars", "opt")),

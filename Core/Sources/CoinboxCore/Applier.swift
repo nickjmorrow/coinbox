@@ -105,6 +105,17 @@ enum Applier {
             guard let previous = try Store.amazonLink(id, db) else { throw CoinboxError.notFound("amazon link \(id)") }
             try db.execute(sql: "DELETE FROM amazon_links WHERE transaction_id = ?", arguments: [id])
             return .putAmazonLink(previous)
+        case let .putSubscriptionMark(m):
+            if m.key.hasPrefix(SubscriptionMark.rawPrefix) {
+                guard m.key.count > SubscriptionMark.rawPrefix.count else { throw CoinboxError.invalid("a raw subscription key needs the bank's payee text after raw:") }
+            } else if try Store.payee(m.key, db) == nil { throw CoinboxError.notFound("payee \(m.key)") }
+            let previous = try Store.subscriptionMark(m.key, db)
+            try db.execute(sql: "INSERT OR REPLACE INTO subscription_marks (key, decision) VALUES (?, ?)", arguments: [m.key, m.decision.rawValue])
+            return previous.map(Op.putSubscriptionMark) ?? .deleteSubscriptionMark(key: m.key)
+        case let .deleteSubscriptionMark(key):
+            guard let previous = try Store.subscriptionMark(key, db) else { throw CoinboxError.notFound("subscription decision for \(key)") }
+            try db.execute(sql: "DELETE FROM subscription_marks WHERE key = ?", arguments: [key])
+            return .putSubscriptionMark(previous)
         case let .putRule(r):
             let previous = try Store.rule(r.id, db)
             try Store.writeRule(r, db)

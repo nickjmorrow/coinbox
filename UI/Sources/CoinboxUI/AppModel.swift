@@ -179,6 +179,17 @@ public final class AppModel {
         return try? coinbox.monthReview(month)
     }
 
+    /// Subscriptions found in the history as of today. Reads `summary` so views showing it refresh after every change.
+    public func subscriptions() -> SubscriptionReport? {
+        _ = summary
+        return try? coinbox.subscriptions(asOf: Fmt.today())
+    }
+
+    /// Records keep, cancel or not-a-subscription for a subscription; nil clears the decision.
+    public func decide(subscription key: String, _ decision: SubscriptionDecision?) {
+        perform([decision.map { .putSubscriptionMark(SubscriptionMark(key: key, decision: $0)) } ?? .deleteSubscriptionMark(key: key)])
+    }
+
     public func moveMoney(from: String, to: String, amount: Milliunits) {
         guard amount > 0, from != to else { return }
         let a = summary.categories[from]?.assigned ?? 0, b = summary.categories[to]?.assigned ?? 0
