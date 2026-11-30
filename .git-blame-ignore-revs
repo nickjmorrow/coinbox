@@ -1,0 +1,2 @@
+# Formatting-only commits for git blame to skip (git config blame.ignoreRevsFile .git-blame-ignore-revs)
+ec6bc11bd9d25bea2682a9f91b721e3a4bbb6142 # Format the Swift code with SwiftFormat

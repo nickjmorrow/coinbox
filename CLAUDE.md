@@ -2,6 +2,7 @@
 
 This repo is public: tests, fixtures, sample data, docs and comments must be generic, with no personal data (real names, personal media or reading lists, calendars, health, money, machine names).
 
+- Before calling a change done, run `scripts/check` (format, lint, every test suite; CI runs the same script). `scripts/check --fast` is format and lint only; `swiftformat .` fixes formatting. Lint and format rules: `.swiftlint.yml`, `.swiftformat`.
 - Tests: `swift test` in each of `Core`, `UI`, `CLI`; `python3 -m unittest discover -s mcp` (needs `swift build --package-path CLI -c release` first).
 - Mac app: `scripts/build-mac.sh [Debug|Release]` builds into `App/build.noindex`. A look at it with invented data: `scripts/seed-demo.sh /tmp/coinbox-demo.sqlite`, then `open -n --env COINBOX_DB=/tmp/coinbox-demo.sqlite <the .app>`.
 - Installing the iPhone app on a device:
