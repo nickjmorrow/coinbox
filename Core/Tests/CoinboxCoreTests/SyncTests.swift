@@ -277,8 +277,8 @@ func note(_ id: String, _ text: String) -> MonthNote { MonthNote(month: id, text
 
 private final class CapturingProtocol: URLProtocol, @unchecked Sendable {
     nonisolated(unsafe) static var last: URLRequest?
-    override class func canInit(with _: URLRequest) -> Bool { true }
-    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override static func canInit(with _: URLRequest) -> Bool { true }
+    override static func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func startLoading() {
         Self.last = request
         let response = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!

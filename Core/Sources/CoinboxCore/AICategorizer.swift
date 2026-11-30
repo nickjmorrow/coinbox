@@ -117,7 +117,7 @@ extension Coinbox {
             }
             let user = "Categories (id | group > name):\n\(catalog)\n\nTransactions:\n" + String(decoding: try JSONSerialization.data(withJSONObject: rows, options: [.sortedKeys]), as: UTF8.self)
             let data = try await model.complete(system: AICategorizer.system, user: user, schema: AICategorizer.schema)
-            struct Answer: Decodable { struct R: Decodable { var id: String; var category: String; var confidence: String }; var results: [R] }
+            struct Answer: Decodable { struct Row: Decodable { var id: String; var category: String; var confidence: String }; var results: [Row] }
             let answer = try JSONDecoder().decode(Answer.self, from: data)
             let byID = Dictionary(answer.results.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
             for t in slice {

@@ -9,9 +9,9 @@ struct CoinboxIOSApp: App {
 
     init() {
         // The database lives in the App Group so the widget's data and the app's share one home.
-        let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: WidgetSnapshot.group)
-            ?? (try! FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true))
         do {
+            let dir = try FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: WidgetSnapshot.group)
+                ?? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
             let m = try AppModel.open(path: dir.appendingPathComponent("coinbox.sqlite").path)
             m.widgetDefaults = UserDefaults(suiteName: WidgetSnapshot.group)
             m.reload()
