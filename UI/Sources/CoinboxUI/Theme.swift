@@ -1,3 +1,4 @@
+import SharedUI
 import SwiftUI
 
 /// Ember: night-mode indigo ink with a fire accent, taken from the app icon (an ember flame on an ink tile).
@@ -100,11 +101,8 @@ struct QuietButtonStyle: ButtonStyle {
 
 extension View {
     /// The app's window-level look: dark, ember tint, ink ground.
-    func coinboxTheme() -> some View {
-        preferredColorScheme(.dark)
-            .tint(Theme.accent)                       // buttons and links take the tint; a root foregroundStyle would flatten them to text color
-            .background(Theme.background.ignoresSafeArea())
-    }
+    /// SharedUI's Coinbox theme carries the same colors as `Theme`, so screens on either look the same while they move over.
+    func coinboxTheme() -> some View { sharedTheme(.coinbox) }
 
     /// For a `List` or `Form`: ink ground instead of the system gray.
     func themedList() -> some View {
