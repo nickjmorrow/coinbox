@@ -64,8 +64,7 @@ struct ReviewView: View {
     private func figure(_ title: String, _ amount: Milliunits, _ color: ThemeColor) -> some View {
         VStack(alignment: .trailing, spacing: Space.xxs) {
             Text(title).textRole(.caption).foregroundStyle(ThemeColor.dim)
-            // Rounded like the app's other money figures; SharedUI's figure roles have no rounded design.
-            Text(Money.format(amount)).font(.system(.title3, design: .rounded).weight(.semibold)).monospacedDigit().foregroundStyle(color)
+            Text(Money.format(amount)).textRole(.figureMedium).foregroundStyle(color)
         }
         .accessibilityElement(children: .combine)
         .padding(.leading, Space.xl)
@@ -81,7 +80,7 @@ struct ReviewView: View {
                 Text(month.name).frame(width: 110, alignment: .trailing)
                 Text(next.name).frame(width: 110, alignment: .trailing)
             }
-            .font(.caption.weight(.semibold)).foregroundStyle(ThemeColor.dim).padding(.bottom, Space.s)
+            .textRole(.columnHeader).foregroundStyle(ThemeColor.dim).padding(.bottom, Space.s)
             ForEach(g.categories, id: \.categoryID) { row($0) }
             Divider().overlay(ThemeColor.line).padding(.top, Space.xxs)
             HStack {
@@ -101,11 +100,11 @@ struct ReviewView: View {
                 withAnimation(Motion.standard) { if open { expanded.remove(c.categoryID) } else { expanded.insert(c.categoryID) } }
             } label: {
                 HStack(spacing: Space.s) {
-                    Circle().fill(isShort(c) ? AnyShapeStyle(ThemeColor.record) : AnyShapeStyle(.clear)).frame(width: 6, height: 6).accessibilityHidden(true)
+                    Circle().fill(isShort(c) ? AnyShapeStyle(ThemeColor.warning) : AnyShapeStyle(.clear)).frame(width: 6, height: 6).accessibilityHidden(true)
                     Text(c.name).lineLimit(1).foregroundStyle(ThemeColor.text)
                     Spacer()
                     Text(Money.format(c.spent)).foregroundStyle(c.spent == 0 ? ThemeColor.dim : ThemeColor.text).frame(width: 110, alignment: .trailing)
-                    Text(Money.format(c.nextFunded)).foregroundStyle(isShort(c) ? ThemeColor.record : c.nextFunded == 0 ? ThemeColor.dim : ThemeColor.text).frame(width: 110, alignment: .trailing)
+                    Text(Money.format(c.nextFunded)).foregroundStyle(isShort(c) ? ThemeColor.warning : c.nextFunded == 0 ? ThemeColor.dim : ThemeColor.text).frame(width: 110, alignment: .trailing)
                 }
                 .monospacedDigit().padding(.vertical, Space.xs).contentShape(Rectangle())
             }
