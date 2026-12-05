@@ -10,7 +10,7 @@ Spare money from each paycheck goes to the first step that isn't complete, then 
 
 | # | Step | Complete when | Default | Setting |
 |---|---|---|---|---|
-| 0 | Budget and essentials | Income is entered and targets give a monthly cost | Living costs are the monthly need of every target (Cost to Be Me), not counting card interest and card payment categories | none |
+| 0 | Budget and essentials | Income is entered and targets give a monthly cost | Living costs are the monthly need of every target (Cost to Be Me), not counting card interest and card payment categories or hidden ones | none |
 | 1 | Starter emergency fund | Spare cash reaches the larger of the floor and N months of costs | $1,000 or 1 month, whichever is more [1][2][3] | `starterFundFloor`, `starterFundMonths` |
 | 2 | Employer match | Each retirement deduction is at least the contribution that earns the whole match | Status only: the match comes out of pay before it lands, so the forecast says what to change, it moves no cash [1][2][4] | the deduction's `fullMatchAmount` |
 | 3 | High-interest debt | Every card at or above the cutoff APR is paid off | 10% APR, highest rate first (avalanche) [1] | `highInterestAPRBasisPoints` |

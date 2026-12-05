@@ -162,8 +162,9 @@ extension Coinbox {
         guard (1...600).contains(months) else { throw CoinboxError.invalid("the horizon is 1 to 600 months") }
         let end = month.adding(months: months)
         let through = end.string + String(format: "-%02d", min(Int(today.suffix(2)) ?? 1, end.dayCount))
-        let kinds = Dictionary(try categories().map { ($0.id, $0.kind) }, uniquingKeysWith: { a, _ in a })
-        let livingTargets = try targets().filter { kinds[$0.categoryID] == .normal }
+        let hiddenGroups = Set(try categoryGroups().filter(\.hidden).map(\.id))
+        let living = Set(try categories().filter { $0.kind == .normal && !$0.hidden && !hiddenGroups.contains($0.groupID) }.map(\.id))
+        let livingTargets = try targets().filter { living.contains($0.categoryID) }
         var engine = ForecastEngine(settings: try forecastSettings(), today: today, through: through, monthlyCost: TargetMath.costToBeMe(livingTargets, asOf: month),
                                     incomes: try incomes(), accounts: try accounts().filter { !$0.closed }, balances: try accountBalances(), terms: try cardTerms())
         return engine.run()

@@ -21,8 +21,11 @@ import Testing
     private func line(_ fc: Forecast, _ id: String) -> ForecastAccountLine { fc.accounts.first { $0.accountID == id }! }
     private func step(_ fc: Forecast, _ n: Int) -> ForecastStep { fc.steps.first { $0.number == n }! }
 
-    @Test func livingCostsLeaveOutCardPayments() throws {
-        let fc = try household().c.forecast(from: "2027-01-01")
+    @Test func livingCostsLeaveOutCardPaymentsAndHiddenCategories() throws {
+        let f = try household()
+        try f.category("old goal", hidden: true)
+        try f.c.perform([.putTarget(Target(categoryID: "old goal", cadence: .monthly(day: 1), amount: usd(650)))], author: .mac)
+        let fc = try f.c.forecast(from: "2027-01-01")
         #expect(fc.monthlyCost == usd(3000))
         #expect(fc.through == "2028-01-01" && fc.disclaimer == Forecast.disclaimer)
     }
