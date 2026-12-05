@@ -44,7 +44,7 @@ struct AmountPill: View {
     var foreground: ThemeColor = .onAccent
     var body: some View {
         Text(text)
-            .textRole(.figure).fontWeight(.semibold)
+            .textRole(.figure).fontWeight(.semibold).lineLimit(1).minimumScaleFactor(0.5)
             .foregroundStyle(foreground)
             .padding(.horizontal, Space.m).padding(.vertical, Space.xs)
             .background(Capsule().fill(fill))

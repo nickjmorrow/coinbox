@@ -43,12 +43,12 @@ struct PhonePlanView: View {
                 HStack {
                     VStack(alignment: .leading, spacing: Space.xxs) {
                         Text("Ready to Assign").textRole(.caption).foregroundStyle(ThemeColor.dim)
-                        Text(Money.format(model.summary.readyToAssign)).textRole(.figureLarge).foregroundStyle(model.summary.readyToAssign < 0 ? ThemeColor.danger : ThemeColor.done)
+                        Text(Money.format(model.summary.readyToAssign)).textRole(.figureLarge).foregroundStyle(model.summary.readyToAssign < 0 ? ThemeColor.danger : ThemeColor.done).lineLimit(1).minimumScaleFactor(0.5)
                     }
                     Spacer()
                     VStack(alignment: .trailing, spacing: Space.xxs) {
                         Text("Runway").textRole(.caption).foregroundStyle(ThemeColor.dim)
-                        Text(model.runway.months.map { String(format: "%.1f mo", $0) } ?? "–").font(.title3.weight(.semibold)).foregroundStyle(ThemeColor.accent)
+                        Text(model.runway.months.map { String(format: "%.1f mo", $0) } ?? "–").textRole(.figureMedium).foregroundStyle(ThemeColor.accent).lineLimit(1).minimumScaleFactor(0.5)
                     }
                 }.listRowBackground(ThemeColor.card.view)
             }
