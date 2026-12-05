@@ -22,6 +22,8 @@ public indirect enum Op: Codable, Sendable, Equatable {
     case deleteAmazonLink(transactionID: String)
     case putSubscriptionMark(SubscriptionMark)
     case deleteSubscriptionMark(key: String)
+    case putIncome(Income)
+    case deleteIncome(id: String)
     case putRule(Rule)
     case deleteRule(id: String)
     case putTransaction(Transaction)
@@ -60,6 +62,8 @@ public indirect enum Op: Codable, Sendable, Equatable {
             case .ignore: return "Marked a payee as not a subscription"
             }
         case .deleteSubscriptionMark: return "Cleared a subscription decision"
+        case let .putIncome(i): return "Saved income “\(i.name)”"
+        case .deleteIncome: return "Deleted an income"
         case let .putRule(r): return "Saved rule “\(r.name)”"
         case .deleteRule: return "Deleted a rule"
         case let .batch(ops):
@@ -92,6 +96,8 @@ public indirect enum Op: Codable, Sendable, Equatable {
         case let .deleteAmazonLink(id): return ["amazon:\(id)"]
         case let .putSubscriptionMark(m): return ["subscriptionMark:\(m.key)"]
         case let .deleteSubscriptionMark(id): return ["subscriptionMark:\(id)"]
+        case let .putIncome(i): return ["income:\(i.id)"]
+        case let .deleteIncome(id): return ["income:\(id)"]
         case let .putRule(r): return ["rule:\(r.id)"]
         case let .deleteRule(id): return ["rule:\(id)"]
         case let .batch(ops): return ops.reduce(into: Set<String>()) { $0.formUnion($1.entityKeys) }

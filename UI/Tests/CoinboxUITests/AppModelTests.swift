@@ -29,6 +29,15 @@ private let jan = MonthKey(year: 2026, month: 1)
         #expect(m.monthNotes.isEmpty)
     }
 
+    @Test func savingAndDeletingAnIncome() throws {
+        let m = try model()
+        let job = Income(id: "job", name: "Job", netPay: 2_000_000, cadence: .biweekly, nextPayDate: "2026-01-09")
+        #expect(m.save(job) && m.incomes == [job])
+        #expect(!m.save(Income(id: "bad", name: "Bad", netPay: 0, cadence: .weekly, nextPayDate: "2026-01-09")) && m.lastError != nil)
+        m.deleteIncome("job")
+        #expect(m.incomes.isEmpty)
+    }
+
     @Test func externalWriteIsPickedUp() throws {
         let path = NSTemporaryDirectory() + "coinbox-ui-\(UUID().uuidString)/coinbox.sqlite"
         let m = try AppModel.open(path: path)

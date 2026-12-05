@@ -12,13 +12,14 @@ public struct MacRootView: View {
     public init() {}
 
     enum Destination: Hashable {
-        case plan, review, all, account(String), payoff, subscriptions, rules, payees, settings
+        case plan, review, all, account(String), income, payoff, subscriptions, rules, payees, settings
         var key: String {
             switch self {
             case .plan: return "plan"
             case .review: return "review"
             case .all: return "all"
             case let .account(id): return "account:" + id
+            case .income: return "income"
             case .payoff: return "payoff"
             case .subscriptions: return "subscriptions"
             case .rules: return "rules"
@@ -30,6 +31,7 @@ public struct MacRootView: View {
             switch key {
             case "all": self = .all
             case "review": self = .review
+            case "income": self = .income
             case "payoff": self = .payoff
             case "subscriptions": self = .subscriptions
             case "rules": self = .rules
@@ -55,6 +57,7 @@ public struct MacRootView: View {
                 accountSection("Credit", model.creditAccounts)
                 accountSection("Tracking", model.trackingAccounts)
                 Section("Tools") {
+                    Label("Income", systemImage: "banknote").tag(Destination.income)
                     Label("Card Payoff", systemImage: "creditcard").tag(Destination.payoff)
                     Label("Subscriptions", systemImage: "repeat").tag(Destination.subscriptions)
                     Label("Rules", systemImage: "wand.and.stars").tag(Destination.rules)
@@ -74,6 +77,7 @@ public struct MacRootView: View {
             case .review: ReviewView()
             case .all: RegisterView(accountID: nil)
             case let .account(id): RegisterView(accountID: id).id(id)
+            case .income: IncomeView()
             case .payoff: PayoffView()
             case .subscriptions: SubscriptionsView()
             case .rules: RulesView()

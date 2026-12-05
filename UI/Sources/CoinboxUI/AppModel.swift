@@ -35,6 +35,7 @@ public final class AppModel {
     }()
     public private(set) var pinned: [String] = []
     public private(set) var cardTerms: [String: CardTerms] = [:]
+    public private(set) var incomes: [Income] = []
     /// Where the iPhone app's widget reads its pinned categories (an App Group suite); nil on the Mac.
     @ObservationIgnored public var widgetDefaults: UserDefaults?
     public var month: MonthKey { didSet { if month != oldValue { defaults.set(month.string, forKey: "month"); reload() } } }
@@ -89,6 +90,7 @@ public final class AppModel {
             moves = try coinbox.moneyMoves(month: month.string)
             unapprovedCount = try coinbox.search(TransactionFilter(approved: false)).count
             cardTerms = Dictionary(try coinbox.cardTerms().map { ($0.accountID, $0) }, uniquingKeysWith: { a, _ in a })
+            incomes = try coinbox.incomes()
             pinned = widgetDefaults?.stringArray(forKey: "pinned") ?? []
             canRedo = try coinbox.canRedo()
             canUndo = try !coinbox.changes(since: 0, author: nil).filter { !$0.undone }.isEmpty
@@ -257,6 +259,11 @@ public final class AppModel {
         let basis = Int(truncating: NSDecimalNumber(decimal: aprPercent * 100).rounding(accordingToBehavior: nil))
         perform([.putCardTerms(CardTerms(accountID: accountID, aprBasisPoints: basis, minimumPayment: minimum))])
     }
+
+    /// Saves an income (new or changed). Returns whether it was accepted.
+    @discardableResult
+    public func save(_ income: Income) -> Bool { perform([.putIncome(income)]) }
+    public func deleteIncome(_ id: String) { perform([.deleteIncome(id: id)]) }
 
     public func payoff(strategy: PayoffStrategy, monthlyBudget: Milliunits) -> PayoffPlan? {
         do { return try coinbox.payoffPlan(strategy: strategy, monthlyBudget: monthlyBudget, start: MonthKey.current()) } catch { lastError = "\(error)"; return nil }

@@ -87,6 +87,9 @@ enum Schema {
         m.registerMigration("v5") { db in
             try db.execute(sql: "CREATE TABLE subscription_marks (key TEXT PRIMARY KEY, decision TEXT NOT NULL);")
         }
+        m.registerMigration("v6") { db in
+            try db.execute(sql: "CREATE TABLE incomes (id TEXT PRIMARY KEY, body TEXT NOT NULL);")
+        }
         return m
     }
 }

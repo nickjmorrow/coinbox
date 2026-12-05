@@ -116,6 +116,15 @@ enum Applier {
             guard let previous = try Store.subscriptionMark(key, db) else { throw CoinboxError.notFound("subscription decision for \(key)") }
             try db.execute(sql: "DELETE FROM subscription_marks WHERE key = ?", arguments: [key])
             return .putSubscriptionMark(previous)
+        case let .putIncome(i):
+            try Store.validate(i, db)
+            let previous = try Store.income(i.id, db)
+            try db.execute(sql: "INSERT OR REPLACE INTO incomes (id, body) VALUES (?, ?)", arguments: [i.id, try json(i)])
+            return previous.map(Op.putIncome) ?? .deleteIncome(id: i.id)
+        case let .deleteIncome(id):
+            guard let previous = try Store.income(id, db) else { throw CoinboxError.notFound("income \(id)") }
+            try db.execute(sql: "DELETE FROM incomes WHERE id = ?", arguments: [id])
+            return .putIncome(previous)
         case let .putRule(r):
             let previous = try Store.rule(r.id, db)
             try Store.writeRule(r, db)

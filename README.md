@@ -25,7 +25,7 @@ iPhone app┼─ CoinboxUI ── CoinboxCore ── SQLite ┤
 - **`UI`** (`CoinboxUI`) holds the SwiftUI views and the app model shared by the Mac and iPhone apps. The Mac app is a sidebar of Plan, Review, registers, Card Payoff, Subscriptions, Rules, Payees and Settings; the iPhone app is built for checking a category before spending, entering a cash spend and approving imports.
 - **`CLI`** is the `coinbox` command. It prints JSON, covers everything the apps can do (plus SQL reads, schema and the change log), and also runs the sync hub (`coinbox sync-serve`).
 - **`App`** is an XcodeGen project with the Mac app, the iPhone app and its widget extension. The iPhone app writes a small snapshot into an App Group for the widget to read.
-- **`mcp`** is a dependency-free Python MCP server (52 tools) that shells out to the CLI, so the assistant and the command line behave identically. Its writes are recorded as author `claude`.
+- **`mcp`** is a dependency-free Python MCP server (57 tools) that shells out to the CLI, so the assistant and the command line behave identically. Its writes are recorded as author `claude`.
 
 Each device keeps a full copy of the database. `coinbox sync` (and the apps, every couple of minutes and on returning to the foreground) pushes local ops to the hub and pulls everyone else's; per-entity logical clocks decide conflicts, so an edit made after seeing someone else's always wins even if a device's clock runs behind. The hub binds to 127.0.0.1 and authenticates devices by token; it is meant to sit behind a private tunnel such as `tailscale serve`.
 

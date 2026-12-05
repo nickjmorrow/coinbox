@@ -59,6 +59,10 @@ TARGET_SHAPE = ("{categoryID, amount (milliunits), cadence: {type:'weekly', isoW
                 "{type:'byDate', date:'YYYY-MM-DD'} | {type:'everyMonths', n, firstDue:'YYYY-MM-DD'}}")
 RULE_SHAPE = ("{name, id?, payee?: {mode:'contains'|'equals'|'regex', text} (matches the bank's raw payee text), amount?: {type:'equals', amount} | {type:'range', min, max} | {type:'endsWithCents', cents}, "
               "accountIDs?: [..], memo?: {mode, text}, actions: {renamePayee?, categoryID?, memo?, approve?}}. All present conditions must match.")
+INCOME_SHAPE = ("{name, netPay (milliunits deposited per paycheck), cadence: {type:'weekly'} | {type:'biweekly'} | {type:'semiMonthly', day1, day2} | {type:'monthly', day} (day 31 = last day of the month), "
+                "nextPayDate:'YYYY-MM-DD' (a payday; weekly and biweekly pay counts from it), id?, grossPay? (milliunits per paycheck before taxes and deductions), depositAccountID?, "
+                "deductions?: [{kind: retirement|hsa|other, name, amount (milliunits out of each paycheck), employerAmount? (what the employer adds each paycheck), accountID? (tracking account it lands in), "
+                "fullMatchAmount? (retirement: the per-paycheck contribution that earns the whole employer match)}]}")
 
 
 def crud(noun, plural, cmd, shape, with_put=True):
@@ -77,6 +81,10 @@ TOOLS.update(crud("account", "accounts", "account", ACCOUNT_SHAPE))
 TOOLS.update(crud("category_group", "category_groups", "category-group", GROUP_SHAPE))
 TOOLS.update(crud("category", "categories", "category", CATEGORY_SHAPE))
 TOOLS.update(crud("payee", "payees", "payee", PAYEE_SHAPE))
+TOOLS.update(crud("income", "incomes", "income", INCOME_SHAPE))
+TOOLS["put_income"] = (*S(f"Create or replace an income (a job's pay schedule). The user tells you the amounts and dates, or you read them from a pay stub they give you; never guess them. {INCOME_SHAPE}", income=("object", INCOME_SHAPE)), TOOLS["put_income"][2])
+TOOLS["paydays"] = (*S("The paydays of one income between two dates (default: today through a year from today).", id=("string", "Income id"), from_date=("string", "First day YYYY-MM-DD", "opt"), through=("string", "Last day YYYY-MM-DD", "opt")),
+                    lambda a: positional(opt(opt(["income", "paydays"], "--from", a.get("from_date")), "--through", a.get("through")), a["id"]))
 TOOLS.update(crud("transaction", "transactions", "transaction", TX_SHAPE))
 del TOOLS["list_transactions"]
 TOOLS.update({

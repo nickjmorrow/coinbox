@@ -67,3 +67,22 @@ import Testing
         #expect(r.map { $0["id"] as? String } == ["x"])
     }
 }
+
+@Suite struct IncomeCommandTests {
+    private func run(_ args: [String], _ db: String) async -> RunResult { await Runner.run(args + ["--db", db]) }
+
+    @Test func putListPaydaysDelete() async throws {
+        let db = tempDB()
+        let job = #"{"id":"job","name":"Job","netPay":2000000,"grossPay":3000000,"cadence":{"type":"semiMonthly","day1":15,"day2":31},"nextPayDate":"2026-01-15"}"#
+        #expect(await run(["income", "put", "--json", job], db).code == 0)
+        let list = try #require(try parse(await run(["income", "list"], db).out) as? [[String: Any]])
+        #expect(list.count == 1 && list[0]["netPay"] as? Int == 2_000_000)
+        let days = try #require(try parse(await run(["income", "paydays", "job", "--from", "2026-02-01", "--through", "2026-02-28"], db).out) as? [String])
+        #expect(days == ["2026-02-15", "2026-02-28"])
+        let bad = await run(["income", "put", "--json", #"{"name":"Job","netPay":-5,"cadence":{"type":"weekly"},"nextPayDate":"2026-01-02"}"#], db)
+        #expect(bad.code == 1 && bad.err.contains("more than zero"))
+        #expect(await run(["income", "paydays", "job", "--from", "soon"], db).code == 1)
+        #expect(await run(["income", "delete", "job"], db).code == 0)
+        #expect(await run(["income", "get", "job"], db).code == 1)
+    }
+}

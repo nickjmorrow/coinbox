@@ -150,5 +150,18 @@ class McpTests(unittest.TestCase):
         self.assertTrue(self.tool("get_account")[1])
 
 
+    def test_income_put_list_paydays_delete(self):
+        self.ok("put_account", account={"id": "chk", "name": "Checking"})
+        job = {"id": "job", "name": "Job", "netPay": 2000000, "cadence": {"type": "biweekly"}, "nextPayDate": "2026-01-09", "depositAccountID": "chk",
+               "deductions": [{"kind": "retirement", "name": "401(k)", "amount": 150000, "employerAmount": 90000}]}
+        self.ok("put_income", income=job)
+        self.assertEqual(self.ok("list_incomes")[0]["deductions"][0]["employerAmount"], 90000)
+        self.assertEqual(self.ok("paydays", id="job", from_date="2026-01-01", through="2026-01-31"), ["2026-01-09", "2026-01-23"])
+        text, err = self.tool("put_income", income=dict(job, netPay=0))
+        self.assertTrue(err and "more than zero" in text)
+        self.ok("delete_income", id="job")
+        self.assertEqual(self.ok("list_incomes"), [])
+
+
 if __name__ == "__main__":
     unittest.main()
