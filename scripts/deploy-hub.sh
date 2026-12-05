@@ -34,5 +34,5 @@ plutil -lint ~/Library/LaunchAgents/com.nicholai.coinbox-hub.plist
 ~/.local/bin/coinbox --help | head -3
 REMOTE
 if [ "$1" = "--load" ]; then
-  ssh "$host" 'launchctl bootout gui/$(id -u)/com.nicholai.coinbox-hub 2>/dev/null; launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.nicholai.coinbox-hub.plist && echo loaded'
+  ssh "$host" 'launchctl bootout gui/$(id -u)/com.nicholai.coinbox-hub 2>/dev/null; for i in 1 2 3 4 5; do launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.nicholai.coinbox-hub.plist 2>/dev/null && echo loaded && exit 0; sleep 1; done; echo "launchd would not load the hub" >&2; exit 1'
 fi
