@@ -32,10 +32,10 @@ struct PlanView: View {
             }
         }
         .background(Theme.background)
-        .sheet(item: $editing) { CategorySheet(category: $0) }
-        .sheet(item: $addingTo) { g in NameSheet(title: "New category in \(g.name)") { model.addCategory($0, in: g.id) } }
-        .sheet(isPresented: $addingGroup) { NameSheet(title: "New category group") { model.addGroup($0) } }
-        .sheet(isPresented: $showHistory) { MoneyMovesSheet() }
+        .sheet(item: $editing) { CategorySheet(category: $0).coinboxTheme() }
+        .sheet(item: $addingTo) { g in NameSheet(title: "New category in \(g.name)") { model.addCategory($0, in: g.id) }.coinboxTheme() }
+        .sheet(isPresented: $addingGroup) { NameSheet(title: "New category group") { model.addGroup($0) }.coinboxTheme() }
+        .sheet(isPresented: $showHistory) { MoneyMovesSheet().coinboxTheme() }
         .onAppear { note = model.monthNote }
         .onChange(of: model.month) { _, _ in note = model.monthNote }
         .onChange(of: model.monthNote) { _, new in if new != note { note = new } }
@@ -128,10 +128,10 @@ struct CategoryRow: View {
                 .disabled(category.kind == .cardInterest)
             Button { showActivity = true } label: { Text(Money.format(m.activity)).monospacedDigit().foregroundStyle(m.activity == 0 ? Theme.faint : Theme.text) }
                 .buttonStyle(.plain).frame(width: 110, alignment: .trailing)
-                .popover(isPresented: $showActivity) { ActivityList(category: category) }
+                .popover(isPresented: $showActivity) { ActivityList(category: category).coinboxTheme() }
             Button { if category.kind != .cardInterest { showMove = true } } label: { availablePill }
                 .buttonStyle(.plain).frame(width: 120, alignment: .trailing)
-                .popover(isPresented: $showMove) { MoveMoneySheet(from: category) }
+                .popover(isPresented: $showMove) { MoveMoneySheet(from: category).coinboxTheme() }
         }
         .padding(.horizontal, 16).padding(.vertical, 6)
         .contentShape(Rectangle())

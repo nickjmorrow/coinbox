@@ -82,7 +82,7 @@ public struct MacRootView: View {
         }
         .coinboxTheme()
         .frame(minWidth: 1000, minHeight: 640)
-        .sheet(isPresented: $addingAccount) { AddAccountSheet() }
+        .sheet(isPresented: $addingAccount) { AddAccountSheet().coinboxTheme() }
         .alert("Something didn't work", isPresented: Binding(get: { model.lastError != nil }, set: { if !$0 { model.lastError = nil } })) {
             Button("OK") { model.lastError = nil }
         } message: { Text(model.lastError ?? "") }

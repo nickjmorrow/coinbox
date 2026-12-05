@@ -34,8 +34,8 @@ struct RulesView: View {
             }
         }
         .background(Theme.background)
-        .sheet(item: $editing) { RuleEditor(rule: $0, isNew: false) }
-        .sheet(isPresented: $adding) { RuleEditor(rule: Rule(order: model.rules.count, name: "", actions: RuleActions()), isNew: true) }
+        .sheet(item: $editing) { RuleEditor(rule: $0, isNew: false).coinboxTheme() }
+        .sheet(isPresented: $adding) { RuleEditor(rule: Rule(order: model.rules.count, name: "", actions: RuleActions()), isNew: true).coinboxTheme() }
     }
 
     private func summary(_ r: Rule) -> String {

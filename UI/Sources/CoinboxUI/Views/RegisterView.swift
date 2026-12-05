@@ -46,9 +46,9 @@ struct RegisterView: View {
             .scrollContentBackground(.hidden)
         }
         .background(Theme.background)
-        .sheet(item: $editing) { TransactionEditor(transaction: $0, isNew: false) }
-        .sheet(isPresented: $adding) { TransactionEditor(transaction: Tx(accountID: accountID ?? model.cashAccounts.first?.id ?? "", date: Fmt.today(), amount: 0, cleared: .uncleared, approved: true), isNew: true) }
-        .sheet(isPresented: $reconciling) { if let account { ReconcileSheet(account: account) } }
+        .sheet(item: $editing) { TransactionEditor(transaction: $0, isNew: false).coinboxTheme() }
+        .sheet(isPresented: $adding) { TransactionEditor(transaction: Tx(accountID: accountID ?? model.cashAccounts.first?.id ?? "", date: Fmt.today(), amount: 0, cleared: .uncleared, approved: true), isNew: true).coinboxTheme() }
+        .sheet(isPresented: $reconciling) { if let account { ReconcileSheet(account: account).coinboxTheme() } }
         .confirmationDialog("Delete \(selection.count) transaction\(selection.count == 1 ? "" : "s")?", isPresented: $confirmDelete) {
             Button("Delete", role: .destructive) { model.delete(Array(selection)); selection = [] }
         } message: { Text("A transfer's other side is deleted too. You can undo this.") }
