@@ -57,3 +57,9 @@ custom_rules:
     regex: 'Task\.sleep\(\s*nanoseconds:'
     message: "Use try await Task.sleep(for: .seconds(1)) (or .milliseconds(…)) instead of Task.sleep(nanoseconds:)."
     severity: error
+  shared_ui_named_color:
+    name: "Named SwiftUI color"
+    regex: '\.(foregroundStyle|foregroundColor|fill|tint|background|stroke|strokeBorder|border|shadow)\(\s*(color:\s*)?\.(red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown|gray)\b|\bColor\.(red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown|gray)\b'
+    message: "Use a ThemeColor role instead of a named color: .red is ThemeColor.danger, .orange and .yellow are .warning (or .record for a highlight), .green is .done, .blue is .info or .accent, .gray is .dim or .faint; another hue is ThemeExtra(\"name\") from the app's theme. A destructive button takes role: .destructive, not a tint."
+    match_kinds: [identifier, typeidentifier, argument]
+    severity: error

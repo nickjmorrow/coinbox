@@ -38,21 +38,15 @@ enum Fmt {
 }
 
 /// A money amount on a capsule: what a category has available, Ready to Assign. With a tone it is SharedUI's large
-/// filled `Chip`. An empty amount (no tone) sits dim on the raised surface, which is not a chip tone, so that one
-/// state is drawn here, to the large chip's measurements.
+/// filled `Chip`; an empty amount (no tone) is the same chip, quiet.
 struct AmountPill: View {
     let text: String
     let tone: Chip.Tone?
     var body: some View {
         if let tone {
-            // An amount shrinks before it truncates: the chip alone would cut "$147.40" to "$14…" at the largest text sizes.
-            Chip(text, tone: tone, filled: true, size: .large).minimumScaleFactor(0.5)
+            Chip(text, tone: tone, filled: true, size: .large)
         } else {
-            Text(text)
-                .textRole(.body).fontWeight(.semibold).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
-                .foregroundStyle(ThemeColor.dim)
-                .padding(.horizontal, Space.m).padding(.vertical, Space.xs)
-                .background(Capsule().fill(ThemeColor.raised))
+            Chip(text, size: .large).quiet()
         }
     }
 }
