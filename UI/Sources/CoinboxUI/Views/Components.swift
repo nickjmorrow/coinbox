@@ -45,10 +45,11 @@ struct AmountPill: View {
     let tone: Chip.Tone?
     var body: some View {
         if let tone {
-            Chip(text, tone: tone, filled: true, size: .large)
+            // An amount shrinks before it truncates: the chip alone would cut "$147.40" to "$14…" at the largest text sizes.
+            Chip(text, tone: tone, filled: true, size: .large).minimumScaleFactor(0.5)
         } else {
             Text(text)
-                .textRole(.body).fontWeight(.semibold).monospacedDigit().lineLimit(1)
+                .textRole(.body).fontWeight(.semibold).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
                 .foregroundStyle(ThemeColor.dim)
                 .padding(.horizontal, Space.m).padding(.vertical, Space.xs)
                 .background(Capsule().fill(ThemeColor.raised))
