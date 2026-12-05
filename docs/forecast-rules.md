@@ -27,10 +27,10 @@ Cards below the high-interest cutoff are low-interest debt: the forecast pays th
 ## Where the sources agree and differ
 
 - **Starter fund.** The r/personalfinance flowchart's step is a small starter fund before the match and debt [1]. The earlier summary of the flowchart gives "$1,000 or one month of expenses" [2]; the Bogleheads order starts with "at least the next month's bills" [3]; the Money Guy order says enough to cover the highest insurance deductible [4]; the CFPB gives no number [8]. The default takes the larger of $1,000 and one month.
-- **High-interest cutoff.** The flowchart write-up [1] puts it at "anything above ~10%". Bogleheads [3] and the Money Guy [4] give examples (cards at 20% and more) but no number.
-- **Full emergency fund.** 3 to 6 months of expenses [1][4]. The default is the low end; raise `emergencyFundMonths` for less stable income.
-- **IRA and HSA order.** The flowchart write-up puts the IRA before the HSA [1]; the Bogleheads order puts the HSA first [3]. The forecast follows [1].
-- **Moderate-interest debt.** Bogleheads places debt above roughly the 10-year Treasury yield plus 3% after the tax-advantaged accounts [3]; the flowchart write-up has no separate tier [1]. The forecast has none.
+- **High-interest cutoff.** The flowchart write-up [1] puts it at "anything above ~10%"; the r/financialindependence flowchart [9] uses above 15%. The default keeps 10%, the lower of the two. Bogleheads [3] and the Money Guy [4] give examples (cards at 20% and more) but no number.
+- **Full emergency fund.** 3 to 6 months of expenses [1][4]; [9] gives 3 months with stable job prospects and 6 to 12 without. The default is the low end; raise `emergencyFundMonths` for less stable income.
+- **IRA and HSA order.** The flowchart write-up puts the IRA before the HSA [1]; the Bogleheads order [3] and the r/financialindependence flowchart [9] put the HSA first. The forecast follows [1]; the order only matters when an HSA account is chosen.
+- **Moderate-interest debt.** Bogleheads places debt above roughly the 10-year Treasury yield plus 3% after the tax-advantaged accounts [3]; [9] pays debt above the prime rate after the full emergency fund; the flowchart write-up has no separate tier [1]. The forecast has none.
 - **Savings rate.** 15% of gross is the figure commonly quoted from r/personalfinance; it could not be read from the wiki itself [7]. The Money Guy uses 25% [4].
 
 ## How the projection works
@@ -60,3 +60,4 @@ Read 2026-12-05 unless marked.
 6. IRS, [Rev. Proc. 2026-24](https://www.irs.gov/pub/irs-drop/rp-26-24.pdf) (2027 HSA: $4,500 self-only, $9,000 family) and [Rev. Proc. 2025-19](https://www.irs.gov/pub/irs-drop/rp-25-19.pdf) (2026: $4,400 and $8,750).
 7. 15% of gross for retirement: recalled from the r/personalfinance wiki, not read.
 8. CFPB, [An essential guide to building an emergency fund](https://www.consumerfinance.gov/an-essential-guide-to-building-an-emergency-fund/).
+9. r/financialindependence flowchart, version 4.1 (2019), a modification of the r/personalfinance flowchart, [image](https://i.imgur.com/Vlt0DOR.png). Read 2026-12-05. Its starter fund (the larger of $1,000 and one month of expenses) and employer-match steps match the table above.
