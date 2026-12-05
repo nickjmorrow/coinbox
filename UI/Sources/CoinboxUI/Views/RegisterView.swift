@@ -71,7 +71,7 @@ struct RegisterView: View {
             }
             HStack(spacing: Space.m) {
                 HStack { Image(systemName: "magnifyingglass").foregroundStyle(ThemeColor.dim); TextField("Search payee, memo, category, amount, date", text: $search).textFieldStyle(.plain) }
-                    .padding(Space.s).background(RoundedRectangle(cornerRadius: Radius.control).fill(ThemeColor.field))
+                    .padding(Space.s).background(RoundedRectangle(cornerRadius: Radius.control, style: .continuous).fill(ThemeColor.field))
                 Toggle("Needs approval", isOn: $onlyUnapproved).toggleStyle(.checkbox)
                 if !selection.isEmpty {
                     Divider().frame(height: 18)

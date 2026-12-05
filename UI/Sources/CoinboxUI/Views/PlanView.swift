@@ -56,7 +56,7 @@ struct PlanView: View {
                 rtaView
             }.padding(.horizontal, Space.l)
             HStack(spacing: Space.m) {
-                TextField("Note for \(model.month.title)", text: $note).textFieldStyle(.plain).padding(Space.s).background(RoundedRectangle(cornerRadius: Radius.control).fill(ThemeColor.field))
+                TextField("Note for \(model.month.title)", text: $note).textFieldStyle(.plain).padding(Space.s).background(RoundedRectangle(cornerRadius: Radius.control, style: .continuous).fill(ThemeColor.field))
                     .onSubmit { model.setMonthNote(month: model.month.string, text: note) }
                 Button("Auto-assign underfunded") { model.autoAssign() }.buttonStyle(.bordered)
                 Button("Money moves") { showHistory = true }.buttonStyle(.bordered)
@@ -123,7 +123,7 @@ struct CategoryRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             TextField("0.00", text: $assignedText).textFieldStyle(.plain).multilineTextAlignment(.trailing).textRole(.figure).padding(.vertical, Space.xs).padding(.horizontal, Space.s)
-                .background(RoundedRectangle(cornerRadius: Radius.small).fill(ThemeColor.field.opacity(focused ? 1 : 0))).frame(width: 110).focused($focused)
+                .background(RoundedRectangle(cornerRadius: Radius.small, style: .continuous).fill(ThemeColor.field.opacity(focused ? 1 : 0))).frame(width: 110).focused($focused)
                 .onSubmit { commit() }
                 .onChange(of: focused) { _, now in if !now { commit() } }
                 .disabled(category.kind == .cardInterest)

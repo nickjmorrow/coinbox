@@ -75,7 +75,7 @@ struct SubscriptionsView: View {
     @ViewBuilder private func collapsible(_ title: String, _ subs: [Subscription], open: Binding<Bool>, note: String? = nil) -> some View {
         if !subs.isEmpty {
             VStack(alignment: .leading, spacing: Space.s) {
-                Button { withAnimation(.snappyUI) { open.wrappedValue.toggle() } } label: {
+                Button { withAnimation(Motion.standard) { open.wrappedValue.toggle() } } label: {
                     HStack(spacing: Space.s) {
                         Image(systemName: "chevron.right").rotationEffect(.degrees(open.wrappedValue ? 90 : 0)).textRole(.columnHeader)
                         sectionTitle(title, subs)
@@ -88,7 +88,7 @@ struct SubscriptionsView: View {
                         if let note { Text(note).textRole(.secondary).foregroundStyle(ThemeColor.dim) }
                         ForEach(subs, id: \.key) { SubscriptionRow(subscription: $0) }
                     }
-                    .appears(from: .top)
+                    .enters(from: .top)
                 }
             }
         }
@@ -138,7 +138,7 @@ private struct SubscriptionRow: View {
         case .active, .cancelling: parts.append("next around \(Fmt.shortDate(s.nextExpected))")
         case .cancelled, .stopped, .ignored: parts.append("last \(Fmt.shortDate(s.lastDate))")
         }
-        return parts.joined(separator: " · ")
+        return DisplayFormat.summary(parts)
     }
 
     private func per(_ c: SubscriptionCadence) -> String {

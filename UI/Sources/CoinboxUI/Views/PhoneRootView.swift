@@ -170,7 +170,7 @@ struct PhoneApproveView: View {
         let rows = model.transactions(TransactionFilter(approved: false))
         Group {
             if rows.isEmpty {
-                ContentUnavailableView("All caught up", systemImage: "checkmark.seal", description: Text("New bank activity shows up here to approve."))
+                EmptyState("All caught up", systemImage: "checkmark.seal", message: "New bank activity shows up here to approve.")
             } else {
                 List {
                     ForEach(rows) { t in
@@ -283,7 +283,7 @@ struct AddTransactionView: View {
             }
             Spacer(minLength: 0)
             keypad
-            Button { save() } label: { Text("Save").frame(maxWidth: .infinity).textRole(.headline) }.buttonStyle(.borderedProminent).controlSize(.large).disabled(cents == 0 || accountID == nil)
+            Button { save() } label: { Text("Save") }.buttonStyle(.primary).disabled(cents == 0 || accountID == nil)
         }
         .padding(Space.l).screenSurface().sharedTheme(.coinbox)
         .sheet(isPresented: $chooseCategory) {
@@ -301,7 +301,7 @@ struct AddTransactionView: View {
             ForEach(keys, id: \.self) { row in
                 HStack(spacing: Space.s) {
                     ForEach(row, id: \.self) { key in
-                        Button { press(key) } label: { Text(key).textRole(.title).frame(maxWidth: .infinity, minHeight: 52).background(RoundedRectangle(cornerRadius: Radius.card).fill(ThemeColor.field)) }.buttonStyle(.plain).foregroundStyle(ThemeColor.text)
+                        Button { press(key) } label: { Text(key).textRole(.figureMedium).frame(maxWidth: .infinity, minHeight: 52).background(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).fill(ThemeColor.field)) }.buttonStyle(.pressable).foregroundStyle(ThemeColor.text)
                     }
                 }
             }

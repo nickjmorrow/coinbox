@@ -51,13 +51,6 @@ struct AmountPill: View {
     }
 }
 
-struct Card<Content: View>: View {
-    @ViewBuilder var content: Content
-    var body: some View {
-        content.padding(Space.l).background(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).fill(ThemeColor.card))
-    }
-}
-
 struct AmountField: View {
     let title: String
     @Binding var text: String

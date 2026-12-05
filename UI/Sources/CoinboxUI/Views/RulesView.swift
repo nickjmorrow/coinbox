@@ -20,7 +20,7 @@ struct RulesView: View {
                 Button { adding = true } label: { Label("Add rule", systemImage: "plus") }.buttonStyle(.borderedProminent)
             }.padding(Space.l).background(ThemeColor.bar)
             if model.rules.isEmpty {
-                Text("No rules yet.").foregroundStyle(ThemeColor.dim).frame(maxWidth: .infinity, maxHeight: .infinity)
+                EmptyState("No rules yet", systemImage: "wand.and.stars", message: "A rule names, categorizes or approves bank activity as it arrives.").frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 List {
                     ForEach(model.rules, id: \.id) { r in
