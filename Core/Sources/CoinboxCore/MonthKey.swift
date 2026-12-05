@@ -42,6 +42,12 @@ public struct MonthKey: Hashable, Comparable, Codable, Sendable, CustomStringCon
         (1...dayCount).filter { Self.isoWeekday(year: year, month: month, day: $0) == isoWeekday }.count
     }
 
+    /// Today in the system time zone, "YYYY-MM-DD".
+    public static func today() -> String {
+        let d = Calendar.current.dateComponents([.year, .month, .day], from: Date())
+        return String(format: "%04d-%02d-%02d", d.year ?? 1970, d.month ?? 1, d.day ?? 1)
+    }
+
     public static func isValidDate(_ s: String) -> Bool {
         guard s.range(of: #"^\d{4}-\d{2}-\d{2}$"#, options: .regularExpression) != nil,
               let y = Int(s.prefix(4)), let m = Int(s.dropFirst(5).prefix(2)), let d = Int(s.suffix(2)),

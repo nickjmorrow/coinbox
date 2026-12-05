@@ -6,7 +6,7 @@ struct CoinboxCommand: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "coinbox",
         abstract: "Budget data: plan, accounts, transactions. Prints JSON.",
-        subcommands: [AccountGroup.self, CategoryGroupGroup.self, CategoryGroupCommand.self, PayeeGroup.self, TransactionGroup.self, TargetGroup.self, IncomeGroup.self, RuleGroup.self, SchemaCommand.self,
+        subcommands: [AccountGroup.self, CategoryGroupGroup.self, CategoryGroupCommand.self, PayeeGroup.self, TransactionGroup.self, TargetGroup.self, IncomeGroup.self, ForecastGroup.self, RuleGroup.self, SchemaCommand.self,
                       AssignCommand.self, MoveCommand.self, PlanCommand.self, AutoAssignCommand.self, CardTermsGroup.self, PayoffCommand.self, SubscriptionsCommand.self, SubscriptionMarkCommand.self, AmazonSplitCommand.self, AmazonLinkCommand.self, RunwayCommand.self, ReviewCommand.self, MoneyMovesCommand.self, ReconcileCommand.self, ImportYNAB.self, YNABCompare.self, SimpleFINClaim.self, SimpleFINLink.self, SimpleFINSync.self, SimpleFINAccounts.self, AICategorize.self,
                       MonthNoteGroup.self, SyncSetup.self, SyncCommand.self, SyncServe.self, SQLCommand.self, UndoCommand.self, ChangesCommand.self])
 }

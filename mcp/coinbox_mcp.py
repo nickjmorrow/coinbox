@@ -85,6 +85,26 @@ TOOLS.update(crud("income", "incomes", "income", INCOME_SHAPE))
 TOOLS["put_income"] = (*S(f"Create or replace an income (a job's pay schedule). The user tells you the amounts and dates, or you read them from a pay stub they give you; never guess them. {INCOME_SHAPE}", income=("object", INCOME_SHAPE)), TOOLS["put_income"][2])
 TOOLS["paydays"] = (*S("The paydays of one income between two dates (default: today through a year from today).", id=("string", "Income id"), from_date=("string", "First day YYYY-MM-DD", "opt"), through=("string", "Last day YYYY-MM-DD", "opt")),
                     lambda a: positional(opt(opt(["income", "paydays"], "--from", a.get("from_date")), "--through", a.get("through")), a["id"]))
+FORECAST_SETTINGS_SHAPE = ("{starterFundFloor, starterFundMonths, highInterestAPRBasisPoints, emergencyFundMonths, iraAnnualLimit, hsaAnnualLimit, retirementPlanAnnualLimit, "
+                           "retirementSavingsRateBasisPoints, reservedCash, emergencyAccountID, iraAccountID, hsaAccountID}: amounts in milliunits, rates in basis points (1000 = 10%); "
+                           "give only the keys to change, null clears an account")
+TOOLS.update({
+    "forecast": (*S("Every account projected paycheck by paycheck under published general guidance (docs/forecast-rules.md): the steps with their status and completion dates, "
+                    "each account's line, each paycheck's moves, the retirement savings rate and warnings. Not individual financial advice; say so when presenting it.",
+                    from_date=("string", "Start day YYYY-MM-DD (default today)", "opt"), months=("integer", "Months to project (default 12)", "opt")),
+                 lambda a: opt(opt(["forecast", "show"], "--from", a.get("from_date")), "--months", a.get("months"))),
+    "get_forecast_settings": (*S("The forecast's thresholds (defaults are the cited sources' values)."), lambda a: ["forecast", "settings"]),
+    "update_forecast_settings": (*S(f"Change some forecast thresholds or account choices: {FORECAST_SETTINGS_SHAPE}", settings=("object", FORECAST_SETTINGS_SHAPE)),
+                                 lambda a: put_json(["forecast", "settings"], a, "settings")),
+    "reset_forecast_settings": (*S("Put every forecast threshold back to the sources' defaults."), lambda a: ["forecast", "reset-settings"]),
+    "set_forecast_plan": (*S("Save the forecast as it stands as the plan that actual balances are compared against (replaces the saved plan).",
+                             from_date=("string", "Start day YYYY-MM-DD (default today)", "opt"), months=("integer", "Months to project (default 12)", "opt")),
+                          lambda a: opt(opt(["forecast", "set-plan"], "--from", a.get("from_date")), "--months", a.get("months"))),
+    "clear_forecast_plan": (*S("Forget the saved forecast plan."), lambda a: ["forecast", "clear-plan"]),
+    "forecast_drift": (*S("The saved plan against actual balances at each plan date up to as_of (default today): plan, actual and the difference per account.",
+                          as_of=("string", "YYYY-MM-DD", "opt")),
+                       lambda a: opt(["forecast", "drift"], "--as-of", a.get("as_of"))),
+})
 TOOLS.update(crud("transaction", "transactions", "transaction", TX_SHAPE))
 del TOOLS["list_transactions"]
 TOOLS.update({
@@ -162,7 +182,7 @@ TOOLS.update({
                 lambda a: opt(opt(["changes"], "--by", a.get("by")), "--since", a.get("since"))),
 })
 
-READ_ONLY = {n for n in TOOLS if n.startswith(("list_", "get_"))} | {"plan", "schema", "sql", "changes", "compare_ynab", "runway", "money_moves", "search_transactions", "payoff_plan", "get_amazon_order"}
+READ_ONLY = {n for n in TOOLS if n.startswith(("list_", "get_"))} | {"plan", "schema", "sql", "changes", "compare_ynab", "runway", "money_moves", "search_transactions", "payoff_plan", "get_amazon_order", "forecast", "forecast_drift"}
 AUTOSYNC = os.environ.get("COINBOX_AUTOSYNC", "1") != "0"
 PREVIEWABLE = {"approve", "categorize", "delete_transactions", "apply_rules", "import_ynab", "auto_assign"}
 

@@ -162,6 +162,21 @@ class McpTests(unittest.TestCase):
         self.ok("delete_income", id="job")
         self.assertEqual(self.ok("list_incomes"), [])
 
+    def test_forecast_settings_plan_and_drift(self):
+        self.ok("put_account", account={"id": "chk", "name": "Checking"})
+        self.ok("put_income", income={"id": "job", "name": "Job", "netPay": 2000000, "cadence": {"type": "biweekly"}, "nextPayDate": "2027-01-08", "depositAccountID": "chk"})
+        fc = self.ok("forecast", from_date="2027-01-01", months=2)
+        self.assertEqual(len(fc["paychecks"]), 4)
+        self.assertIn("not individual financial advice", fc["disclaimer"])
+        self.assertEqual(self.ok("update_forecast_settings", settings={"emergencyFundMonths": 6})["emergencyFundMonths"], 6)
+        self.assertEqual(self.ok("get_forecast_settings")["emergencyFundMonths"], 6)
+        self.assertEqual(self.ok("reset_forecast_settings")["emergencyFundMonths"], 3)
+        self.ok("set_forecast_plan", from_date="2027-01-01", months=2)
+        self.assertEqual(self.ok("forecast_drift", as_of="2027-01-15")["accounts"][0]["accountID"], "chk")
+        self.ok("clear_forecast_plan")
+        text, err = self.tool("forecast_drift", as_of="2027-01-15")
+        self.assertTrue(err and "set-plan" in text)
+
 
 if __name__ == "__main__":
     unittest.main()

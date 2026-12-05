@@ -86,3 +86,32 @@ import Testing
         #expect(await run(["income", "get", "job"], db).code == 1)
     }
 }
+
+@Suite struct ForecastCommandTests {
+    private func run(_ args: [String], _ db: String) async -> RunResult { await Runner.run(args + ["--db", db]) }
+
+    @Test func showSettingsPlanAndDrift() async throws {
+        let db = tempDB()
+        #expect(await run(["account", "put", "--json", #"{"id":"chk","name":"Checking"}"#], db).code == 0)
+        let job = #"{"id":"job","name":"Job","netPay":2000000,"cadence":{"type":"biweekly"},"nextPayDate":"2027-01-08","depositAccountID":"chk"}"#
+        #expect(await run(["income", "put", "--json", job], db).code == 0)
+
+        let fc = try #require(try parse(await run(["forecast", "--from", "2027-01-01", "--months", "2"], db).out) as? [String: Any])
+        #expect(fc["through"] as? String == "2027-03-01" && (fc["paychecks"] as? [Any])?.count == 4)
+        #expect((fc["disclaimer"] as? String)?.contains("not individual financial advice") == true)
+
+        let s = try #require(try parse(await run(["forecast", "settings", "--json", #"{"emergencyFundMonths":6}"#], db).out) as? [String: Any])
+        #expect(s["emergencyFundMonths"] as? Int == 6 && s["starterFundFloor"] as? Int == 1_000_000)
+        let bad = await run(["forecast", "settings", "--json", #"{"reservedCash":-1}"#], db)
+        #expect(bad.code == 1 && bad.err.contains("negative"))
+        let reset = try #require(try parse(await run(["forecast", "reset-settings"], db).out) as? [String: Any])
+        #expect(reset["emergencyFundMonths"] as? Int == 3)
+
+        #expect(await run(["forecast", "drift", "--as-of", "2027-01-15"], db).code == 1)
+        #expect(await run(["forecast", "set-plan", "--from", "2027-01-01", "--months", "2"], db).code == 0)
+        let drift = try #require(try parse(await run(["forecast", "drift", "--as-of", "2027-01-15"], db).out) as? [String: Any])
+        #expect((drift["accounts"] as? [[String: Any]])?.first?["accountID"] as? String == "chk")
+        #expect(await run(["forecast", "clear-plan"], db).code == 0)
+        #expect(await run(["forecast", "--from", "someday"], db).code == 1)
+    }
+}
