@@ -125,6 +125,20 @@ enum Applier {
             guard let previous = try Store.income(id, db) else { throw CoinboxError.notFound("income \(id)") }
             try db.execute(sql: "DELETE FROM incomes WHERE id = ?", arguments: [id])
             return .putIncome(previous)
+        case let .putForecastSettings(s):
+            try Store.validate(s, db)
+            return try putForecast("settings", s, db).map(Op.putForecastSettings) ?? .deleteForecastSettings
+        case .deleteForecastSettings:
+            let previous: ForecastSettings? = try Store.forecastValue("settings", db)
+            try db.execute(sql: "DELETE FROM forecast WHERE key = 'settings'")
+            return previous.map(Op.putForecastSettings) ?? .deleteForecastSettings
+        case let .putForecastBaseline(b):
+            guard MonthKey.isValidDate(b.setOn) else { throw CoinboxError.invalid("the plan's date must look like 2026-01-31") }
+            return try putForecast("baseline", b, db).map(Op.putForecastBaseline) ?? .deleteForecastBaseline
+        case .deleteForecastBaseline:
+            guard let previous: ForecastBaseline = try Store.forecastValue("baseline", db) else { throw CoinboxError.notFound("forecast plan") }
+            try db.execute(sql: "DELETE FROM forecast WHERE key = 'baseline'")
+            return .putForecastBaseline(previous)
         case let .putRule(r):
             let previous = try Store.rule(r.id, db)
             try Store.writeRule(r, db)
@@ -157,5 +171,12 @@ enum Applier {
             guard t.splits.reduce(0, { $0 + $1.amount }) == t.amount else { throw CoinboxError.invalid("split lines must add up to the transaction amount") }
             for s in t.splits { try check(categoryID: s.categoryID, amount: s.amount) }
         }
+    }
+
+    /// Writes one forecast value and returns the one it replaced.
+    private static func putForecast<T: Codable>(_ key: String, _ value: T, _ db: Database) throws -> T? {
+        let previous: T? = try Store.forecastValue(key, db)
+        try db.execute(sql: "INSERT OR REPLACE INTO forecast (key, body) VALUES (?, ?)", arguments: [key, try json(value)])
+        return previous
     }
 }

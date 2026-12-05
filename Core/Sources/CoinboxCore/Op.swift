@@ -24,6 +24,10 @@ public indirect enum Op: Codable, Sendable, Equatable {
     case deleteSubscriptionMark(key: String)
     case putIncome(Income)
     case deleteIncome(id: String)
+    case putForecastSettings(ForecastSettings)
+    case deleteForecastSettings
+    case putForecastBaseline(ForecastBaseline)
+    case deleteForecastBaseline
     case putRule(Rule)
     case deleteRule(id: String)
     case putTransaction(Transaction)
@@ -64,6 +68,10 @@ public indirect enum Op: Codable, Sendable, Equatable {
         case .deleteSubscriptionMark: return "Cleared a subscription decision"
         case let .putIncome(i): return "Saved income “\(i.name)”"
         case .deleteIncome: return "Deleted an income"
+        case .putForecastSettings: return "Saved forecast settings"
+        case .deleteForecastSettings: return "Reset forecast settings"
+        case let .putForecastBaseline(b): return "Set the forecast from \(b.setOn) as the plan"
+        case .deleteForecastBaseline: return "Cleared the forecast plan"
         case let .putRule(r): return "Saved rule “\(r.name)”"
         case .deleteRule: return "Deleted a rule"
         case let .batch(ops):
@@ -98,6 +106,8 @@ public indirect enum Op: Codable, Sendable, Equatable {
         case let .deleteSubscriptionMark(id): return ["subscriptionMark:\(id)"]
         case let .putIncome(i): return ["income:\(i.id)"]
         case let .deleteIncome(id): return ["income:\(id)"]
+        case .putForecastSettings, .deleteForecastSettings: return ["forecast:settings"]
+        case .putForecastBaseline, .deleteForecastBaseline: return ["forecast:baseline"]
         case let .putRule(r): return ["rule:\(r.id)"]
         case let .deleteRule(id): return ["rule:\(id)"]
         case let .batch(ops): return ops.reduce(into: Set<String>()) { $0.formUnion($1.entityKeys) }

@@ -35,13 +35,13 @@ Cards below the high-interest cutoff are low-interest debt: the forecast pays th
 
 ## How the projection works
 
-1. **Events.** From today to the horizon (12 months by default; any number of months can be asked for): today, each payday of every income, and the first of each month.
-2. **First of the month.** Each card with an APR is charged a month's interest (balance × APR ÷ 12, rounded to the tenth of a cent), then its minimum payment comes out of cash.
-3. **Payday.** Net pay lands in cash. Pre-tax deductions, and what the employer adds, land in the deduction's account (or a placeholder when no account is chosen).
-4. **Holding back.** Cash keeps what living costs need until the next payday (monthly cost × 12 ÷ 365 per day), the card minimums due before then, and any `reservedCash`. The rest is spare.
-5. **Spare money** goes down the steps above. Cash steps (1, 4) are levels: spare cash kept up to that level. Steps 3, 5 and 6 move money out of cash, to cards, the IRA and the HSA. Steps 2 and 7 change nothing in the projection; the forecast says what to change at payroll.
-6. **Today** runs steps 4 and 5 once with the current balances and no pay, so cash already above what is needed goes down the steps on day one.
-7. **Cash accounts.** All on-budget checking, savings and cash count as one pool. For each account's line, the emergency fund (and anything free for goals) is shown in the emergency account (the first savings account unless another is chosen) and the rest in the account pay is deposited into.
+1. **Events.** From today to the horizon (12 months by default; any number of months can be asked for): today, each payday after today of every income, and the first of each month.
+2. **Living costs** are spent day by day between events (monthly cost × 12 ÷ 365 a day).
+3. **First of the month.** Each card with an APR is charged a month's interest (balance × APR ÷ 12, rounded to the tenth of a cent), then its minimum payment comes out of cash. On 1 January the year's IRA and HSA totals start again from zero.
+4. **Payday.** Net pay lands in cash. Pre-tax deductions, and what the employer adds, land in the deduction's account (or a placeholder when no account is chosen).
+5. **Holding back.** Cash keeps what living costs need until the next payday, the card minimums due before then, and any `reservedCash`. The rest is spare.
+6. **Spare money** goes down the steps above at every event, today included, so cash already above what is needed goes down the steps on day one. Cash steps (1, 4) are levels: spare cash kept up to that level. Steps 3, 5 and 6 move money out of cash, to cards, the IRA and the HSA. Steps 2 and 7 change nothing in the projection; the forecast says what to change at payroll.
+7. **Cash accounts.** All on-budget checking, savings and cash count as one pool. For each account's line, the emergency fund (and anything free for goals) is shown in the emergency account (the first savings account unless another is chosen) and the rest in the account pay is deposited into. Any other cash account keeps today's balance.
 8. **Not modelled.** Investment growth (contributions only, 0% return), taxes, raises, new card spending (assumed paid in full by the card's payment category each month), contributions made earlier in the calendar year, and IRA income limits.
 
 ## Actual against the plan
