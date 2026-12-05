@@ -93,6 +93,9 @@ enum Schema {
         m.registerMigration("v7") { db in
             try db.execute(sql: "CREATE TABLE forecast (key TEXT PRIMARY KEY, body TEXT NOT NULL);")
         }
+        m.registerMigration("v8") { db in
+            try db.execute(sql: "ALTER TABLE card_terms ADD COLUMN is_estimate INTEGER NOT NULL DEFAULT 0;")
+        }
         return m
     }
 }

@@ -62,7 +62,8 @@ RULE_SHAPE = ("{name, id?, payee?: {mode:'contains'|'equals'|'regex', text} (mat
 INCOME_SHAPE = ("{name, netPay (milliunits deposited per paycheck), cadence: {type:'weekly'} | {type:'biweekly'} | {type:'semiMonthly', day1, day2} | {type:'monthly', day} (day 31 = last day of the month), "
                 "nextPayDate:'YYYY-MM-DD' (a payday; weekly and biweekly pay counts from it), id?, grossPay? (milliunits per paycheck before taxes and deductions), depositAccountID?, "
                 "deductions?: [{kind: retirement|hsa|other, name, amount (milliunits out of each paycheck), employerAmount? (what the employer adds each paycheck), accountID? (tracking account it lands in), "
-                "fullMatchAmount? (retirement: the per-paycheck contribution that earns the whole employer match)}]}")
+                "fullMatchAmount? (retirement: the per-paycheck contribution that earns the whole employer match)}], "
+                "isEstimate? (true while the amounts are estimated, e.g. from an offer letter; put the income again without it once a real pay stub gives the amounts)}")
 
 
 def crud(noun, plural, cmd, shape, with_put=True):
@@ -143,9 +144,11 @@ TOOLS.update({
                                                        "--approved", None if a.get("approved") is None else str(a["approved"]).lower()), "--from", a.get("from_date")), "--to", a.get("to_date")),
                                            "--uncategorized", a.get("uncategorized"))),
     "list_card_terms": (*S("Each credit card's APR (basis points, 2499 = 24.99%) and minimum payment (milliunits)."), lambda a: ["card-terms", "list"]),
-    "put_card_terms": (*S("Set a card's APR and minimum payment for the payoff planner. The user tells you the APR; never guess it.", account=("string", "Credit card account id"),
-                          apr=("string", "APR in percent, like 24.99"), minimum=("string", "Minimum monthly payment in dollars")),
-                       lambda a: opt(opt(opt(["card-terms", "put"], "--account", a["account"]), "--apr", a["apr"]), "--minimum", a["minimum"])),
+    "put_card_terms": (*S("Set a card's APR and minimum payment for the payoff planner. Take the APR from the user or a statement; never guess it. A stand-in the user agreed to "
+                            "is saved with estimate=true, and the app marks it until the real terms are put without it.", account=("string", "Credit card account id"),
+                          apr=("string", "APR in percent, like 24.99"), minimum=("string", "Minimum monthly payment in dollars"),
+                          estimate=("boolean", "The terms are a stand-in, not from a statement", "opt")),
+                       lambda a: flag(opt(opt(opt(["card-terms", "put"], "--account", a["account"]), "--apr", a["apr"]), "--minimum", a["minimum"]), "--estimate", a.get("estimate"))),
     "payoff_plan": (*S("A card payoff plan from the balances and the card terms: avalanche (highest APR first) or snowball (smallest balance first), payoff months and interest saved against minimums only.",
                        budget=("string", "Dollars a month for all cards together"), strategy=("string", "avalanche or snowball", "opt"), month=("string", "First month YYYY-MM", "opt")),
                     lambda a: opt(opt(opt(["payoff"], "--budget", a["budget"]), "--strategy", a.get("strategy")), "--month", a.get("month"))),

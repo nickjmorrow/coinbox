@@ -64,7 +64,7 @@ private struct TermsRow: View {
     var body: some View {
         Card {
             HStack {
-                VStack(alignment: .leading, spacing: Space.xxs) { Text(account.name).textRole(.headline); Text("owes \(Money.format(-model.balance(account)))").textRole(.callout).foregroundStyle(ThemeColor.dim) }
+                VStack(alignment: .leading, spacing: Space.xxs) { HStack(spacing: Space.s) { Text(account.name).textRole(.headline); if model.cardTerms[account.id]?.isEstimate == true { Chip("Estimate", tone: .warning) } }; Text("owes \(Money.format(-model.balance(account)))").textRole(.callout).foregroundStyle(ThemeColor.dim) }
                 Spacer()
                 TextField("APR %", text: $apr).frame(width: 90).multilineTextAlignment(.trailing).onSubmit(save)
                 TextField("Minimum $", text: $minimum).frame(width: 110).multilineTextAlignment(.trailing).onSubmit(save)

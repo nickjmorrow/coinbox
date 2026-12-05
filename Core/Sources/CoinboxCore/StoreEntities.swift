@@ -164,7 +164,7 @@ extension Store {
 
 extension Store {
     static func cardTerms(_ id: String, _ db: Database) throws -> CardTerms? {
-        try Row.fetchOne(db, sql: "SELECT * FROM card_terms WHERE account_id = ?", arguments: [id]).map { CardTerms(accountID: $0["account_id"], aprBasisPoints: $0["apr_basis_points"], minimumPayment: $0["minimum_payment"]) }
+        try Row.fetchOne(db, sql: "SELECT * FROM card_terms WHERE account_id = ?", arguments: [id]).map { CardTerms(accountID: $0["account_id"], aprBasisPoints: $0["apr_basis_points"], minimumPayment: $0["minimum_payment"], isEstimate: $0["is_estimate"]) }
     }
 
     static func amazonLink(_ id: String, _ db: Database) throws -> AmazonLink? {
@@ -174,7 +174,7 @@ extension Store {
 
 extension Coinbox {
     public func cardTerms() throws -> [CardTerms] {
-        try db.read { try Row.fetchAll($0, sql: "SELECT * FROM card_terms ORDER BY account_id").map { CardTerms(accountID: $0["account_id"], aprBasisPoints: $0["apr_basis_points"], minimumPayment: $0["minimum_payment"]) } }
+        try db.read { try Row.fetchAll($0, sql: "SELECT * FROM card_terms ORDER BY account_id").map { CardTerms(accountID: $0["account_id"], aprBasisPoints: $0["apr_basis_points"], minimumPayment: $0["minimum_payment"], isEstimate: $0["is_estimate"]) } }
     }
     public func amazonLink(transactionID: String) throws -> AmazonLink? { try db.read { try Store.amazonLink(transactionID, $0) } }
     public func amazonLinks() throws -> [AmazonLink] { try db.read { try Row.fetchAll($0, sql: "SELECT body FROM amazon_links ORDER BY transaction_id").map { try unjson($0["body"]) } } }

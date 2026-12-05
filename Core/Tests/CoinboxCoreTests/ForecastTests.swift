@@ -89,6 +89,32 @@ import Testing
         #expect(fc.currentStep == 0)
     }
 
+    @Test func estimatedPayAndStandInRatesAreNamedUntilReplaced() throws {
+        let f = try household()
+        #expect(try f.c.forecast(from: "2027-01-01").estimates.isEmpty)
+        var job = try #require(try f.c.incomes().first); job.isEstimate = true
+        try f.c.perform([.putIncome(job), .putCardTerms(CardTerms(accountID: "card", aprBasisPoints: 2400, minimumPayment: usd(90), isEstimate: true))], author: .mac)
+        var fc = try f.c.forecast(from: "2027-01-01")
+        #expect(fc.estimates == ["Job: the pay is an estimate until a real pay stub replaces it.", "card: the rate and minimum are a stand-in until the real ones are entered."])
+        #expect(!fc.paychecks.isEmpty && !fc.paychecks.contains { !$0.isEstimate })
+        let saved = try f.c.cardTerms()
+        #expect(saved.first?.isEstimate == true)
+
+        job.isEstimate = false
+        try f.c.perform([.putIncome(job), .putCardTerms(CardTerms(accountID: "card", aprBasisPoints: 2299, minimumPayment: usd(95)))], author: .mac)
+        fc = try f.c.forecast(from: "2027-01-01")
+        #expect(fc.estimates.isEmpty && !fc.paychecks.contains { $0.isEstimate })
+        try f.c.undo(author: .mac)
+        let undone = try f.c.forecast(from: "2027-01-01")
+        #expect(undone.estimates.count == 2)
+    }
+
+    @Test func termsAndIncomeSavedBeforeTheFlagDecodeAsReal() throws {
+        let terms: CardTerms = try unjson(#"{"accountID":"card","aprBasisPoints":2400,"minimumPayment":90000}"#)
+        let job: Income = try unjson(#"{"name":"Job","netPay":1000000,"cadence":{"type":"weekly"},"nextPayDate":"2027-01-01"}"#)
+        #expect(!terms.isEstimate && !job.isEstimate)
+    }
+
     @Test func refusesABadHorizonOrDate() throws {
         let f = try Fixture()
         #expect(throws: CoinboxError.invalid("the horizon is 1 to 600 months")) { try f.c.forecast(from: "2027-01-01", months: 0) }

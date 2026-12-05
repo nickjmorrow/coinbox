@@ -114,4 +114,21 @@ import Testing
         #expect(await run(["forecast", "clear-plan"], db).code == 0)
         #expect(await run(["forecast", "--from", "someday"], db).code == 1)
     }
+
+    @Test func estimatesAreMarkedUntilTheRealNumbersArePut() async throws {
+        let db = tempDB()
+        #expect(await run(["account", "put", "--json", #"{"id":"chk","name":"Checking"}"#], db).code == 0)
+        #expect(await run(["account", "put", "--json", #"{"id":"card","name":"Card","kind":"creditCard"}"#], db).code == 0)
+        let job = #"{"id":"job","name":"Job","netPay":2000000,"cadence":{"type":"biweekly"},"nextPayDate":"2027-01-08","isEstimate":true}"#
+        #expect(await run(["income", "put", "--json", job], db).code == 0)
+        let terms = try #require(try parse(await run(["card-terms", "put", "--account", "card", "--apr", "20", "--minimum", "35", "--estimate"], db).out) as? [String: Any])
+        #expect(terms["isEstimate"] as? Bool == true)
+        var fc = try #require(try parse(await run(["forecast", "--from", "2027-01-01", "--months", "2"], db).out) as? [String: Any])
+        #expect((fc["estimates"] as? [String])?.count == 2)
+
+        #expect(await run(["card-terms", "put", "--account", "card", "--apr", "19.99", "--minimum", "40"], db).code == 0)
+        #expect(await run(["income", "put", "--json", job.replacingOccurrences(of: #","isEstimate":true"#, with: "")], db).code == 0)
+        fc = try #require(try parse(await run(["forecast", "--from", "2027-01-01", "--months", "2"], db).out) as? [String: Any])
+        #expect((fc["estimates"] as? [String])?.isEmpty == true)
+    }
 }

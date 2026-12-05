@@ -188,6 +188,10 @@ private let jan = MonthKey(year: 2026, month: 1)
         #expect(m.cardTerms[visa.id]?.minimumPayment == 25_000)
         let plan = try #require(m.payoff(strategy: .avalanche, monthlyBudget: 300_000))
         #expect(plan.months == 2 && plan.totalInterest == 0)
+        #expect(m.perform([.putCardTerms(CardTerms(accountID: visa.id, aprBasisPoints: 2000, minimumPayment: 25_000, isEstimate: true))]))
+        #expect(m.cardTerms[visa.id]?.isEstimate == true)
+        m.setTerms(accountID: visa.id, aprPercent: 21.5, minimum: 30_000)      // entering the real terms clears the mark
+        #expect(m.cardTerms[visa.id]?.isEstimate == false && m.cardTerms[visa.id]?.aprBasisPoints == 2150)
         _ = chk
     }
 }

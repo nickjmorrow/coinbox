@@ -5,8 +5,19 @@ public struct CardTerms: Codable, Sendable, Equatable {
     public var accountID: String
     public var aprBasisPoints: Int
     public var minimumPayment: Milliunits
+    /// The rate or minimum is a stand-in until the real one is entered; anything computed from it says so.
+    public var isEstimate: Bool
 
-    public init(accountID: String, aprBasisPoints: Int, minimumPayment: Milliunits) { self.accountID = accountID; self.aprBasisPoints = aprBasisPoints; self.minimumPayment = minimumPayment }
+    public init(accountID: String, aprBasisPoints: Int, minimumPayment: Milliunits, isEstimate: Bool = false) {
+        self.accountID = accountID; self.aprBasisPoints = aprBasisPoints; self.minimumPayment = minimumPayment; self.isEstimate = isEstimate
+    }
+
+    /// Lenient: `isEstimate` is absent from terms saved before it existed.
+    public init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: CodingKeys.self)
+        self.init(accountID: try c.decode(String.self, forKey: .accountID), aprBasisPoints: try c.decode(Int.self, forKey: .aprBasisPoints),
+                  minimumPayment: try c.decode(Milliunits.self, forKey: .minimumPayment), isEstimate: try c.decodeIfPresent(Bool.self, forKey: .isEstimate) ?? false)
+    }
 }
 
 public struct AmazonItem: Codable, Sendable, Equatable {

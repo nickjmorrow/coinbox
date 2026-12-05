@@ -21,10 +21,11 @@ struct CardTermsGroup: ParsableCommand {
         @Option(help: "Credit card account id.") var account: String
         @Option(help: "APR in percent, like 24.99.") var apr: String
         @Option(help: "Minimum monthly payment in dollars.") var minimum: String
+        @Flag(help: "The rate or minimum is a stand-in, not from a statement. Leave it off when entering the real ones, which clears the mark.") var estimate = false
         func run() throws {
             guard let rate = Decimal(string: apr), rate >= 0, rate < 100 else { throw CoinboxError.invalid("the APR should be a percentage like 24.99") }
             let basis = Int(truncating: NSDecimalNumber(decimal: rate * 100).rounding(accordingToBehavior: nil))
-            let terms = CardTerms(accountID: account, aprBasisPoints: basis, minimumPayment: try parseDollars(minimum))
+            let terms = CardTerms(accountID: account, aprBasisPoints: basis, minimumPayment: try parseDollars(minimum), isEstimate: estimate)
             try global.open().perform([.putCardTerms(terms)], author: global.author)
             try Output.json(terms)
         }

@@ -90,7 +90,8 @@ enum Applier {
             guard let a = try Store.account(t.accountID, db), a.kind == .creditCard else { throw CoinboxError.invalid("card terms belong to a credit card account") }
             guard t.aprBasisPoints >= 0, t.minimumPayment >= 0 else { throw CoinboxError.invalid("the rate and minimum can't be negative") }
             let previous = try Store.cardTerms(t.accountID, db)
-            try db.execute(sql: "INSERT OR REPLACE INTO card_terms (account_id, apr_basis_points, minimum_payment) VALUES (?, ?, ?)", arguments: [t.accountID, t.aprBasisPoints, t.minimumPayment])
+            try db.execute(sql: "INSERT OR REPLACE INTO card_terms (account_id, apr_basis_points, minimum_payment, is_estimate) VALUES (?, ?, ?, ?)",
+                           arguments: [t.accountID, t.aprBasisPoints, t.minimumPayment, t.isEstimate])
             return previous.map(Op.putCardTerms) ?? .deleteCardTerms(accountID: t.accountID)
         case let .deleteCardTerms(id):
             guard let previous = try Store.cardTerms(id, db) else { throw CoinboxError.notFound("card terms \(id)") }

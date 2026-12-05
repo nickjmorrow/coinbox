@@ -85,6 +85,8 @@ public struct ForecastPaycheck: Codable, Sendable, Equatable {
     public var incomeID: String
     public var incomeName: String
     public var netPay: Milliunits
+    /// The pay is an estimate (see `Income.isEstimate`).
+    public var isEstimate: Bool
     /// Where the money goes: payroll deductions first, then what the steps move.
     public var moves: [ForecastMove]
 }
@@ -104,6 +106,8 @@ public struct Forecast: Codable, Sendable, Equatable {
     public var savingsRateBasisPoints: Int?
     public var savingsRateTargetBasisPoints: Int
     public var warnings: [String]
+    /// Inputs that are estimates, one sentence each. When any is present, every date and balance here rests on them.
+    public var estimates: [String]
     public var settings: ForecastSettings
     public var disclaimer: String
 }
@@ -192,7 +196,7 @@ extension Coinbox {
 
 /// Runs the projection. A value type with the running balances; `run()` consumes it.
 struct ForecastEngine {
-    private struct Card { var id: String; var name: String; var owed: Milliunits; var apr: Int?; var minimum: Milliunits; var highInterest: Bool }
+    private struct Card { var id: String; var name: String; var owed: Milliunits; var apr: Int?; var minimum: Milliunits; var highInterest: Bool; var isEstimate: Bool }
     private struct Allocation { var moves: [ForecastMove] = []; var fundBefore: Milliunits = 0 }
 
     let s: ForecastSettings
@@ -224,6 +228,11 @@ struct ForecastEngine {
     /// Paydays a little past the horizon too, so the last event still knows when the next pay comes.
     private let holdPaydays: [String]
 
+    private var estimates: [String] {
+        incomes.filter(\.isEstimate).map { "\($0.name): the pay is an estimate until a real pay stub replaces it." }
+            + cards.filter { $0.isEstimate }.map { "\($0.name): the rate and minimum are a stand-in until the real ones are entered." }
+    }
+
     private var starterTarget: Milliunits { max(s.starterFundFloor, Int64(s.starterFundMonths) * monthlyCost) }
     private var emergencyTarget: Milliunits { max(starterTarget, Int64(s.emergencyFundMonths) * monthlyCost) }
 
@@ -244,7 +253,7 @@ struct ForecastEngine {
         let cards = accounts.filter { $0.onBudget && $0.kind == .creditCard }.map { a in
             let t = termsByID[a.id]
             return Card(id: a.id, name: a.name, owed: max(0, -balance(a.id)), apr: t?.aprBasisPoints, minimum: t?.minimumPayment ?? 0,
-                        highInterest: t.map { $0.aprBasisPoints >= settings.highInterestAPRBasisPoints } ?? true)
+                        highInterest: t.map { $0.aprBasisPoints >= settings.highInterestAPRBasisPoints } ?? true, isEstimate: t?.isEstimate ?? false)
         }
         self.cards = cards
         var tracked: [String: Milliunits] = [:]
@@ -334,7 +343,7 @@ struct ForecastEngine {
                 if d.kind == .hsa { hsaYear += d.amount + d.employerAmount }
                 moves.append(ForecastMove(step: nil, label: d.name, accountID: line, amount: d.amount + d.employerAmount))
             }
-            checks.append(ForecastPaycheck(date: date, incomeID: i.id, incomeName: i.name, netPay: i.netPay, moves: moves))
+            checks.append(ForecastPaycheck(date: date, incomeID: i.id, incomeName: i.name, netPay: i.netPay, isEstimate: i.isEstimate, moves: moves))
         }
         return checks
     }
@@ -465,6 +474,6 @@ struct ForecastEngine {
             return ForecastStep(number: n, title: title, status: status, goal: goal, detail: detail, completesOn: status == .done ? nil : doneOn[n], atPayroll: n == 2 || n == 7)
         }
         return Forecast(from: today, through: through, monthlyCost: monthlyCost, currentStep: current, steps: out, accounts: lines, paychecks: paychecks,
-                        savingsRateBasisPoints: rate, savingsRateTargetBasisPoints: s.retirementSavingsRateBasisPoints, warnings: warnings, settings: s, disclaimer: Forecast.disclaimer)
+                        savingsRateBasisPoints: rate, savingsRateTargetBasisPoints: s.retirementSavingsRateBasisPoints, warnings: warnings, estimates: estimates, settings: s, disclaimer: Forecast.disclaimer)
     }
 }

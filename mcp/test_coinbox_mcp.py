@@ -177,6 +177,11 @@ class McpTests(unittest.TestCase):
         text, err = self.tool("forecast_drift", as_of="2027-01-15")
         self.assertTrue(err and "set-plan" in text)
 
+    def test_stand_in_card_terms_are_marked_until_replaced(self):
+        self.ok("put_account", account={"id": "card", "name": "Card", "kind": "creditCard"})
+        self.assertTrue(self.ok("put_card_terms", account="card", apr="20", minimum="35", estimate=True)["isEstimate"])
+        self.assertFalse(self.ok("put_card_terms", account="card", apr="19.99", minimum="40")["isEstimate"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -93,11 +93,13 @@ public struct Income: Codable, Sendable, Equatable {
     /// The account the pay is deposited into.
     public var depositAccountID: String?
     public var deductions: [PayDeduction]
+    /// The amounts are an estimate (from an offer letter, say) until a real pay stub replaces them; anything computed from them says so.
+    public var isEstimate: Bool
 
     public init(id: String = UUID().uuidString.lowercased(), name: String, netPay: Milliunits, grossPay: Milliunits? = nil, cadence: PayCadence, nextPayDate: String,
-                depositAccountID: String? = nil, deductions: [PayDeduction] = []) {
+                depositAccountID: String? = nil, deductions: [PayDeduction] = [], isEstimate: Bool = false) {
         self.id = id; self.name = name; self.netPay = netPay; self.grossPay = grossPay; self.cadence = cadence; self.nextPayDate = nextPayDate
-        self.depositAccountID = depositAccountID; self.deductions = deductions
+        self.depositAccountID = depositAccountID; self.deductions = deductions; self.isEstimate = isEstimate
     }
 
     /// Lenient: `name`, `netPay`, `cadence` and `nextPayDate` are required.
@@ -107,7 +109,8 @@ public struct Income: Codable, Sendable, Equatable {
                   netPay: try c.decode(Milliunits.self, forKey: .netPay), grossPay: try c.decodeIfPresent(Milliunits.self, forKey: .grossPay),
                   cadence: try c.decode(PayCadence.self, forKey: .cadence), nextPayDate: try c.decode(String.self, forKey: .nextPayDate),
                   depositAccountID: try c.decodeIfPresent(String.self, forKey: .depositAccountID),
-                  deductions: try c.decodeIfPresent([PayDeduction].self, forKey: .deductions) ?? [])
+                  deductions: try c.decodeIfPresent([PayDeduction].self, forKey: .deductions) ?? [],
+                  isEstimate: try c.decodeIfPresent(Bool.self, forKey: .isEstimate) ?? false)
     }
 
     /// Paydays from `from` through `through` (both "YYYY-MM-DD", inclusive), oldest first. None fall before `nextPayDate`.

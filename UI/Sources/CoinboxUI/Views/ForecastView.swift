@@ -17,6 +17,7 @@ struct ForecastView: View {
                 header
                 if let fc = model.forecast(months: months) {
                     let plan = model.forecastPlan()
+                    if !fc.estimates.isEmpty { EstimatesNote(estimates: fc.estimates) }
                     ForEach(fc.warnings, id: \.self) { w in
                         Label(w, systemImage: "exclamationmark.triangle").textRole(.callout).foregroundStyle(ThemeColor.warning)
                     }
@@ -73,6 +74,7 @@ struct ForecastView: View {
                     HStack(alignment: .firstTextBaseline) {
                         Text("\(Fmt.shortDate(check.date)) · \(check.incomeName)").textRole(.headline).foregroundStyle(ThemeColor.text)
                         Spacer()
+                        if check.isEstimate { Chip("Estimate", tone: .warning) }
                         Text(Money.format(check.netPay)).textRole(.figure).foregroundStyle(ThemeColor.done)
                     }
                     ForEach(Array(check.moves.enumerated()), id: \.offset) { _, move in
@@ -157,13 +159,30 @@ private struct NowCard: View {
             if step.atPayroll {
                 Text("Change this with your employer's payroll; the forecast moves no money for it.").textRole(.callout).foregroundStyle(ThemeColor.accent)
             } else {
-                Text(step.completesOn.map { "On this path: done by \(DisplayFormat.day(Fmt.date($0)))" } ?? "Not reached in this period.")
+                Text(step.completesOn.map { "On this path: done by \(DisplayFormat.day(Fmt.date($0)))" + (forecast.estimates.isEmpty ? "" : ", based on estimates") }
+                    ?? "Not reached in this period.")
                     .textRole(.callout).foregroundStyle(step.completesOn == nil ? ThemeColor.warning : ThemeColor.done)
             }
             if let rate = forecast.savingsRateBasisPoints {
                 Text("Retirement savings rate \(percent(rate)) of gross pay (target \(percent(forecast.savingsRateTargetBasisPoints))).").textRole(.footnote).foregroundStyle(ThemeColor.dim)
             }
         }.frame(maxWidth: .infinity, alignment: .leading).cardSurface()
+    }
+}
+
+/// What the forecast rests on that isn't real yet: estimated pay, stand-in card rates. Every date and balance below depends on them.
+private struct EstimatesNote: View {
+    let estimates: [String]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            Label("Built on estimates", systemImage: "questionmark.circle").textRole(.headline).foregroundStyle(ThemeColor.warning)
+            ForEach(estimates, id: \.self) { Text($0).textRole(.callout).foregroundStyle(ThemeColor.text) }
+            Text("Dates and balances below use these numbers. Enter the real ones to clear this.").textRole(.footnote).foregroundStyle(ThemeColor.dim)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).padding(Space.m)
+        .background(ThemeColor.warning.soft(), in: .rect(cornerRadius: Radius.control, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -183,7 +202,8 @@ private struct StepsCard: View {
                             HStack(alignment: .firstTextBaseline) {
                                 Text("\(step.number). \(step.title)").textRole(.headline).foregroundStyle(step.status == .skipped ? ThemeColor.dim : ThemeColor.text)
                                 Spacer()
-                                Text(step.status == .done ? step.status.word : step.completesOn.map { Fmt.shortDate($0) + ", " + String($0.prefix(4)) } ?? step.status.word)
+                                Text(step.status == .done ? step.status.word : step.completesOn.map { Fmt.shortDate($0) + ", " + String($0.prefix(4)) + (forecast.estimates.isEmpty ? "" : " (est.)") }
+                                    ?? step.status.word)
                                     .textRole(.footnote).foregroundStyle(step.status.color)
                             }
                             Text(step.goal).textRole(.callout).foregroundStyle(ThemeColor.dim)

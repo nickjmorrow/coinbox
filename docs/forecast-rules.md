@@ -42,7 +42,8 @@ Cards below the high-interest cutoff are low-interest debt: the forecast pays th
 5. **Holding back.** Cash keeps what living costs need until the next payday, the card minimums due before then, and any `reservedCash`. The rest is spare.
 6. **Spare money** goes down the steps above at every event, today included, so cash already above what is needed goes down the steps on day one. Cash steps (1, 4) are levels: spare cash kept up to that level. Steps 3, 5 and 6 move money out of cash, to cards, the IRA and the HSA. Steps 2 and 7 change nothing in the projection; the forecast says what to change at payroll.
 7. **Cash accounts.** All on-budget checking, savings and cash count as one pool. For each account's line, the emergency fund (and anything free for goals) is shown in the emergency account (the first savings account unless another is chosen) and the rest in the account pay is deposited into. Any other cash account keeps today's balance.
-8. **Not modelled.** Investment growth (contributions only, 0% return), taxes, raises, new card spending (assumed paid in full by the card's payment category each month), contributions made earlier in the calendar year, and IRA income limits.
+8. **Estimates.** An income or a card's terms can be marked as an estimate (pay from an offer letter before the first pay stub, a stand-in card rate). The forecast then lists each estimate, marks the paychecks it touches, and says that its dates rest on them. Saving the real numbers without the mark clears it; in the app's income editor, changing either amount clears it.
+9. **Not modelled.** Investment growth (contributions only, 0% return), taxes, raises, new card spending (assumed paid in full by the card's payment category each month), contributions made earlier in the calendar year, and IRA income limits.
 
 ## Actual against the plan
 

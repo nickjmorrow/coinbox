@@ -30,7 +30,10 @@ struct IncomeRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: Space.xxs) {
-                Text(income.name).textRole(.headline).foregroundStyle(ThemeColor.text)
+                HStack(spacing: Space.s) {
+                    Text(income.name).textRole(.headline).foregroundStyle(ThemeColor.text)
+                    if income.isEstimate { Chip("Estimate", tone: .warning) }
+                }
                 Text(income.cadence.label + (nextPayday.map { ", next \(Fmt.shortDate($0))" } ?? "")).textRole(.callout).foregroundStyle(ThemeColor.dim)
             }
             Spacer()
@@ -64,6 +67,7 @@ struct IncomeEditor: View {
     @State private var nextPay = Date()
     @State private var depositID: String?
     @State private var deductions: [DeductionDraft] = []
+    @State private var isEstimate = false
 
     private var cadence: PayCadence {
         switch schedule {
@@ -86,7 +90,7 @@ struct IncomeEditor: View {
                                       fullMatchAmount: d.kind == .retirement && !d.fullMatch.isEmpty ? match : nil))
         }
         return Income(id: existing?.id ?? UUID().uuidString.lowercased(), name: name.trimmingCharacters(in: .whitespaces), netPay: pay, grossPay: grossPay, cadence: cadence,
-                      nextPayDate: Fmt.iso(nextPay), depositAccountID: depositID, deductions: lines)
+                      nextPayDate: Fmt.iso(nextPay), depositAccountID: depositID, deductions: lines, isEstimate: isEstimate)
     }
 
     var body: some View {
@@ -96,11 +100,15 @@ struct IncomeEditor: View {
                     TextField("Name", text: $name, prompt: Text("Job"))
                     money("Take-home pay", $net)
                     money("Gross pay (optional)", $gross)
+                    Toggle("Estimate", isOn: $isEstimate)
                     Picker("Deposited into", selection: $depositID) {
                         Text("Not set").tag(String?.none)
                         ForEach(model.cashAccounts, id: \.id) { Text($0.name).tag(String?.some($0.id)) }
                     }
-                } footer: { Text("Both are per paycheck. Take-home is what lands in the bank. Gross is before taxes and deductions; the retirement savings rate is measured against it.") }
+                } footer: {
+                    Text("Both are per paycheck. Take-home is what lands in the bank. Gross is before taxes and deductions; the retirement savings rate is measured against it. "
+                        + "Estimate marks pay that isn't from a pay stub yet; changing either amount clears it.")
+                }
                     .listRowBackground(ThemeColor.card.view)
                 Section("Schedule") {
                     Picker("Paid", selection: $schedule) { ForEach(Schedule.allCases, id: \.self) { Text($0.rawValue).tag($0) } }
@@ -145,6 +153,8 @@ struct IncomeEditor: View {
         #endif
         .sharedTheme(.coinbox)
         .onAppear(perform: load)
+        .onChange(of: net) { old, _ in if !old.isEmpty { isEstimate = false } }
+        .onChange(of: gross) { old, _ in if !old.isEmpty { isEstimate = false } }
     }
 
     private func money(_ title: String, _ text: Binding<String>) -> some View {
@@ -166,7 +176,7 @@ struct IncomeEditor: View {
     private func load() {
         depositID = model.cashAccounts.first { $0.kind == .checking }?.id
         guard let i = existing else { return }
-        name = i.name; net = Fmt.edit(i.netPay); gross = i.grossPay.map(Fmt.edit) ?? ""; nextPay = Fmt.date(i.nextPayDate); depositID = i.depositAccountID
+        name = i.name; net = Fmt.edit(i.netPay); gross = i.grossPay.map(Fmt.edit) ?? ""; nextPay = Fmt.date(i.nextPayDate); depositID = i.depositAccountID; isEstimate = i.isEstimate
         switch i.cadence {
         case .weekly: schedule = .weekly
         case .biweekly: schedule = .biweekly
