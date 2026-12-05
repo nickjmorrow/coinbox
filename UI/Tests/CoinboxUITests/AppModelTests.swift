@@ -38,6 +38,21 @@ private let jan = MonthKey(year: 2026, month: 1)
         #expect(m.incomes.isEmpty)
     }
 
+    @Test func forecastSettingsAndPlan() throws {
+        let m = try model()
+        #expect(m.save(Income(id: "job", name: "Job", netPay: 2_000_000, cadence: .biweekly, nextPayDate: "2030-01-04")))
+        let fc = try #require(m.forecast(months: 12))
+        #expect(fc.disclaimer == Forecast.disclaimer && !fc.steps.isEmpty)
+        var s = m.forecastSettings; s.emergencyFundMonths = 6
+        #expect(m.save(s) && m.forecastSettings.emergencyFundMonths == 6)
+        m.resetForecastSettings()
+        #expect(m.forecastSettings == ForecastSettings())
+        m.setForecastPlan(months: 12)
+        #expect(m.forecastPlanSetOn == fc.from && m.forecastPlan() != nil)
+        m.clearForecastPlan()
+        #expect(m.forecastPlanSetOn == nil)
+    }
+
     @Test func externalWriteIsPickedUp() throws {
         let path = NSTemporaryDirectory() + "coinbox-ui-\(UUID().uuidString)/coinbox.sqlite"
         let m = try AppModel.open(path: path)

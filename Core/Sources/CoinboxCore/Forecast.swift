@@ -54,6 +54,8 @@ public struct ForecastStep: Codable, Sendable, Equatable {
     public var detail: String
     /// When the projection first completes it; nil when already done, when it moves no money, or when it isn't reached within the horizon.
     public var completesOn: String?
+    /// True for the steps the forecast can't move money for (the employer match and the plan limit): they change at payroll.
+    public var atPayroll: Bool
 }
 
 public struct ForecastPoint: Codable, Sendable, Equatable {
@@ -214,9 +216,12 @@ struct ForecastEngine {
     private var doneOn: [Int: String] = [:]
     private var doneToday: Set<Int> = []
     private var warnings: [String] = []
+    private var hadHighInterestDebt = false
     private var paychecks: [ForecastPaycheck] = []
     private var lastEventDay: Int
     private let paydays: [String]
+    /// Paydays a little past the horizon too, so the last event still knows when the next pay comes.
+    private let holdPaydays: [String]
 
     private var starterTarget: Milliunits { max(s.starterFundFloor, Int64(s.starterFundMonths) * monthlyCost) }
     private var emergencyTarget: Milliunits { max(starterTarget, Int64(s.emergencyFundMonths) * monthlyCost) }
@@ -264,10 +269,13 @@ struct ForecastEngine {
         self.tracked = tracked
         self.lines = lines
         lastEventDay = MonthKey.dayNumber(today) ?? 0
-        paydays = Array(Set(incomes.flatMap { $0.payDates(from: today, through: through) }.filter { $0 > today })).sorted()
+        let beyond = MonthKey.date(dayNumber: (MonthKey.dayNumber(through) ?? 0) + 62)
+        holdPaydays = Array(Set(incomes.flatMap { $0.payDates(from: today, through: beyond) }.filter { $0 > today })).sorted()
+        paydays = holdPaydays.filter { $0 <= through }
     }
 
     mutating func run() -> Forecast {
+        hadHighInterestDebt = cards.contains { $0.highInterest && $0.owed > 0 }
         if incomes.isEmpty { warnings.append("No income is entered, so the forecast only spends.") }
         if monthlyCost == 0 { warnings.append("No targets give a monthly cost, so emergency fund sizes use the floor alone.") }
         for c in cards where c.owed > 0 {
@@ -335,7 +343,7 @@ struct ForecastEngine {
     /// What cash keeps back: living costs until the next payday, card minimums due before then, and reserved cash.
     private func hold(on date: String) -> Milliunits {
         guard let day = MonthKey.dayNumber(date) else { return s.reservedCash }
-        let next = paydays.first { $0 > date }.flatMap(MonthKey.dayNumber) ?? day + 30
+        let next = holdPaydays.first { $0 > date }.flatMap(MonthKey.dayNumber) ?? day + 30
         let living = Money.divideRounded(monthlyCost * 12 * Int64(next - day), 365)
         let firstsBefore = (day + 1...max(day + 1, next)).filter { MonthKey.date(dayNumber: $0).hasSuffix("-01") }.count
         let minimums = cards.reduce(Milliunits(0)) { $0 + min($1.minimum, $1.owed) } * Int64(firstsBefore)
@@ -430,8 +438,8 @@ struct ForecastEngine {
                  : shortOfMatch.isEmpty ? "Your contributions earn the whole match."
                  : shortOfMatch.map { "Raise \($0.1.name) from \(fmt($0.1.amount)) to \(fmt($0.1.fullMatchAmount!)) a paycheck." }.joined(separator: " "),
              matched.isEmpty ? nil : shortOfMatch.isEmpty),
-            (3, "Pay off high-interest debt", "Every card at \(Double(s.highInterestAPRBasisPoints) / 100)% APR or more paid off, highest rate first",
-             cards.contains { $0.highInterest } ? "Minimums are paid on every card; spare money goes to the highest rate." : "No card balance at or above the cutoff.", doneToday.contains(3)),
+            (3, "Pay off high-interest debt", "Every card at \(Money.percent(s.highInterestAPRBasisPoints)) APR or more paid off, highest rate first",
+             hadHighInterestDebt ? "Minimums are paid on every card; spare money goes to the highest rate." : "No card balance at or above the cutoff.", doneToday.contains(3)),
             (4, "Full emergency fund", "\(fmt(emergencyTarget)) (\(s.emergencyFundMonths) months of costs)", "Kept as cash in your emergency account.", doneToday.contains(4)),
             (5, "IRA", "\(fmt(s.iraAnnualLimit)) this year", "Counts what the forecast puts in from today; contributions made earlier this year aren't known.", doneToday.contains(5)),
             (6, "HSA", "\(fmt(s.hsaAnnualLimit)) this year, payroll and employer included",
@@ -453,7 +461,7 @@ struct ForecastEngine {
             case false?: status = current == nil ? .current : .upcoming
             }
             if status == .current { current = n }
-            return ForecastStep(number: n, title: title, status: status, goal: goal, detail: detail, completesOn: status == .done ? nil : doneOn[n])
+            return ForecastStep(number: n, title: title, status: status, goal: goal, detail: detail, completesOn: status == .done ? nil : doneOn[n], atPayroll: n == 2 || n == 7)
         }
         return Forecast(from: today, through: through, monthlyCost: monthlyCost, currentStep: current, steps: out, accounts: lines, paychecks: paychecks,
                         savingsRateBasisPoints: rate, savingsRateTargetBasisPoints: s.retirementSavingsRateBasisPoints, warnings: warnings, settings: s, disclaimer: Forecast.disclaimer)

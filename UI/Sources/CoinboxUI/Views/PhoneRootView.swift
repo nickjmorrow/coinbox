@@ -15,6 +15,7 @@ public struct PhoneRootView: View {
         TabView(selection: $tab) {
             Tab("Plan", systemImage: "chart.pie", value: 0) { NavigationStack { PhonePlanView(add: { adding = true }) } }
             Tab("Approve", systemImage: "checkmark.circle", value: 1) { NavigationStack { PhoneApproveView(add: { adding = true }) } }.badge(model.unapprovedCount)
+            Tab("Forecast", systemImage: "chart.line.uptrend.xyaxis", value: 3) { NavigationStack { ForecastView().navigationTitle("Forecast") } }
             Tab("Accounts", systemImage: "building.columns", value: 2) { NavigationStack { PhoneAccountsView(add: { adding = true }) } }
         }
         .sheet(isPresented: $adding) { AddTransactionView() }
@@ -118,18 +119,11 @@ struct PhoneMoveMoneyView: View {
 struct PhoneAccountsView: View {
     let add: () -> Void
     @Environment(AppModel.self) private var model
-    @State private var editingIncome: Income?
-    @State private var addingIncome = false
-
     var body: some View {
         List {
             accountSection("Cash", model.cashAccounts)
             accountSection("Credit", model.creditAccounts)
             accountSection("Tracking", model.trackingAccounts)
-            Section("Income") {
-                ForEach(model.incomes) { income in Button { editingIncome = income } label: { IncomeRow(income: income) } }
-                Button { addingIncome = true } label: { Label("Add income", systemImage: "plus") }
-            }.listRowBackground(ThemeColor.card.view)
             Section("Sync") {
                 Text(model.syncStatus).foregroundStyle(ThemeColor.dim)
                 if model.syncConfigured {
@@ -138,8 +132,6 @@ struct PhoneAccountsView: View {
                 } else { NavigationLink("Set up sync") { PhoneSyncSetupView() } }
             }.listRowBackground(ThemeColor.card.view)
         }.listSurface().navigationTitle("Accounts").toolbar { ToolbarItem(placement: .topBarTrailing) { AddButton(action: add) } }
-            .sheet(item: $editingIncome) { IncomeEditor(existing: $0) }
-            .sheet(isPresented: $addingIncome) { IncomeEditor(existing: nil) }
     }
 
     @ViewBuilder private func accountSection(_ title: String, _ accounts: [Account]) -> some View {

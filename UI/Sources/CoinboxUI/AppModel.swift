@@ -36,6 +36,9 @@ public final class AppModel {
     public private(set) var pinned: [String] = []
     public private(set) var cardTerms: [String: CardTerms] = [:]
     public private(set) var incomes: [Income] = []
+    public private(set) var forecastSettings = ForecastSettings()
+    /// The day the saved forecast plan starts, when there is one.
+    public private(set) var forecastPlanSetOn: String?
     /// Where the iPhone app's widget reads its pinned categories (an App Group suite); nil on the Mac.
     @ObservationIgnored public var widgetDefaults: UserDefaults?
     public var month: MonthKey { didSet { if month != oldValue { defaults.set(month.string, forKey: "month"); reload() } } }
@@ -91,6 +94,8 @@ public final class AppModel {
             unapprovedCount = try coinbox.search(TransactionFilter(approved: false)).count
             cardTerms = Dictionary(try coinbox.cardTerms().map { ($0.accountID, $0) }, uniquingKeysWith: { a, _ in a })
             incomes = try coinbox.incomes()
+            forecastSettings = try coinbox.forecastSettings()
+            forecastPlanSetOn = try coinbox.forecastBaseline()?.setOn
             pinned = widgetDefaults?.stringArray(forKey: "pinned") ?? []
             canRedo = try coinbox.canRedo()
             canUndo = try !coinbox.changes(since: 0, author: nil).filter { !$0.undone }.isEmpty
@@ -264,6 +269,30 @@ public final class AppModel {
     @discardableResult
     public func save(_ income: Income) -> Bool { perform([.putIncome(income)]) }
     public func deleteIncome(_ id: String) { perform([.deleteIncome(id: id)]) }
+
+    /// The forecast from today. Reads the loaded data first so a view showing it redraws when any of it changes.
+    public func forecast(months: Int) -> Forecast? {
+        _ = (balances, incomes, forecastSettings, cardTerms, targets, accounts)
+        do { return try coinbox.forecast(from: MonthKey.today(), months: months) } catch { lastError = (error as? CoinboxError)?.message ?? "\(error)"; return nil }
+    }
+
+    public func forecastPlan() -> (baseline: ForecastBaseline, drift: ForecastDrift)? {
+        _ = (balances, forecastPlanSetOn)
+        guard let b = try? coinbox.forecastBaseline(), let d = try? coinbox.forecastDrift(asOf: MonthKey.today()) else { return nil }
+        return (b, d)
+    }
+
+    @discardableResult
+    public func save(_ settings: ForecastSettings) -> Bool { perform([.putForecastSettings(settings)]) }
+    public func resetForecastSettings() { perform([.deleteForecastSettings]) }
+
+    /// Saves the forecast as it stands as the plan to compare actual balances against.
+    public func setForecastPlan(months: Int) {
+        guard let f = forecast(months: months) else { return }
+        perform([.putForecastBaseline(ForecastBaseline(setOn: f.from, accounts: f.accounts))])
+    }
+
+    public func clearForecastPlan() { perform([.deleteForecastBaseline]) }
 
     public func payoff(strategy: PayoffStrategy, monthlyBudget: Milliunits) -> PayoffPlan? {
         do { return try coinbox.payoffPlan(strategy: strategy, monthlyBudget: monthlyBudget, start: MonthKey.current()) } catch { lastError = "\(error)"; return nil }

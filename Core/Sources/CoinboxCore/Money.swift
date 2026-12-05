@@ -17,6 +17,11 @@ public enum Money {
         return (m < 0 && cents > 0 ? "-" : "") + "$" + String(grouped.reversed()) + "." + (rest < 10 ? "0" : "") + String(rest)
     }
 
+    /// Basis points as a percent: 1000 → "10%", 2499 → "24.99%".
+    public static func percent(_ basisPoints: Int) -> String {
+        basisPoints % 100 == 0 ? "\(basisPoints / 100)%" : String(format: "%.2f", Double(basisPoints) / 100).replacingOccurrences(of: #"0$"#, with: "", options: .regularExpression) + "%"
+    }
+
     /// Integer division rounding half away from zero.
     public static func divideRounded(_ numerator: Int64, _ denominator: Int64) -> Int64 {
         let q = numerator / denominator, r = numerator % denominator

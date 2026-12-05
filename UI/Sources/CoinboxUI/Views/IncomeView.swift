@@ -176,34 +176,3 @@ struct IncomeEditor: View {
         deductions = i.deductions.map { DeductionDraft(kind: $0.kind, name: $0.name, amount: Fmt.edit($0.amount), employer: Fmt.edit($0.employerAmount), accountID: $0.accountID, fullMatch: $0.fullMatchAmount.map(Fmt.edit) ?? "") }
     }
 }
-
-#if os(macOS)
-/// The Mac's income screen: every job's pay, with a sheet to add or change one.
-struct IncomeView: View {
-    @Environment(AppModel.self) private var model
-    @State private var editing: Income?
-    @State private var adding = false
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Space.l) {
-                VStack(alignment: .leading, spacing: Space.xxs) {
-                    Text("Income").textRole(.title)
-                    Text("What each paycheck brings home, when it arrives, and what comes out of it before it lands.").textRole(.callout).foregroundStyle(ThemeColor.dim)
-                }
-                if model.incomes.isEmpty {
-                    EmptyState("No income yet", systemImage: "banknote", message: "Add your pay and its schedule.") { Button("Add income") { adding = true }.buttonStyle(.primary) }
-                } else {
-                    ForEach(model.incomes) { income in
-                        Button { editing = income } label: { IncomeRow(income: income).cardSurface() }.buttonStyle(.pressable)
-                    }
-                    Button { adding = true } label: { Label("Add income", systemImage: "plus") }.buttonStyle(.secondary)
-                }
-            }.padding(Space.l).frame(maxWidth: 640, alignment: .leading).frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .screenSurface()
-        .sheet(item: $editing) { IncomeEditor(existing: $0) }
-        .sheet(isPresented: $adding) { IncomeEditor(existing: nil) }
-    }
-}
-#endif
