@@ -89,7 +89,7 @@ struct ReviewView: View {
                 Text(Money.format(g.spent)).frame(width: 110, alignment: .trailing)
                 Text(Money.format(g.nextAssigned)).frame(width: 110, alignment: .trailing)
             }
-            .textRole(.figure).fontWeight(.semibold).foregroundStyle(ThemeColor.text).padding(.top, Space.s)
+            .textRole(.figureCallout).fontWeight(.semibold).foregroundStyle(ThemeColor.text).padding(.top, Space.s)
         }
     }
 
@@ -138,7 +138,7 @@ struct ReviewView: View {
                 }
             }
         }
-        .textRole(.secondary).padding(.leading, Space.m).padding(.vertical, Space.s)
+        .textRole(.callout).padding(.leading, Space.m).padding(.vertical, Space.s)
     }
 
     /// Raises the next month's assignment so the category has `amount` set aside there.

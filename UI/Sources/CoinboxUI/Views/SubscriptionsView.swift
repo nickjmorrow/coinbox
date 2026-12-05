@@ -66,7 +66,7 @@ struct SubscriptionsView: View {
         if !subs.isEmpty {
             VStack(alignment: .leading, spacing: Space.s) {
                 sectionTitle(title, subs)
-                if let note { Text(note).textRole(.secondary).foregroundStyle(ThemeColor.dim) }
+                if let note { Text(note).textRole(.callout).foregroundStyle(ThemeColor.dim) }
                 ForEach(subs, id: \.key) { SubscriptionRow(subscription: $0) }
             }
         }
@@ -85,7 +85,7 @@ struct SubscriptionsView: View {
                 .buttonStyle(.plain)
                 if open.wrappedValue {
                     Group {
-                        if let note { Text(note).textRole(.secondary).foregroundStyle(ThemeColor.dim) }
+                        if let note { Text(note).textRole(.callout).foregroundStyle(ThemeColor.dim) }
                         ForEach(subs, id: \.key) { SubscriptionRow(subscription: $0) }
                     }
                     .enters(from: .top)
@@ -99,7 +99,7 @@ struct SubscriptionsView: View {
             Text(title).textRole(.headline)
             Text("\(subs.count)").foregroundStyle(ThemeColor.faint)
             Spacer()
-            Text(Money.format(subs.reduce(0) { $0 + $1.monthlyCost }) + "/mo").textRole(.figure).foregroundStyle(ThemeColor.dim)
+            Text(Money.format(subs.reduce(0) { $0 + $1.monthlyCost }) + "/mo").textRole(.figureCallout).foregroundStyle(ThemeColor.dim)
         }
     }
 }
@@ -119,12 +119,12 @@ private struct SubscriptionRow: View {
                             Chip("\(s.amount > was ? "up" : "down") from \(Money.format(was))", tone: s.amount > was ? .danger : .done, filled: true)
                         }
                     }
-                    Text(detail(s)).textRole(.secondary).foregroundStyle(ThemeColor.dim).lineLimit(1)
+                    Text(detail(s)).textRole(.callout).foregroundStyle(ThemeColor.dim).lineLimit(1)
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: Space.xxs) {
                     Text(Money.format(s.amount) + " " + per(s.cadence)).textRole(.figure).fontWeight(.semibold)
-                    Text(Money.format(s.yearlyCost) + " a year").textRole(.figure).foregroundStyle(ThemeColor.dim)
+                    Text(Money.format(s.yearlyCost) + " a year").textRole(.figureCallout).foregroundStyle(ThemeColor.dim)
                 }
                 decisionButtons(s)
             }
@@ -164,7 +164,7 @@ private struct SubscriptionRow: View {
     private func choice(_ title: String, _ decision: SubscriptionDecision, _ s: Subscription, tint: ThemeColor, help: String? = nil) -> some View {
         let chosen = s.decision == decision
         return Button { model.decide(subscription: s.key, chosen ? nil : decision) } label: {
-            Text(title).textRole(.secondary).fontWeight(chosen ? .semibold : .regular)
+            Text(title).textRole(.callout).fontWeight(chosen ? .semibold : .regular)
                 .foregroundStyle(chosen ? ThemeColor.background : ThemeColor.text)
                 .padding(.horizontal, Space.m).padding(.vertical, Space.xs)
                 .background(Capsule().fill(chosen ? tint : ThemeColor.field))

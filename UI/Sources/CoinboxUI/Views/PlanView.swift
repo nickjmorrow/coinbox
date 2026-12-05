@@ -23,7 +23,7 @@ struct PlanView: View {
                                 CategoryRow(category: cat, edit: { editing = cat })
                             }
                             if entry.group.id != CategoryGroup.cardPaymentsID {
-                                Button { addingTo = entry.group } label: { Label("Add category", systemImage: "plus") }.buttonStyle(.plain).textRole(.secondary).foregroundStyle(ThemeColor.dim)
+                                Button { addingTo = entry.group } label: { Label("Add category", systemImage: "plus") }.buttonStyle(.plain).textRole(.callout).foregroundStyle(ThemeColor.dim)
                                     .padding(.horizontal, Space.l).padding(.vertical, Space.s).frame(maxWidth: .infinity, alignment: .leading)
                             }
                         } header: { groupHeader(entry.group, entry.categories) }
@@ -74,7 +74,7 @@ struct PlanView: View {
     private var rtaView: some View {
         let rta = model.summary.readyToAssign
         return VStack(alignment: .trailing, spacing: Space.xxs) {
-            AmountPill(text: Money.format(rta), fill: rta < 0 ? ThemeColor.danger : rta == 0 ? ThemeColor.raised : ThemeColor.done, foreground: rta == 0 ? ThemeColor.dim : ThemeColor.onAccent)
+            AmountPill(text: Money.format(rta), tone: rta < 0 ? .danger : rta == 0 ? nil : .done)
             Text(rta < 0 ? "Overassigned" : "Ready to Assign").textRole(.caption).foregroundStyle(rta < 0 ? ThemeColor.danger : ThemeColor.dim)
         }
     }
@@ -90,12 +90,12 @@ struct PlanView: View {
     private func groupHeader(_ g: CategoryGroup, _ cats: [CoinboxCore.Category]) -> some View {
         let sums = cats.compactMap { model.summary.categories[$0.id] }
         return HStack {
-            Text(g.name).textRole(.headline).frame(maxWidth: .infinity, alignment: .leading)
+            Text(g.name).textRole(.secondary).fontWeight(.bold).frame(maxWidth: .infinity, alignment: .leading)
             Text(Money.format(sums.reduce(0) { $0 + $1.assigned })).frame(width: 110, alignment: .trailing)
             Text(Money.format(sums.reduce(0) { $0 + $1.activity })).frame(width: 110, alignment: .trailing)
             Text(Money.format(sums.reduce(0) { $0 + $1.available })).frame(width: 120, alignment: .trailing)
         }
-        .font(.subheadline).monospacedDigit().foregroundStyle(ThemeColor.dim).padding(.horizontal, Space.l).padding(.vertical, Space.s).background(ThemeColor.card)
+        .textRole(.figureSecondary).foregroundStyle(ThemeColor.dim).padding(.horizontal, Space.l).padding(.vertical, Space.s).background(ThemeColor.card)
     }
 }
 
@@ -157,10 +157,7 @@ struct CategoryRow: View {
 
     @ViewBuilder private var availablePill: some View {
         if category.kind == .cardInterest { Text("").frame(width: 1) }
-        else if m.cashOverspent > 0 { AmountPill(text: Money.format(m.available), fill: ThemeColor.danger) }
-        else if m.creditOverspent > 0 { AmountPill(text: Money.format(m.available), fill: ThemeColor.warning) }
-        else if m.available > 0 { AmountPill(text: Money.format(m.available), fill: ThemeColor.done) }
-        else { AmountPill(text: Money.format(m.available), fill: ThemeColor.raised, foreground: ThemeColor.dim) }
+        else { AmountPill(text: Money.format(m.available), tone: m.cashOverspent > 0 ? .danger : m.creditOverspent > 0 ? .warning : m.available > 0 ? .done : nil) }
     }
 
     private var progress: Double? {
@@ -186,7 +183,7 @@ struct ActivityList: View {
             ForEach(txs.prefix(40)) { t in
                 HStack { Text(Fmt.shortDate(t.date)).frame(width: 52, alignment: .leading); Text(model.payeeName(t.payeeID).isEmpty ? (t.rawPayee ?? "") : model.payeeName(t.payeeID)).lineLimit(1)
                     Spacer(minLength: 20); Text(Money.format(t.splits.first { $0.categoryID == category.id }?.amount ?? t.amount)).textRole(.figure)
-                }.textRole(.secondary)
+                }.textRole(.callout)
             }
             if category.kind != .normal, case .cardPayment = category.kind { Text("Card spending moves here as it's covered; payments come out.").textRole(.caption).foregroundStyle(ThemeColor.dim) }
         }.padding(Space.l).frame(width: 380)
@@ -204,7 +201,7 @@ struct MoveMoneySheet: View {
         let available = model.summary.categories[from.id]?.available ?? 0
         VStack(alignment: .leading, spacing: Space.m) {
             Text("Move money from \(from.name)").textRole(.headline)
-            Text("\(Money.format(available)) available").foregroundStyle(ThemeColor.dim).textRole(.secondary)
+            Text("\(Money.format(available)) available").foregroundStyle(ThemeColor.dim).textRole(.callout)
             CategoryPicker(title: "To", selection: $to, allowNone: false)
             TextField("Amount", text: $amount, prompt: Text(Fmt.edit(max(0, available)))).multilineTextAlignment(.trailing)
             HStack {
@@ -239,7 +236,7 @@ struct MoneyMovesSheet: View {
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         VStack(alignment: .leading, spacing: Space.m) {
-            HStack { Text("Money moves in \(model.month.title)").textRole(.title); Spacer(); Button("Done") { dismiss() } }
+            HStack { Text("Money moves in \(model.month.title)").textRole(.titleSmall); Spacer(); Button("Done") { dismiss() } }
             if model.moves.isEmpty { Text("Nothing has been assigned or moved this month.").foregroundStyle(ThemeColor.dim) }
             List(model.moves, id: \.changeID) { mv in
                 VStack(alignment: .leading, spacing: Space.xs) {
@@ -249,7 +246,7 @@ struct MoneyMovesSheet: View {
                         if mv.undone { Text("undone").foregroundStyle(ThemeColor.warning) }
                     }.textRole(.caption)
                     ForEach(mv.lines, id: \.self) { l in
-                        HStack { Text(model.categoryName(l.categoryID)); Spacer(); Text((l.delta > 0 ? "+" : "") + Money.format(l.delta)).textRole(.figure).foregroundStyle(l.delta < 0 ? ThemeColor.danger : ThemeColor.done) }.textRole(.secondary)
+                        HStack { Text(model.categoryName(l.categoryID)); Spacer(); Text((l.delta > 0 ? "+" : "") + Money.format(l.delta)).textRole(.figureCallout).foregroundStyle(l.delta < 0 ? ThemeColor.danger : ThemeColor.done) }.textRole(.callout)
                     }
                 }.padding(.vertical, Space.xs).opacity(mv.undone ? 0.5 : 1)
             }.listSurface()

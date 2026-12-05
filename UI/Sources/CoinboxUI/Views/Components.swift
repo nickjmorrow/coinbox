@@ -37,17 +37,22 @@ enum Fmt {
     }
 }
 
-/// A money amount on a filled capsule: what a category has available, Ready to Assign. Status words use SharedUI's `Chip`.
+/// A money amount on a capsule: what a category has available, Ready to Assign. With a tone it is SharedUI's large
+/// filled `Chip`. An empty amount (no tone) sits dim on the raised surface, which is not a chip tone, so that one
+/// state is drawn here, to the large chip's measurements.
 struct AmountPill: View {
     let text: String
-    let fill: ThemeColor
-    var foreground: ThemeColor = .onAccent
+    let tone: Chip.Tone?
     var body: some View {
-        Text(text)
-            .textRole(.figure).fontWeight(.semibold).lineLimit(1).minimumScaleFactor(0.5)
-            .foregroundStyle(foreground)
-            .padding(.horizontal, Space.m).padding(.vertical, Space.xs)
-            .background(Capsule().fill(fill))
+        if let tone {
+            Chip(text, tone: tone, filled: true, size: .large)
+        } else {
+            Text(text)
+                .textRole(.body).fontWeight(.semibold).monospacedDigit().lineLimit(1)
+                .foregroundStyle(ThemeColor.dim)
+                .padding(.horizontal, Space.m).padding(.vertical, Space.xs)
+                .background(Capsule().fill(ThemeColor.raised))
+        }
     }
 }
 

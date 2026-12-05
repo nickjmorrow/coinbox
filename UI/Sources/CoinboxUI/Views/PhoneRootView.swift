@@ -64,8 +64,7 @@ struct PhonePlanView: View {
                                 }
                                 Spacer()
                                 if c.kind != .cardInterest {
-                                    AmountPill(text: Money.format(m.available), fill: m.cashOverspent > 0 ? ThemeColor.danger : m.creditOverspent > 0 ? ThemeColor.warning : m.available > 0 ? ThemeColor.done : ThemeColor.raised,
-                                         foreground: m.available == 0 ? ThemeColor.dim : ThemeColor.onAccent)
+                                    AmountPill(text: Money.format(m.available), tone: m.cashOverspent > 0 ? .danger : m.creditOverspent > 0 ? .warning : m.available > 0 ? .done : nil)
                                 }
                             }
                         }.listRowBackground(ThemeColor.card.view)

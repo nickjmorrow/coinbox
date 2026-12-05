@@ -62,8 +62,8 @@ struct RegisterView: View {
                     Text(account?.name ?? "All Transactions").textRole(.title)
                     if let account {
                         let b = model.balances[account.id] ?? AccountBalance(cleared: 0, uncleared: 0)
-                        Text("\(Money.format(b.total)) · cleared \(Money.format(b.cleared))" + (account.lastReconciledDate.map { " · reconciled \($0)" } ?? "")).textRole(.secondary).foregroundStyle(ThemeColor.dim).monospacedDigit()
-                    } else { Text("\(rows.count) shown").textRole(.secondary).foregroundStyle(ThemeColor.dim) }
+                        Text("\(Money.format(b.total)) · cleared \(Money.format(b.cleared))" + (account.lastReconciledDate.map { " · reconciled \($0)" } ?? "")).textRole(.callout).foregroundStyle(ThemeColor.dim).monospacedDigit()
+                    } else { Text("\(rows.count) shown").textRole(.callout).foregroundStyle(ThemeColor.dim) }
                 }
                 Spacer()
                 if account != nil { Button("Reconcile") { reconciling = true }.buttonStyle(.bordered) }
@@ -94,8 +94,8 @@ struct RegisterView: View {
 
     @ViewBuilder private func statusMark(_ t: Tx) -> some View {
         if !t.approved { Circle().fill(ThemeColor.accent).frame(width: 8, height: 8).help("Needs approval") }
-        else if t.cleared == .reconciled { Image(systemName: "lock.fill").font(.caption2).foregroundStyle(ThemeColor.dim).help("Reconciled") }
-        else if t.cleared == .cleared { Image(systemName: "checkmark").font(.caption2).foregroundStyle(ThemeColor.done).help("Cleared") }
+        else if t.cleared == .reconciled { Image(systemName: "lock.fill").textRole(.fine).foregroundStyle(ThemeColor.dim).help("Reconciled") }
+        else if t.cleared == .cleared { Image(systemName: "checkmark").textRole(.fine).foregroundStyle(ThemeColor.done).help("Cleared") }
         else { Color.clear }
     }
 
@@ -177,7 +177,7 @@ struct TransactionEditor: View {
                         Button("Add line") { t.splits.append(SplitLine(categoryID: "", amount: 0)); splitTexts.append("") }.buttonStyle(.borderless)
                         Spacer()
                         let diff = (signed ?? 0) - splitsTotal
-                        Text(diff == 0 ? "Adds up" : "\(Money.format(diff)) left to split").foregroundStyle(diff == 0 ? ThemeColor.done : ThemeColor.warning).textRole(.secondary)
+                        Text(diff == 0 ? "Adds up" : "\(Money.format(diff)) left to split").foregroundStyle(diff == 0 ? ThemeColor.done : ThemeColor.warning).textRole(.callout)
                     }
                 }
             }
@@ -227,7 +227,7 @@ struct ReconcileSheet: View {
         let bank = Fmt.parse(balance)
         let difference = bank.map { $0 - cleared }
         Form {
-            Text("Reconcile \(account.name)").textRole(.title)
+            Text("Reconcile \(account.name)").textRole(.titleSmall)
             LabeledContent("Cleared balance here", value: Money.format(cleared)).textRole(.figure)
             TextField("Balance at the bank", text: $balance, prompt: Text("0.00")).multilineTextAlignment(.trailing)
             DatePicker("Statement date", selection: $date, displayedComponents: .date)

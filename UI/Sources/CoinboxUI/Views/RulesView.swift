@@ -13,7 +13,7 @@ struct RulesView: View {
             HStack {
                 VStack(alignment: .leading, spacing: Space.xxs) {
                     Text("Rules").textRole(.title)
-                    Text("The first rule that matches a transaction wins, so keep specific rules above general ones.").textRole(.secondary).foregroundStyle(ThemeColor.dim)
+                    Text("The first rule that matches a transaction wins, so keep specific rules above general ones.").textRole(.callout).foregroundStyle(ThemeColor.dim)
                 }
                 Spacer()
                 Button("Apply to \(model.unapprovedCount) unapproved") { model.applyRules() }.buttonStyle(.bordered).disabled(model.unapprovedCount == 0)
@@ -25,7 +25,7 @@ struct RulesView: View {
                 List {
                     ForEach(model.rules, id: \.id) { r in
                         HStack {
-                            VStack(alignment: .leading, spacing: Space.xs) { Text(r.name).textRole(.headline); Text(summary(r)).textRole(.secondary).foregroundStyle(ThemeColor.dim).lineLimit(2) }
+                            VStack(alignment: .leading, spacing: Space.xs) { Text(r.name).textRole(.headline); Text(summary(r)).textRole(.callout).foregroundStyle(ThemeColor.dim).lineLimit(2) }
                             Spacer()
                             if RuleEngine.isBrokenRegex(r.payee) || RuleEngine.isBrokenRegex(r.memo) { Chip("bad regex", tone: .danger, filled: true) }
                             Button("Edit") { editing = r }.buttonStyle(.borderless)
@@ -141,7 +141,7 @@ struct PayeesView: View {
             HStack {
                 VStack(alignment: .leading, spacing: Space.xxs) {
                     Text("Payees").textRole(.title)
-                    Text("A default category fills in new transactions. It changes by itself when two of the last three agree, unless you lock it.").textRole(.secondary).foregroundStyle(ThemeColor.dim)
+                    Text("A default category fills in new transactions. It changes by itself when two of the last three agree, unless you lock it.").textRole(.callout).foregroundStyle(ThemeColor.dim)
                 }
                 Spacer()
                 TextField("Search", text: $search).textFieldStyle(.roundedBorder).frame(width: 220)
