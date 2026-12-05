@@ -152,7 +152,11 @@ private struct NowCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            Text("Now: step \(step.number)").textRole(.label).foregroundStyle(ThemeColor.accent)
+            HStack(alignment: .firstTextBaseline) {
+                Text("Now · step \(step.number)").textRole(.label).foregroundStyle(ThemeColor.accent)
+                Spacer()
+                if !step.atPayroll { Chip(step.completesOn == nil ? "Not reached" : "On this path", tone: step.completesOn == nil ? .warning : .done) }
+            }
             Text(step.title).textRole(.titleSmall).foregroundStyle(ThemeColor.text)
             Text("Done when: \(step.goal)").textRole(.callout).foregroundStyle(ThemeColor.text)
             Text(step.detail).textRole(.callout).foregroundStyle(ThemeColor.dim)
@@ -166,7 +170,7 @@ private struct NowCard: View {
             if let rate = forecast.savingsRateBasisPoints {
                 Text("Retirement savings rate \(percent(rate)) of gross pay (target \(percent(forecast.savingsRateTargetBasisPoints))).").textRole(.footnote).foregroundStyle(ThemeColor.dim)
             }
-        }.frame(maxWidth: .infinity, alignment: .leading).cardSurface()
+        }.frame(maxWidth: .infinity, alignment: .leading).cardSurface(.regular, edge: ThemeColor.accent)
     }
 }
 
@@ -193,9 +197,10 @@ private struct StepsCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.m) {
-            SectionLabel("Steps")
-            VStack(alignment: .leading, spacing: Space.m) {
-                ForEach(forecast.steps, id: \.number) { step in
+            SectionLabel("Steps", count: forecast.steps.count)
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(forecast.steps.enumerated()), id: \.element.number) { index, step in
+                    if index > 0 { Divider().overlay(ThemeColor.line) }
                     HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                         Image(systemName: step.status.symbol).foregroundStyle(step.status.color).accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: Space.xxs) {
@@ -209,9 +214,12 @@ private struct StepsCard: View {
                             Text(step.goal).textRole(.callout).foregroundStyle(ThemeColor.dim)
                             if step.status != .done { Text(step.detail).textRole(.footnote).foregroundStyle(ThemeColor.dim) }
                         }
-                    }.accessibilityElement(children: .combine)
+                    }
+                    .padding(.horizontal, Space.l).padding(.vertical, Space.m)
+                    .background { if step.status == .current { Rectangle().fill(ThemeColor.accent.soft()) } }
+                    .accessibilityElement(children: .combine)
                 }
-            }.cardSurface()
+            }.cardSurface(.rows)
         }
     }
 }

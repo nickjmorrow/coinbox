@@ -39,47 +39,100 @@ struct PhonePlanView: View {
     @State private var moving: CoinboxCore.Category?
 
     var body: some View {
-        List {
-            Section {
-                HStack {
-                    VStack(alignment: .leading, spacing: Space.xxs) {
-                        Text("Ready to Assign").textRole(.caption).foregroundStyle(ThemeColor.dim)
-                        Text(Money.format(model.summary.readyToAssign)).textRole(.figureLarge).foregroundStyle(model.summary.readyToAssign < 0 ? ThemeColor.danger : ThemeColor.done).lineLimit(1).minimumScaleFactor(0.5)
-                    }
-                    Spacer()
-                    VStack(alignment: .trailing, spacing: Space.xxs) {
-                        Text("Runway").textRole(.caption).foregroundStyle(ThemeColor.dim)
-                        Text(model.runway.months.map { String(format: "%.1f mo", $0) } ?? "–").textRole(.figureMedium).foregroundStyle(ThemeColor.accent).lineLimit(1).minimumScaleFactor(0.5)
-                    }
-                }.listRowBackground(ThemeColor.card.view)
-            }
-            ForEach(model.planGroups, id: \.group.id) { entry in
-                Section(entry.group.name) {
-                    ForEach(entry.categories, id: \.id) { c in
-                        let m = model.summary.categories[c.id] ?? CategoryMonth()
-                        Button { if c.kind != .cardInterest { moving = c } } label: {
-                            HStack {
-                                VStack(alignment: .leading, spacing: Space.xxs) {
-                                    Text(c.name).foregroundStyle(ThemeColor.text)
-                                    if m.underfunded > 0 { Text("needs \(Money.format(m.underfunded))").textRole(.caption).foregroundStyle(ThemeColor.warning) }
-                                }
-                                Spacer()
-                                if c.kind != .cardInterest {
-                                    AmountPill(text: Money.format(m.available), tone: m.cashOverspent > 0 ? .danger : m.creditOverspent > 0 ? .warning : m.available > 0 ? .done : nil)
-                                }
+        ScrollView {
+            VStack(alignment: .leading, spacing: Space.xl) {
+                readyToAssign
+                ForEach(model.planGroups, id: \.group.id) { entry in
+                    VStack(alignment: .leading, spacing: Space.s) {
+                        SectionLabel(entry.group.name, count: entry.categories.count)
+                        VStack(spacing: 0) {
+                            ForEach(Array(entry.categories.enumerated()), id: \.element.id) { index, c in
+                                if index > 0 { Divider().overlay(ThemeColor.line) }
+                                Button { if c.kind != .cardInterest { moving = c } } label: { PlanRow(category: c) }.buttonStyle(.pressable)
                             }
-                        }.listRowBackground(ThemeColor.card.view)
+                        }.cardSurface(.rows)
                     }
                 }
-            }
+            }.padding(Space.l)
         }
-        .listSurface()
+        .screenSurface()
         .navigationTitle(model.month.title)
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) { Button { model.month = model.month.previous } label: { Image(systemName: "chevron.left") } }
-            ToolbarItemGroup(placement: .topBarTrailing) { Button { model.month = model.month.next } label: { Image(systemName: "chevron.right") }; AddButton(action: add) }
+            ToolbarItem(placement: .topBarLeading) { Button { model.month = model.month.previous } label: { Image(systemName: "chevron.left") }.accessibilityLabel("Previous month") }
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Button { model.month = model.month.next } label: { Image(systemName: "chevron.right") }.accessibilityLabel("Next month")
+                AddButton(action: add)
+            }
         }
         .sheet(item: $moving) { PhoneMoveMoneyView(from: $0) }
+    }
+
+    private var readyToAssign: some View {
+        HStack(alignment: .bottom) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
+                Text("Ready to Assign").textRole(.label).foregroundStyle(ThemeColor.dim)
+                Text(Money.format(model.summary.readyToAssign)).textRole(.figureLarge)
+                    .foregroundStyle(model.summary.readyToAssign < 0 ? ThemeColor.danger : ThemeColor.done).lineLimit(1).minimumScaleFactor(0.5)
+            }
+            Spacer()
+            VStack(alignment: .trailing, spacing: Space.xxs) {
+                Text("Runway").textRole(.label).foregroundStyle(ThemeColor.dim)
+                Text(model.runway.months.map { String(format: "%.1f mo", $0) } ?? "–").textRole(.figureMedium).foregroundStyle(ThemeColor.accent).lineLimit(1).minimumScaleFactor(0.5)
+            }
+        }.cardSurface().accessibilityElement(children: .combine)
+    }
+}
+
+/// One category on the iPhone plan: its name, what's assigned against its target, what's available, and a line
+/// for how much of this month's target is funded.
+private struct PlanRow: View {
+    @Environment(AppModel.self) private var model
+    let category: CoinboxCore.Category
+
+    var body: some View {
+        let m = model.summary.categories[category.id] ?? CategoryMonth()
+        let goal = model.targets[category.id].map { TargetMath.needed($0, in: model.month, carryover: m.carryover) }
+        VStack(alignment: .leading, spacing: Space.s) {
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
+                    Text(category.name).textRole(.headline).foregroundStyle(ThemeColor.text)
+                    Text(caption(m, goal: goal)).textRole(.footnote).foregroundStyle(ThemeColor.dim)
+                }
+                Spacer()
+                if category.kind != .cardInterest {
+                    Text(Money.format(m.available)).textRole(.figure).foregroundStyle(tone(m)).lineLimit(1).minimumScaleFactor(0.6)
+                }
+            }
+            if let goal, goal > 0 { ProgressLine(min(1, Double(max(0, m.assigned)) / Double(goal)), tone: lineTone(m), thickness: Space.xs) }
+        }
+        .padding(.horizontal, Space.l).padding(.vertical, Space.m)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(.rect)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func caption(_ m: CategoryMonth, goal: Milliunits?) -> String {
+        var parts = ["Assigned \(Money.format(m.assigned))"]
+        if m.cashOverspent > 0 || m.creditOverspent > 0 {
+            parts.append("Overspent")
+        } else if m.underfunded > 0 {
+            parts.append("Needs \(Money.format(m.underfunded))")
+        } else if let goal, goal > 0 {
+            parts.append("Target \(Money.format(goal))")
+        }
+        return parts.joined(separator: " · ")
+    }
+
+    private func lineTone(_ m: CategoryMonth) -> Chip.Tone {
+        if m.cashOverspent > 0 { return .danger }
+        if m.creditOverspent > 0 || m.underfunded > 0 { return .warning }
+        return .done
+    }
+
+    private func tone(_ m: CategoryMonth) -> ThemeColor {
+        if m.cashOverspent > 0 { return .danger }
+        if m.creditOverspent > 0 || m.underfunded > 0 { return .warning }
+        return m.available > 0 ? .done : .dim
     }
 }
 
@@ -172,23 +225,8 @@ struct PhoneApproveView: View {
                 EmptyState("All caught up", systemImage: "checkmark.seal", message: "New bank activity shows up here to approve.")
             } else {
                 List {
-                    ForEach(rows) { t in
-                        Button { choosing = t } label: {
-                            HStack {
-                                VStack(alignment: .leading, spacing: Space.xs) {
-                                    Text(title(t)).foregroundStyle(ThemeColor.text).lineLimit(1)
-                                    HStack(spacing: Space.s) {
-                                        Text(Fmt.shortDate(t.date)); Text(model.accountName(t.accountID))
-                                        Text(t.categoryID == nil ? "Needs a category" : model.categoryName(t.categoryID)).foregroundStyle(t.categoryID == nil ? ThemeColor.warning : ThemeColor.accent)
-                                    }.textRole(.caption).foregroundStyle(ThemeColor.dim)
-                                }
-                                Spacer()
-                                Text(Money.format(t.amount)).monospacedDigit().foregroundStyle(t.amount > 0 ? ThemeColor.done : ThemeColor.text)
-                            }
-                        }
-                        .listRowBackground(ThemeColor.card.view)
-                        .swipeActions(edge: .leading) { if t.categoryID != nil || t.transferPairID != nil { Button("Approve") { model.approve([t.id]) }.tint(ThemeColor.done) } }
-                        .swipeActions(edge: .trailing) { Button("Delete", role: .destructive) { model.delete([t.id]) } }
+                    ForEach(days(rows), id: \.date) { day in
+                        Section { ForEach(day.rows) { row($0) } } header: { SectionLabel(Fmt.shortDate(day.date), count: day.rows.count) }
                     }
                 }.listSurface()
             }
@@ -202,6 +240,43 @@ struct PhoneApproveView: View {
             }
         }
         .sheet(item: $choosing) { PhoneCategorizeView(transaction: $0) }
+    }
+
+    /// Unapproved activity by day, newest first, in the order the list had it.
+    private func days(_ rows: [CoinboxCore.Transaction]) -> [(date: String, rows: [CoinboxCore.Transaction])] {
+        var order: [String] = []
+        var byDate: [String: [CoinboxCore.Transaction]] = [:]
+        for t in rows {
+            if byDate[t.date] == nil { order.append(t.date) }
+            byDate[t.date, default: []].append(t)
+        }
+        return order.map { ($0, byDate[$0] ?? []) }
+    }
+
+    private func needsReview(_ t: CoinboxCore.Transaction) -> Bool { t.categoryID == nil && t.transferPairID == nil && t.splits.isEmpty }
+
+    private func row(_ t: CoinboxCore.Transaction) -> some View {
+        Button { choosing = t } label: {
+            HStack(alignment: .center, spacing: Space.m) {
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    Text(title(t)).textRole(.headline).foregroundStyle(ThemeColor.text).lineLimit(1)
+                    HStack(spacing: Space.s) {
+                        if needsReview(t) {
+                            Chip("Needs review", tone: .danger)
+                        } else {
+                            Chip(t.transferPairID != nil ? "Transfer" : !t.splits.isEmpty ? "Split" : model.categoryName(t.categoryID), tone: t.amount > 0 ? .done : .neutral)
+                        }
+                        Text(model.accountName(t.accountID)).textRole(.footnote).foregroundStyle(ThemeColor.dim).lineLimit(1)
+                    }
+                }
+                Spacer()
+                Text(Money.format(t.amount)).textRole(.figure).foregroundStyle(needsReview(t) ? ThemeColor.danger : t.amount > 0 ? ThemeColor.done : ThemeColor.text)
+            }
+            .accessibilityElement(children: .combine)
+        }
+        .listRowBackground(ThemeColor.card.view)
+        .swipeActions(edge: .leading) { if !needsReview(t) { Button("Approve") { model.approve([t.id]) }.tint(ThemeColor.done) } }
+        .swipeActions(edge: .trailing) { Button("Delete", role: .destructive) { model.delete([t.id]) } }
     }
 
     private func title(_ t: CoinboxCore.Transaction) -> String {

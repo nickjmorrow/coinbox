@@ -115,7 +115,7 @@ struct RegisterView: View {
             else if let c = model.category(t.categoryID) { Text(c.name) }
             else if t.transferPairID != nil { Text("Transfer").foregroundStyle(ThemeColor.dim) }
             else if account?.onBudget == false { Text("") }
-            else { Text("Uncategorized").foregroundStyle(ThemeColor.warning) }
+            else { Chip("Needs review", tone: .danger).help("No category yet") }
         }.lineLimit(1)
     }
 }
