@@ -269,7 +269,7 @@ struct AddTransactionView: View {
                 Spacer()
                 Color.clear.frame(width: 50)
             }
-            Text(Money.format(abs(amount))).textRole(.figureLarge).foregroundStyle(cents == 0 ? ThemeColor.faint : isOutflow ? ThemeColor.text : ThemeColor.done)
+            Text(Money.format(abs(amount))).textRole(.figureHero).lineLimit(1).minimumScaleFactor(0.5).foregroundStyle(cents == 0 ? ThemeColor.faint : isOutflow ? ThemeColor.text : ThemeColor.done)
             VStack(spacing: Space.s) {
                 TextField("Payee", text: $payee).textFieldStyle(.roundedBorder)
                 let matches = payee.isEmpty ? [] : model.payees.filter { $0.transferAccountID == nil && $0.name.localizedCaseInsensitiveContains(payee) && $0.name.caseInsensitiveCompare(payee) != .orderedSame }.prefix(3)
