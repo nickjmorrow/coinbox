@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coinbox — iPhone App Redesign</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Coinbox Theme — Dark Only */
+    --color-background: #0A0B19;
+    --color-bar: #0E1021;
+    --color-card: #13162B;
+    --color-field: #1A1D38;
+    --color-raised: #252950;
+    --color-line: #33386A;
+    --color-text: #E8EAF8;
+    --color-dim: #A6ABCF;
+    --color-faint: #6F7499;
+    --color-accent: #FF8A3D;
+    --color-accent-bright: #FFA55C;
+    --color-on-accent: #0A0B19;
+    --color-done: #5FE3B4;
+    --color-danger: #FF5C8A;
+    --color-warning: #FFD25A;
+    --color-info: #67C6FF;
+    --color-record: #FFD25A;
+
+    /* Extra named colors */
+    --color-bone: #E8DCC0;
+    --color-brass: #C9A85C;
+    --color-ember: #CF6F45;
+    --color-plate-ink: #161B2E;
+    --color-plate-muted: #8D8A80;
+
+    /* Spacing scale (pt) */
+    --space-xxs: 2px;
+    --space-xs: 4px;
+    --space-s: 8px;
+    --space-m: 12px;
+    --space-l: 16px;
+    --space-xl: 24px;
+    --space-xxl: 32px;
+
+    /* Corner radii (pt) */
+    --radius-xxs: 2px;
+    --radius-xs: 4px;
+    --radius-small: 6px;
+    --radius-control: 10px;
+    --radius-card: 12px;
+    --radius-sheet: 20px;
+    --radius-widget: 22px;
+    --radius-widget-inset: 16px;
+    --radius-capsule: 9999px;
+
+    /* Typography */
+    --font-sans: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+    --font-figure: ui-rounded, "SF Pro Rounded", "Nunito", sans-serif;
+
+    /* Motion */
+    --motion-press: 150ms;
+    --motion-standard: 280ms;
+    --motion-settle: 400ms;
+    --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-xxl) var(--space-l);
+  }
+
+  /* Showcase Stage */
+  .stage {
+    width: 100%;
+    max-width: 1266px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: var(--space-xxl);
+  }
+
+  /* iPhone Device Frame */
+  .iphone-frame {
+    width: 390px;
+    height: 844px;
+    aspect-ratio: 390 / 844;
+    background-color: var(--color-background);
+    border-radius: 40px;
+    border: 6px solid var(--color-raised);
+    outline: 2px solid var(--color-line);
+    box-shadow:
+      0 8px 24px rgba(0, 0, 0, 0.35),
+      0 20px 48px rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    flex-shrink: 0;
+    opacity: 0;
+    transform: translateY(24px);
+    animation: frameArrive 650ms var(--ease-standard) forwards;
+  }
+
+  .iphone-frame:nth-child(2) { animation-delay: 80ms; }
+  .iphone-frame:nth-child(3) { animation-delay: 160ms; }
+
+  @keyframes frameArrive {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* iOS Status Bar */
+  .status-bar {
+    height: 44px;
+    padding: 0 var(--space-l);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: var(--color-background);
+    flex-shrink: 0;
+    user-select: none;
+  }
+
+  .status-time {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  .status-icons {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    color: var(--color-text);
+  }
+
+  /* Scrollable Screen Body */
+  .screen-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--space-s) var(--space-l) var(--space-xl);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+    scrollbar-width: none;
+  }
+
+  .screen-content::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Typography Roles */
+  .t-title {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+  }
+
+  .t-title-small {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    color: var(--color-text);
+  }
+
+  .t-headline {
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--color-text);
+  }
+
+  .t-secondary {
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.35;
+    color: var(--color-text);
+  }
+
+  .t-footnote {
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.35;
+    color: var(--color-dim);
+  }
+
+  .t-caption {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.3;
+    color: var(--color-dim);
+  }
+
+  .t-label {
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-dim);
+  }
+
+  .t-fine {
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.35;
+    color: var(--color-dim);
+  }
+
+  .fig {
+    font-family: var(--font-figure);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fig-large {
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .fig-medium {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  .fig-callout {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .fig-secondary {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .fig-footnote {
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.25;
+  }
+
+  .fig-small {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  /* Screen Header Row */
+  .screen-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m);
+  }
+
+  /* SharedUI: SectionLabel */
+  .section-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  .section-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--space-xs);
+  }
+
+  /* SharedUI: Card */
+  .card {
+    background-color: var(--color-card);
+    border-radius: var(--radius-card);
+    padding: var(--space-l);
+    border: 1px solid rgba(51, 56, 106, 0.55);
+  }
+
+  .card-list {
+    background-color: var(--color-card);
+    border-radius: var(--radius-card);
+    border: 1px solid rgba(51, 56, 106, 0.55);
+    overflow: hidden;
+  }
+
+  .card-edged {
+    background-color: var(--color-card);
+    border-radius: var(--radius-card);
+    padding: var(--space-l);
+    border: 1px solid rgba(51, 56, 106, 0.55);
+    border-left: 3px solid var(--color-accent);
+  }
+
+  /* SharedUI: Chip */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    border-radius: var(--radius-capsule);
+    padding: var(--space-xs) var(--space-s);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .chip-neutral {
+    background-color: var(--color-field);
+    color: var(--color-dim);
+  }
+
+  .chip-accent {
+    background-color: rgba(255, 138, 61, 0.16);
+    color: var(--color-accent-bright);
+  }
+
+  .chip-done {
+    background-color: rgba(95, 227, 180, 0.16);
+    color: var(--color-done);
+  }
+
+  .chip-warning {
+    background-color: rgba(255, 210, 90, 0.16);
+    color: var(--color-warning);
+  }
+
+  .chip-danger {
+    background-color: rgba(255, 92, 138, 0.16);
+    color: var(--color-danger);
+  }
+
+  .chip-filled-done {
+    background-color: rgba(95, 227, 180, 0.18);
+    color: var(--color-done);
+    padding: var(--space-xs) var(--space-s);
+  }
+
+  .chip-filled-warning {
+    background-color: rgba(255, 210, 90, 0.18);
+    color: var(--color-warning);
+    padding: var(--space-xs) var(--space-s);
+  }
+
+  .chip-filled-danger {
+    background-color: rgba(255, 92, 138, 0.18);
+    color: var(--color-danger);
+    padding: var(--space-xs) var(--space-s);
+  }
+
+  /* Month Selector Pill */
+  .month-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    height: 32px;
+    padding: 0 var(--space-m);
+    background-color: var(--color-field);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-capsule);
+    color: var(--color-text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--motion-press) ease;
+  }
+
+  .month-pill:hover {
+    background-color: var(--color-raised);
+  }
+
+  /* Ready to Assign Card */
+  .ready-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m);
+  }
+
+  .ready-card-meta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .pill-button {
+    height: 32px;
+    padding: 0 var(--space-l);
+    border-radius: var(--radius-capsule);
+    background: linear-gradient(180deg, var(--color-accent-bright) 0%, var(--color-accent) 100%);
+    color: var(--color-on-accent);
+    font-size: 13px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: transform var(--motion-press) ease, filter var(--motion-press) ease;
+  }
+
+  .pill-button:hover {
+    filter: brightness(1.06);
+  }
+
+  .pill-button:active {
+    transform: scale(0.97);
+  }
+
+  /* Plan Category Rows */
+  .plan-row {
+    padding: var(--space-m) var(--space-l);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    border-bottom: 1px solid rgba(51, 56, 106, 0.55);
+    cursor: pointer;
+    transition: background-color var(--motion-press) ease;
+  }
+
+  .plan-row:last-child {
+    border-bottom: none;
+  }
+
+  .plan-row:hover,
+  .plan-row.is-selected {
+    background-color: var(--color-raised);
+  }
+
+  .plan-row-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+  }
+
+  .plan-row-name {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    min-width: 0;
+  }
+
+  .cat-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-capsule);
+    flex-shrink: 0;
+  }
+
+  .plan-row-figures {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    flex-shrink: 0;
+  }
+
+  /* SharedUI: ProgressLine */
+  .progress-track {
+    width: 100%;
+    height: 3px;
+    background-color: var(--color-field);
+    border-radius: var(--radius-capsule);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: var(--radius-capsule);
+    width: var(--fill, 0%);
+    transition: width 700ms var(--ease-standard);
+  }
+
+  .progress-fill.tone-done { background-color: var(--color-done); }
+  .progress-fill.tone-warning { background-color: var(--color-warning); }
+  .progress-fill.tone-danger { background-color: var(--color-danger); }
+  .progress-fill.tone-accent { background-color: var(--color-accent); }
+
+  /* Accounts: Balance & Search */
+  .account-header-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+  }
+
+  .account-balance-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-s);
+  }
+
+  .search-field {
+    height: 44px;
+    background-color: var(--color-field);
+    border-radius: var(--radius-control);
+    padding: 0 var(--space-m);
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    border: 1px solid transparent;
+    transition: border-color var(--motion-press) ease;
+  }
+
+  .search-field:focus-within {
+    border-color: var(--color-accent);
+  }
+
+  .search-field input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    width: 100%;
+  }
+
+  .search-field input::placeholder {
+    color: var(--color-faint);
+  }
+
+  /* Transaction Rows */
+  .tx-row {
+    min-height: 56px;
+    padding: var(--space-m) var(--space-l);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m);
+    border-bottom: 1px solid rgba(51, 56, 106, 0.55);
+    cursor: pointer;
+    transition: background-color var(--motion-press) ease;
+  }
+
+  .tx-row:last-child {
+    border-bottom: none;
+  }
+
+  .tx-row:hover,
+  .tx-row.is-selected {
+    background-color: var(--color-raised);
+  }
+
+  .tx-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-xs);
+    min-width: 0;
+  }
+
+  .tx-amount {
+    flex-shrink: 0;
+    text-align: right;
+  }
+
+  .tx-inflow { color: var(--color-done); }
+  .tx-outflow { color: var(--color-text); }
+
+  /* Forecast Screen */
+  .forecast-now-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  .forecast-now-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+  }
+
+  /* Numbered Steps List */
+  .step-row {
+    min-height: 44px;
+    padding: var(--space-m) var(--space-l);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m);
+    border-bottom: 1px solid rgba(51, 56, 106, 0.55);
+    transition: background-color var(--motion-press) ease;
+  }
+
+  .step-row:last-child {
+    border-bottom: none;
+  }
+
+  .step-row.is-current {
+    background-color: rgba(255, 138, 61, 0.08);
+  }
+
+  .step-left {
+    display: flex;
+    align-items: center;
+    gap: var(--space-m);
+    min-width: 0;
+  }
+
+  .step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: var(--radius-capsule);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-figure);
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .step-num.done {
+    background-color: rgba(95, 227, 180, 0.16);
+    color: var(--color-done);
+  }
+
+  .step-num.skipped {
+    background-color: var(--color-field);
+    color: var(--color-dim);
+  }
+
+  .step-num.current {
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .step-num.upcoming {
+    background-color: var(--color-field);
+    color: var(--color-dim);
+  }
+
+  /* Chart Card */
+  .chart-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+  }
+
+  .chart-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+  }
+
+  .chart-legend {
+    display: flex;
+    align-items: center;
+    gap: var(--space-m);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: 11px;
+    color: var(--color-dim);
+  }
+
+  .legend-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-capsule);
+    background-color: var(--color-text);
+  }
+
+  .legend-dash {
+    width: 12px;
+    height: 2px;
+    border-top: 2px dashed var(--color-faint);
+  }
+
+  .chart-svg {
+    width: 100%;
+    height: 156px;
+    display: block;
+    overflow: visible;
+  }
+
+  .chart-line-actual {
+    stroke-dasharray: 420;
+    stroke-dashoffset: 420;
+    animation: drawLine 1100ms var(--ease-standard) 350ms forwards;
+  }
+
+  .chart-dot {
+    opacity: 0;
+    animation: fadeDot 240ms ease forwards;
+  }
+
+  @keyframes drawLine {
+    to { stroke-dashoffset: 0; }
+  }
+
+  @keyframes fadeDot {
+    to { opacity: 1; }
+  }
+
+  /* Bottom Tab Bar */
+  .tab-bar {
+    height: 76px;
+    padding: var(--space-s) var(--space-l) var(--space-l);
+    background: linear-gradient(180deg, rgba(14, 16, 33, 0.94) 0%, var(--color-bar) 100%);
+    border-top: 1px solid var(--color-line);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .tab-item {
+    min-height: 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    color: var(--color-faint);
+    text-decoration: none;
+    cursor: pointer;
+    transition: color var(--motion-press) ease;
+  }
+
+  .tab-item.active {
+    color: var(--color-accent);
+  }
+
+  .tab-label {
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  /* Reduced Motion */
+  @media (prefers-reduced-motion: reduce) {
+    .iphone-frame,
+    .chart-line-actual,
+    .chart-dot {
+      animation: none;
+      opacity: 1;
+      transform: none;
+      stroke-dashoffset: 0;
+    }
+    .progress-fill {
+      transition: none;
+    }
+  }
+
+  /* Mobile Responsive */
+  @media (max-width: 440px) {
+    body {
+      padding: var(--space-l) var(--space-s);
+    }
+    .iphone-frame {
+      width: 100%;
+      max-width: 390px;
+      height: auto;
+      aspect-ratio: 390 / 844;
+    }
+  }
+</style>
+</head>
+<body>
+
+<main class="stage" aria-label="Coinbox iPhone App — Plan, Accounts, and Forecast screens">
+
+  <!-- ==================== SCREEN 1: PLAN ==================== -->
+  <section class="iphone-frame" aria-label="Plan screen">
+    <div class="status-bar">
+      <span class="status-time">9:41</span>
+      <div class="status-icons" aria-hidden="true">
+        <svg width="16" height="12" viewBox="0 0 24 24" fill="currentColor">
+          <rect x="2" y="14" width="3" height="6" rx="1"/>
+          <rect x="7" y="11" width="3" height="9" rx="1"/>
+          <rect x="12" y="7" width="3" height="13" rx="1"/>
+          <rect x="17" y="3" width="3" height="17" rx="1"/>
+        </svg>
+        <svg width="15" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+          <circle cx="12" cy="19.5" r="1" fill="currentColor"/>
+        </svg>
+        <svg width="22" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <rect x="2" y="6" width="18" height="12" rx="3"/>
+          <rect x="4" y="8" width="13" height="8" rx="1.5" fill="currentColor" stroke="none"/>
+          <line x1="22" y1="10" x2="22" y2="14" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="screen-content">
+      <header class="screen-header">
+        <h1 class="t-title">Plan</h1>
+        <button class="month-pill" type="button" aria-label="Select month">
+          <span>Dec 2026</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+      </header>
+
+      <!-- Ready to Assign Card -->
+      <div class="card ready-card">
+        <div class="ready-card-meta">
+          <span class="t-footnote">Ready to Assign</span>
+          <span class="fig fig-large" style="color: var(--color-done);">$412.00</span>
+        </div>
+        <button class="pill-button" type="button">Assign</button>
+      </div>
+
+      <!-- BILLS -->
+      <div class="section-group">
+        <div class="section-label-row">
+          <span class="t-label">Bills</span>
+          <span class="t-caption">Assigned · Available</span>
+        </div>
+        <div class="card-list">
+          <div class="plan-row" tabindex="0">
+            <div class="plan-row-top">
+              <div class="plan-row-name">
+                <span class="cat-dot" style="background: var(--color-brass);"></span>
+                <span class="t-secondary">Rent</span>
+              </div>
+              <div class="plan-row-figures">
+                <span class="fig fig-footnote" style="color: var(--color-dim);">$1,800</span>
+                <span class="chip chip-filled-done fig fig-small">$1,800</span>
+              </div>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill tone-done" style="--fill: 100%;"></div>
+            </div>
+          </div>
+
+          <div class="plan-row" tabindex="0">
+            <div class="plan-row-top">
+              <div class="plan-row-name">
+                <span class="cat-dot" style="background: var(--color-brass);"></span>
+                <span class="t-secondary">Electric</span>
+              </div>
+              <div class="plan-row-figures">
+                <span class="fig fig-footnote" style="color: var(--color-dim);">$64 / $90</span>
+                <span class="chip chip-filled-warning fig fig-small">$64</span>
+              </div>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill tone-warning" style="--fill: 71%;"></div>
+            </div>
+          </div>
+
+          <div class="plan-row" tabindex="0">
+            <div class="plan-row-top">
+              <div class="plan-row-name">
+                <span class="cat-dot" style="background: var(--color-brass);"></span>
+                <span class="t-secondary">Phone</span>
+              </div>
+              <div class="plan-row-figures">
+                <span class="fig fig-footnote" style="color: var(--color-dim);">$45</span>
+                <span class="chip chip-filled-done fig fig-small">$45</span>
+              </div>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill tone-done" style="--fill: 100%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EVERYDAY -->
+      <div class="section-group">
+        <div class="section-label-row">
+          <span class="t-label">Everyday</span>
+        </div>
+        <div class="card-list">
+          <div class="plan-row" tabindex="0">
+            <div class="plan-row-top">
+              <div class="plan-row-name">
+                <span class="cat-dot" style="background: var(--color-ember);"></span>
+                <span class="t-secondary">Groceries</span>
+              </div>
+              <div class="plan-row-figures">
+                <span class="fig fig-footnote" style="color: var(--color-dim);">$212 / $500</span>
+                <span class="chip chip-filled-warning fig fig-small">$212</span>
+              </div>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill tone-warning" style="--fill: 42%;"></div>
+            </div>
+          </div>
+
+          <div class="plan-row" tabindex="0">
+            <div class="plan-row-top">
+              <div class="plan-row-name">
+                <span class="cat-dot" style="background: var(--color-ember);"></span>
+                <span class="t-secondary">Dining out</span>
+              </div>
+              <div class="plan-row-figures">
+                <span class="fig fig-footnote" style="color: var(--color-dim);">$120</span>
+                <span class="chip chip-filled-danger fig fig-small">−$18</span>
+              </div>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill tone-danger" style="--fill: 100%;"></div>
+            </div>
+          </div>
+
+          <div class="plan-row" tabindex="0">
+            <div class="plan-row-top">
+              <div class="plan-row-name">
+                <span class="cat-dot" style="background: var(--color-ember);"></span>
+                <span class="t-secondary">Transit</span>
+              </div>
+              <div class="plan-row-figures">
+                <span class="fig fig-footnote" style="color: var(--color-dim);">$60</span>
+                <span class="chip chip-filled-done fig fig-small">$60</span>
+              </div>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill tone-done" style="--fill: 100%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GOALS -->
+      <div class="section-group">
+        <div class="section-label-row">
+          <span class="t-label">Goals</span>
+        </div>
+        <div class="card-list">
+          <div class="plan-row" tabindex="0">
+            <div class="plan-row-top">
+              <div class="plan-row-name">
+                <span class="cat-dot" style="background: var(--color-bone);"></span>
+                <span class="t-secondary">Emergency fund</span>
+              </div>
+              <div class="plan-row-figures">
+                <span class="fig fig-footnote" style="color: var(--color-dim);">$3,200 / $6k</span>
+                <span class="chip chip-filled-done fig fig-small">$3,200</span>
+              </div>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill tone-done" style="--fill: 53%;"></div>
+            </div>
+          </div>
+
+          <div class="plan-row" tabindex="0">
+            <div class="plan-row-top">
+              <div class="plan-row-name">
+                <span class="cat-dot" style="background: var(--color-bone);"></span>
+                <span class="t-secondary">Vacation</span>
+              </div>
+              <div class="plan-row-figures">
+                <span class="fig fig-footnote" style="color: var(--color-dim);">$450 / $1.2k</span>
+                <span class="chip chip-filled-warning fig fig-small">$450</span>
+              </div>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill tone-warning" style="--fill: 38%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab Bar -->
+    <nav class="tab-bar" aria-label="Main navigation">
+      <div class="tab-item active">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="3" width="16" height="18" rx="2"/>
+          <line x1="8" y1="8" x2="16" y2="8"/>
+          <line x1="8" y1="12" x2="16" y2="12"/>
+          <line x1="8" y1="16" x2="12" y2="16"/>
+        </svg>
+        <span class="tab-label">Plan</span>
+      </div>
+      <div class="tab-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="2"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <span class="tab-label">Accounts</span>
+      </div>
+      <div class="tab-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="3 17 9 11 13 15 21 7"/>
+          <polyline points="16 7 21 7 21 12"/>
+        </svg>
+        <span class="tab-label">Forecast</span>
+      </div>
+      <div class="tab-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="4" width="6" height="6" rx="1"/>
+          <rect x="14" y="4" width="6" height="6" rx="1"/>
+          <rect x="4" y="14" width="6" height="6" rx="1"/>
+          <rect x="14" y="14" width="6" height="6" rx="1"/>
+        </svg>
+        <span class="tab-label">More</span>
+      </div>
+    </nav>
+  </section>
+
+  <!-- ==================== SCREEN 2: ACCOUNT REGISTER ==================== -->
+  <section class="iphone-frame" aria-label="Account register screen">
+    <div class="status-bar">
+      <span class="status-time">9:41</span>
+      <div class="status-icons" aria-hidden="true">
+        <svg width="16" height="12" viewBox="0 0 24 24" fill="currentColor">
+          <rect x="2" y="14" width="3" height="6" rx="1"/>
+          <rect x="7" y="11" width="3" height="9" rx="1"/>
+          <rect x="12" y="7" width="3" height="13" rx="1"/>
+          <rect x="17" y="3" width="3" height="17" rx="1"/>
+        </svg>
+        <svg width="15" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+          <circle cx="12" cy="19.5" r="1" fill="currentColor"/>
+        </svg>
+        <svg width="22" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <rect x="2" y="6" width="18" height="12" rx="3"/>
+          <rect x="4" y="8" width="13" height="8" rx="1.5" fill="currentColor" stroke="none"/>
+          <line x1="22" y1="10" x2="22" y2="14" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="screen-content">
+      <header class="screen-header">
+        <h1 class="t-title">Everyday Checking</h1>
+      </header>
+
+      <!-- Account Balance + Search -->
+      <div class="card account-header-card">
+        <div class="account-balance-row">
+          <span class="t-footnote">Working Balance</span>
+          <span class="fig fig-large">$2,846.12</span>
+        </div>
+        <label class="search-field">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-faint)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <line x1="20" y1="20" x2="16.65" y2="16.65"/>
+          </svg>
+          <input id="tx-search" type="search" placeholder="Search transactions" aria-label="Search transactions">
+        </label>
+      </div>
+
+      <!-- Dec 21 -->
+      <div class="section-group tx-group">
+        <div class="section-label-row">
+          <span class="t-label">Mon, Dec 21</span>
+        </div>
+        <div class="card-list">
+          <div class="tx-row" data-payee="corner market groceries" tabindex="0">
+            <div class="tx-left">
+              <span class="t-secondary">Corner Market</span>
+              <span class="chip chip-neutral">Groceries</span>
+            </div>
+            <span class="fig fig-secondary tx-amount tx-outflow">−$54.20</span>
+          </div>
+
+          <div class="tx-row" data-payee="city power electric" tabindex="0">
+            <div class="tx-left">
+              <span class="t-secondary">City Power</span>
+              <span class="chip chip-neutral">Electric</span>
+            </div>
+            <span class="fig fig-secondary tx-amount tx-outflow">−$64.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dec 20 -->
+      <div class="section-group tx-group">
+        <div class="section-label-row">
+          <span class="t-label">Sun, Dec 20</span>
+        </div>
+        <div class="card-list">
+          <div class="tx-row" data-payee="paycheck income" tabindex="0">
+            <div class="tx-left">
+              <span class="t-secondary">Paycheck</span>
+              <span class="chip chip-done">Ready to Assign</span>
+            </div>
+            <span class="fig fig-secondary tx-amount tx-inflow">+$2,150.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dec 18 -->
+      <div class="section-group tx-group">
+        <div class="section-label-row">
+          <span class="t-label">Fri, Dec 18</span>
+        </div>
+        <div class="card-list">
+          <div class="tx-row" data-payee="coffee bar dining out" tabindex="0">
+            <div class="tx-left">
+              <span class="t-secondary">Coffee Bar</span>
+              <span class="chip chip-neutral">Dining out</span>
+            </div>
+            <span class="fig fig-secondary tx-amount tx-outflow">−$4.75</span>
+          </div>
+
+          <div class="tx-row" data-payee="bookshop dining out" tabindex="0">
+            <div class="tx-left">
+              <span class="t-secondary">Bookshop</span>
+              <span class="chip chip-neutral">Dining out</span>
+            </div>
+            <span class="fig fig-secondary tx-amount tx-outflow">−$18.99</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dec 17 -->
+      <div class="section-group tx-group">
+        <div class="section-label-row">
+          <span class="t-label">Thu, Dec 17</span>
+        </div>
+        <div class="card-list">
+          <div class="tx-row" data-payee="transit card needs review uncategorized" tabindex="0">
+            <div class="tx-left">
+              <span class="t-secondary">Transit Card</span>
+              <span class="chip chip-danger">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"/>
+                  <line x1="12" y1="8" x2="12" y2="12"/>
+                  <circle cx="12" cy="16" r="0.5" fill="currentColor"/>
+                </svg>
+                Needs review
+              </span>
+            </div>
+            <span class="fig fig-secondary tx-amount tx-outflow">−$30.00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab Bar -->
+    <nav class="tab-bar" aria-label="Main navigation">
+      <div class="tab-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="3" width="16" height="18" rx="2"/>
+          <line x1="8" y1="8" x2="16" y2="8"/>
+          <line x1="8" y1="12" x2="16" y2="12"/>
+          <line x1="8" y1="16" x2="12" y2="16"/>
+        </svg>
+        <span class="tab-label">Plan</span>
+      </div>
+      <div class="tab-item active">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="2"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <span class="tab-label">Accounts</span>
+      </div>
+      <div class="tab-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="3 17 9 11 13 15 21 7"/>
+          <polyline points="16 7 21 7 21 12"/>
+        </svg>
+        <span class="tab-label">Forecast</span>
+      </div>
+      <div class="tab-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="4" width="6" height="6" rx="1"/>
+          <rect x="14" y="4" width="6" height="6" rx="1"/>
+          <rect x="4" y="14" width="6" height="6" rx="1"/>
+          <rect x="14" y="14" width="6" height="6" rx="1"/>
+        </svg>
+        <span class="tab-label">More</span>
+      </div>
+    </nav>
+  </section>
+
+  <!-- ==================== SCREEN 3: FORECAST ==================== -->
+  <section class="iphone-frame" aria-label="Forecast screen">
+    <div class="status-bar">
+      <span class="status-time">9:41</span>
+      <div class="status-icons" aria-hidden="true">
+        <svg width="16" height="12" viewBox="0 0 24 24" fill="currentColor">
+          <rect x="2" y="14" width="3" height="6" rx="1"/>
+          <rect x="7" y="11" width="3" height="9" rx="1"/>
+          <rect x="12" y="7" width="3" height="13" rx="1"/>
+          <rect x="17" y="3" width="3" height="17" rx="1"/>
+        </svg>
+        <svg width="15" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+          <circle cx="12" cy="19.5" r="1" fill="currentColor"/>
+        </svg>
+        <svg width="22" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <rect x="2" y="6" width="18" height="12" rx="3"/>
+          <rect x="4" y="8" width="13" height="8" rx="1.5" fill="currentColor" stroke="none"/>
+          <line x1="22" y1="10" x2="22" y2="14" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="screen-content">
+      <header class="screen-header">
+        <h1 class="t-title">Forecast</h1>
+      </header>
+
+      <!-- Now: Step 3 Card (Edged Card) -->
+      <div class="card-edged forecast-now-card">
+        <div class="forecast-now-top">
+          <span class="chip chip-accent">Now · Step 3</span>
+          <span class="fig fig-small" style="color: var(--color-done);">Mar 15, 2027</span>
+        </div>
+        <div class="t-headline">Pay off high-interest debt</div>
+        <div class="t-footnote">On this path: done by Mar 15, 2027</div>
+      </div>
+
+      <!-- Savings Projection Chart -->
+      <div class="card chart-card">
+        <div class="chart-header">
+          <span class="t-headline">Savings</span>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-dot"></span>Actual</span>
+            <span class="legend-item"><span class="legend-dash"></span>Plan</span>
+          </div>
+        </div>
+
+        <svg class="chart-svg" viewBox="0 0 320 150" role="img" aria-label="Savings account balance rising over a year, comparing actual dots to dashed plan line">
+          <defs>
+            <linearGradient id="savingsArea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#252950" stop-opacity="0.75"/>
+              <stop offset="100%" stop-color="#252950" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Grid lines -->
+          <line x1="36" y1="18" x2="312" y2="18" stroke="#2C3153" stroke-width="1"/>
+          <line x1="36" y1="54" x2="312" y2="54" stroke="#2C3153" stroke-width="1"/>
+          <line x1="36" y1="90" x2="312" y2="90" stroke="#2C3153" stroke-width="1"/>
+          <line x1="36" y1="126" x2="312" y2="126" stroke="#2C3153" stroke-width="1"/>
+
+          <!-- Y-axis labels (11px min) -->
+          <text x="0" y="22" fill="#6F7499" font-size="11" font-family="Nunito, sans-serif">$10k</text>
+          <text x="0" y="58" fill="#6F7499" font-size="11" font-family="Nunito, sans-serif">$8k</text>
+          <text x="0" y="94" fill="#6F7499" font-size="11" font-family="Nunito, sans-serif">$6k</text>
+          <text x="0" y="130" fill="#6F7499" font-size="11" font-family="Nunito, sans-serif">$4k</text>
+
+          <!-- Area fill under actual curve -->
+          <path d="M 44 114 L 96 102 L 148 86 L 200 66 L 252 44 L 304 22 L 304 126 L 44 126 Z" fill="url(#savingsArea)"/>
+
+          <!-- Dashed saved plan line -->
+          <path d="M 44 118 L 96 107 L 148 93 L 200 76 L 252 56 L 304 34"
+                fill="none" stroke="#6F7499" stroke-width="1.75" stroke-dasharray="4 4"/>
+
+          <!-- Actual balance line -->
+          <path class="chart-line-actual"
+                d="M 44 114 L 96 102 L 148 86 L 200 66 L 252 44 L 304 22"
+                fill="none" stroke="#FF8A3D" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- Actual balance dots -->
+          <circle class="chart-dot" style="animation-delay: 450ms;" cx="44" cy="114" r="3.5" fill="#E8EAF8" stroke="#13162B" stroke-width="1.5"/>
+          <circle class="chart-dot" style="animation-delay: 600ms;" cx="96" cy="102" r="3.5" fill="#E8EAF8" stroke="#13162B" stroke-width="1.5"/>
+          <circle class="chart-dot" style="animation-delay: 750ms;" cx="148" cy="86" r="3.5" fill="#E8EAF8" stroke="#13162B" stroke-width="1.5"/>
+          <circle class="chart-dot" style="animation-delay: 900ms;" cx="200" cy="66" r="3.5" fill="#E8EAF8" stroke="#13162B" stroke-width="1.5"/>
+          <circle class="chart-dot" style="animation-delay: 1050ms;" cx="252" cy="44" r="3.5" fill="#E8EAF8" stroke="#13162B" stroke-width="1.5"/>
+          <circle class="chart-dot" style="animation-delay: 1200ms;" cx="304" cy="22" r="3.5" fill="#E8EAF8" stroke="#13162B" stroke-width="1.5"/>
+
+          <!-- X-axis labels -->
+          <text x="36" y="146" fill="#6F7499" font-size="11" font-family="Inter, sans-serif">Jan</text>
+          <text x="136" y="146" fill="#6F7499" font-size="11" font-family="Inter, sans-serif">Jun</text>
+          <text x="288" y="146" fill="#6F7499" font-size="11" font-family="Inter, sans-serif">Dec</text>
+        </svg>
+      </div>
+
+      <!-- Numbered Steps List -->
+      <div class="section-group">
+        <div class="section-label-row">
+          <span class="t-label">Steps</span>
+        </div>
+        <div class="card-list">
+          <div class="step-row">
+            <div class="step-left">
+              <span class="step-num done">0</span>
+              <span class="t-secondary">Budget and essentials</span>
+            </div>
+            <span class="chip chip-done">Done</span>
+          </div>
+
+          <div class="step-row">
+            <div class="step-left">
+              <span class="step-num done">1</span>
+              <span class="t-secondary">Starter emergency fund</span>
+            </div>
+            <span class="chip chip-done">Done</span>
+          </div>
+
+          <div class="step-row">
+            <div class="step-left">
+              <span class="step-num skipped">2</span>
+              <span class="t-secondary" style="color: var(--color-dim);">Employer match</span>
+            </div>
+            <span class="chip chip-neutral">Skipped</span>
+          </div>
+
+          <div class="step-row is-current">
+            <div class="step-left">
+              <span class="step-num current">3</span>
+              <span class="t-secondary" style="font-weight: 600;">Pay off high-interest debt</span>
+            </div>
+            <span class="fig fig-small" style="color: var(--color-accent-bright);">Mar 15, 2027</span>
+          </div>
+
+          <div class="step-row">
+            <div class="step-left">
+              <span class="step-num upcoming">4</span>
+              <span class="t-secondary">Full emergency fund</span>
+            </div>
+            <span class="fig fig-footnote" style="color: var(--color-dim);">Sep 15, 2027</span>
+          </div>
+
+          <div class="step-row">
+            <div class="step-left">
+              <span class="step-num upcoming">5</span>
+              <span class="t-secondary">Roth IRA</span>
+            </div>
+            <span class="fig fig-footnote" style="color: var(--color-dim);">Oct 31, 2027</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Required disclaimer -->
+      <p class="t-fine" style="padding: 0 var(--space-xs);">
+        A rules-based projection from published general guidance, not individual financial advice.
+      </p>
+    </div>
+
+    <!-- Tab Bar -->
+    <nav class="tab-bar" aria-label="Main navigation">
+      <div class="tab-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="3" width="16" height="18" rx="2"/>
+          <line x1="8" y1="8" x2="16" y2="8"/>
+          <line x1="8" y1="12" x2="16" y2="12"/>
+          <line x1="8" y1="16" x2="12" y2="16"/>
+        </svg>
+        <span class="tab-label">Plan</span>
+      </div>
+      <div class="tab-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="2"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <span class="tab-label">Accounts</span>
+      </div>
+      <div class="tab-item active">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="3 17 9 11 13 15 21 7"/>
+          <polyline points="16 7 21 7 21 12"/>
+        </svg>
+        <span class="tab-label">Forecast</span>
+      </div>
+      <div class="tab-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="4" width="6" height="6" rx="1"/>
+          <rect x="14" y="4" width="6" height="6" rx="1"/>
+          <rect x="4" y="14" width="6" height="6" rx="1"/>
+          <rect x="14" y="14" width="6" height="6" rx="1"/>
+        </svg>
+        <span class="tab-label">More</span>
+      </div>
+    </nav>
+  </section>
+
+</main>
+
+<script>
+  // Live transaction search filter on the Account Register screen
+  const searchInput = document.getElementById('tx-search');
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      const query = searchInput.value.trim().toLowerCase();
+      document.querySelectorAll('.tx-group').forEach(group => {
+        let visibleCount = 0;
+        group.querySelectorAll('.tx-row').forEach(row => {
+          const text = (row.dataset.payee || '').toLowerCase();
+          const match = !query || text.includes(query);
+          row.style.display = match ? 'flex' : 'none';
+          if (match) visibleCount++;
+        });
+        group.style.display = visibleCount > 0 ? 'flex' : 'none';
+      });
+    });
+  }
+
+  // Subtle row selection feedback
+  document.querySelectorAll('.plan-row, .tx-row').forEach(row => {
+    row.addEventListener('click', () => {
+      const parent = row.closest('.screen-content');
+      parent.querySelectorAll('.is-selected').forEach(el => {
+        if (el !== row) el.classList.remove('is-selected');
+      });
+      row.classList.toggle('is-selected');
+    });
+  });
+</script>
+</body>
+</html>

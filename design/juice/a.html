@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coinbox — Personal Budgeting</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --color-background: #0A0B19;
+      --color-bar: #0E1021;
+      --color-card: #13162B;
+      --color-field: #1A1D38;
+      --color-raised: #252950;
+      --color-line: #33386A;
+      --color-text: #E8EAF8;
+      --color-dim: #A6ABCF;
+      --color-faint: #6F7499;
+      --color-accent: #FF8A3D;
+      --color-accent-bright: #FFA55C;
+      --color-on-accent: #0A0B19;
+      --color-done: #5FE3B4;
+      --color-danger: #FF5C8A;
+      --color-warning: #FFD25A;
+      --color-info: #67C6FF;
+      --color-record: #FFD25A;
+      --color-bone: #E8DCC0;
+      --color-brass: #C9A85C;
+      --color-ember: #CF6F45;
+      --color-plate-ink: #161B2E;
+      --color-plate-muted: #8D8A80;
+
+      --space-xxs: 2px;
+      --space-xs: 4px;
+      --space-s: 8px;
+      --space-m: 12px;
+      --space-l: 16px;
+      --space-xl: 24px;
+      --space-xxl: 32px;
+
+      --radius-xxs: 2px;
+      --radius-xs: 4px;
+      --radius-small: 6px;
+      --radius-control: 10px;
+      --radius-card: 12px;
+      --radius-sheet: 20px;
+      --radius-widget: 22px;
+      --radius-widget-inset: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #070812;
+      color: var(--color-text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      padding: var(--space-xl) var(--space-l);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-xl);
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Showcase layout: 3 iPhone screens side by side */
+    .screens-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-xl);
+      width: 100%;
+      max-width: 1240px;
+    }
+
+    .phone-frame {
+      width: 390px;
+      background-color: var(--color-background);
+      border-radius: 36px;
+      border: 1px solid rgba(51, 56, 106, 0.55);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    /* Status bar */
+    .status-bar {
+      height: 44px;
+      padding: 0 var(--space-xl);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-text);
+      flex-shrink: 0;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Screen body */
+    .screen-content {
+      padding: var(--space-s) var(--space-l) var(--space-l);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xl);
+      flex: 1;
+    }
+
+    /* Typography roles */
+    .t-display {
+      font-size: 34px;
+      line-height: 40px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .t-title {
+      font-size: 22px;
+      line-height: 28px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .t-headline {
+      font-size: 17px;
+      line-height: 22px;
+      font-weight: 600;
+    }
+
+    .t-body {
+      font-size: 17px;
+      line-height: 22px;
+      font-weight: 400;
+    }
+
+    .t-secondary {
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 400;
+    }
+
+    .t-footnote {
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 400;
+    }
+
+    .t-caption {
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 400;
+    }
+
+    .t-label {
+      font-size: 11px;
+      line-height: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--color-dim);
+    }
+
+    .t-hero-figure {
+      font-size: 52px;
+      line-height: 56px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--color-accent);
+    }
+
+    .t-large-figure {
+      font-size: 28px;
+      line-height: 34px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    /* Header block */
+    .screen-header {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .hero-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xxs);
+      margin-top: var(--space-xs);
+    }
+
+    /* Section & Card */
+    .section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-s);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-xs);
+    }
+
+    .card {
+      background-color: var(--color-card);
+      border-radius: var(--radius-card);
+      border: 1px solid rgba(51, 56, 106, 0.5);
+      overflow: hidden;
+    }
+
+    .card-padded {
+      padding: var(--space-l);
+    }
+
+    .card-edged {
+      border-left: 3px solid var(--color-accent);
+    }
+
+    /* List rows */
+    .list-row {
+      padding: var(--space-m) var(--space-l);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-s);
+      border-bottom: 1px solid rgba(51, 56, 106, 0.45);
+      min-height: 44px;
+    }
+
+    .list-row:last-child {
+      border-bottom: none;
+    }
+
+    .row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-m);
+    }
+
+    .row-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-m);
+      min-width: 0;
+    }
+
+    .row-titles {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xxs);
+      min-width: 0;
+    }
+
+    .row-name {
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 500;
+      color: var(--color-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-sub {
+      font-size: 13px;
+      line-height: 17px;
+      color: var(--color-dim);
+    }
+
+    .row-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: var(--space-xxs);
+      flex-shrink: 0;
+    }
+
+    .row-amount {
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 600;
+    }
+
+    /* IconTile */
+    .icon-tile {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-control);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .icon-tile svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* ProgressLine */
+    .progress-track {
+      width: 100%;
+      height: 3px;
+      background-color: var(--color-line);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    /* Search Field */
+    .search-field {
+      height: 44px;
+      background-color: var(--color-field);
+      border-radius: var(--radius-control);
+      padding: 0 var(--space-m);
+      display: flex;
+      align-items: center;
+      gap: var(--space-s);
+      color: var(--color-dim);
+      font-size: 15px;
+      border: 1px solid rgba(51, 56, 106, 0.4);
+    }
+
+    /* Chip */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      line-height: 16px;
+      font-weight: 600;
+    }
+
+    .chip-neutral {
+      background-color: var(--color-field);
+      color: var(--color-dim);
+    }
+
+    .chip-done {
+      background-color: rgba(95, 227, 180, 0.14);
+      color: var(--color-done);
+    }
+
+    .chip-warning {
+      background-color: rgba(255, 210, 90, 0.14);
+      color: var(--color-warning);
+    }
+
+    .chip-danger {
+      background-color: rgba(255, 92, 138, 0.14);
+      color: var(--color-danger);
+    }
+
+    .chip-info {
+      background-color: rgba(103, 198, 255, 0.14);
+      color: var(--color-info);
+    }
+
+    .chip-accent {
+      background-color: rgba(255, 138, 61, 0.14);
+      color: var(--color-accent);
+    }
+
+    /* Tab Bar */
+    .tab-bar {
+      background-color: var(--color-bar);
+      border-top: 1px solid rgba(51, 56, 106, 0.45);
+      padding: var(--space-s) var(--space-l) var(--space-l);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-xs);
+      flex-shrink: 0;
+    }
+
+    .tab-item {
+      min-height: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--color-dim);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .tab-item.active {
+      color: var(--color-accent);
+    }
+
+    .tab-item svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    /* Status colors */
+    .c-done { color: var(--color-done); }
+    .c-warning { color: var(--color-warning); }
+    .c-danger { color: var(--color-danger); }
+    .c-accent { color: var(--color-accent); }
+    .c-dim { color: var(--color-dim); }
+
+    .bg-done { background-color: var(--color-done); }
+    .bg-warning { background-color: var(--color-warning); }
+    .bg-danger { background-color: var(--color-danger); }
+    .bg-info { background-color: var(--color-info); }
+    .bg-accent { background-color: var(--color-accent); }
+
+    /* Step badge */
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background-color: var(--color-field);
+      color: var(--color-dim);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-num.active {
+      background-color: rgba(255, 138, 61, 0.18);
+      color: var(--color-accent);
+      border: 1px solid rgba(255, 138, 61, 0.5);
+    }
+
+    .step-num.done {
+      background-color: rgba(95, 227, 180, 0.16);
+      color: var(--color-done);
+    }
+
+    /* Chart container */
+    .chart-wrap {
+      width: 100%;
+      padding-top: var(--space-s);
+    }
+
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: var(--space-l);
+      margin-top: var(--space-s);
+      font-size: 12px;
+      color: var(--color-dim);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+  <main class="screens-grid">
+
+    <!-- SCREEN 1: PLAN -->
+    <section class="phone-frame" aria-label="Plan screen">
+      <div>
+        <div class="status-bar">
+          <span class="tabular">9:41</span>
+          <div class="status-icons">
+            <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="1" y="7" width="3" height="4" rx="1"/><rect x="6" y="5" width="3" height="6" rx="1"/><rect x="11" y="3" width="3" height="8" rx="1"/><rect x="16" y="1" width="2" height="10" rx="1" opacity="0.4"/></svg>
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4.5a8.5 8.5 0 0 1 12 0"/><path d="M4.8 7.5a4.5 4.5 0 0 1 6.4 0"/><circle cx="8" cy="10.2" r="1" fill="currentColor" stroke="none"/></svg>
+            <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x="1" y="1" width="19" height="10" rx="2.5" stroke="currentColor" stroke-width="1.2"/><rect x="3" y="3" width="14" height="6" rx="1" fill="#5FE3B4"/><path d="M21.5 4.5v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+
+        <div class="screen-content">
+          <header class="screen-header">
+            <div class="t-title">December 2026</div>
+            <div class="hero-block">
+              <div class="t-secondary c-dim">Ready to Assign</div>
+              <div class="t-hero-figure tabular">$412.00</div>
+            </div>
+          </header>
+
+          <!-- Bills -->
+          <div class="section">
+            <div class="section-header">
+              <span class="t-label">Bills</span>
+              <span class="t-caption c-dim">Assigned · Available</span>
+            </div>
+            <div class="card">
+              <div class="list-row">
+                <div class="row-top">
+                  <div class="row-left">
+                    <div class="icon-tile" style="background: rgba(232,220,192,0.16); color: var(--color-bone);">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+                    </div>
+                    <div class="row-titles">
+                      <span class="row-name">Rent</span>
+                      <span class="row-sub tabular">Target $1,800</span>
+                    </div>
+                  </div>
+                  <div class="row-right">
+                    <span class="row-amount c-done tabular">$1,800.00</span>
+                  </div>
+                </div>
+                <div class="progress-track"><div class="progress-fill bg-done" style="width: 100%;"></div></div>
+              </div>
+
+              <div class="list-row">
+                <div class="row-top">
+                  <div class="row-left">
+                    <div class="icon-tile" style="background: rgba(255,210,90,0.16); color: var(--color-warning);">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    </div>
+                    <div class="row-titles">
+                      <span class="row-name">Electric</span>
+                      <span class="row-sub tabular">$64 of $90</span>
+                    </div>
+                  </div>
+                  <div class="row-right">
+                    <span class="row-amount c-warning tabular">$64.00</span>
+                  </div>
+                </div>
+                <div class="progress-track"><div class="progress-fill bg-warning" style="width: 71%;"></div></div>
+              </div>
+
+              <div class="list-row">
+                <div class="row-top">
+                  <div class="row-left">
+                    <div class="icon-tile" style="background: rgba(103,198,255,0.16); color: var(--color-info);">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12" y2="18.01"/></svg>
+                    </div>
+                    <div class="row-titles">
+                      <span class="row-name">Phone</span>
+                      <span class="row-sub tabular">Funded</span>
+                    </div>
+                  </div>
+                  <div class="row-right">
+                    <span class="row-amount c-done tabular">$45.00</span>
+                  </div>
+                </div>
+                <div class="progress-track"><div class="progress-fill bg-done" style="width: 100%;"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Everyday -->
+          <div class="section">
+            <div class="section-header">
+              <span class="t-label">Everyday</span>
+            </div>
+            <div class="card">
+              <div class="list-row">
+                <div class="row-top">
+                  <div class="row-left">
+                    <div class="icon-tile" style="background: rgba(201,168,92,0.16); color: var(--color-brass);">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+                    </div>
+                    <div class="row-titles">
+                      <span class="row-name">Groceries</span>
+                      <span class="row-sub tabular">$212 of $500</span>
+                    </div>
+                  </div>
+                  <div class="row-right">
+                    <span class="row-amount c-warning tabular">$212.00</span>
+                  </div>
+                </div>
+                <div class="progress-track"><div class="progress-fill bg-warning" style="width: 42%;"></div></div>
+              </div>
+
+              <div class="list-row">
+                <div class="row-top">
+                  <div class="row-left">
+                    <div class="icon-tile" style="background: rgba(255,92,138,0.16); color: var(--color-danger);">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v7a4 4 0 0 0 4 4v7"/><path d="M8 3v7"/><path d="M16 3v18"/><path d="M20 3v6a4 4 0 0 1-4 4"/></svg>
+                    </div>
+                    <div class="row-titles">
+                      <span class="row-name">Dining out</span>
+                      <span class="row-sub c-danger">Overspent</span>
+                    </div>
+                  </div>
+                  <div class="row-right">
+                    <span class="row-amount c-danger tabular">−$18.00</span>
+                  </div>
+                </div>
+                <div class="progress-track"><div class="progress-fill bg-danger" style="width: 100%;"></div></div>
+              </div>
+
+              <div class="list-row">
+                <div class="row-top">
+                  <div class="row-left">
+                    <div class="icon-tile" style="background: rgba(95,227,180,0.16); color: var(--color-done);">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="13" rx="2"/><path d="M4 11h16"/><circle cx="8" cy="19" r="1.5"/><circle cx="16" cy="19" r="1.5"/></svg>
+                    </div>
+                    <div class="row-titles">
+                      <span class="row-name">Transit</span>
+                      <span class="row-sub tabular">Funded</span>
+                    </div>
+                  </div>
+                  <div class="row-right">
+                    <span class="row-amount c-done tabular">$60.00</span>
+                  </div>
+                </div>
+                <div class="progress-track"><div class="progress-fill bg-done" style="width: 100%;"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Goals -->
+          <div class="section">
+            <div class="section-header">
+              <span class="t-label">Goals</span>
+            </div>
+            <div class="card">
+              <div class="list-row">
+                <div class="row-top">
+                  <div class="row-left">
+                    <div class="icon-tile" style="background: rgba(95,227,180,0.16); color: var(--color-done);">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>
+                    </div>
+                    <div class="row-titles">
+                      <span class="row-name">Emergency fund</span>
+                      <span class="row-sub tabular">$3,200 of $6,000</span>
+                    </div>
+                  </div>
+                  <div class="row-right">
+                    <span class="row-amount c-warning tabular">$3,200.00</span>
+                  </div>
+                </div>
+                <div class="progress-track"><div class="progress-fill bg-info" style="width: 53%;"></div></div>
+              </div>
+
+              <div class="list-row">
+                <div class="row-top">
+                  <div class="row-left">
+                    <div class="icon-tile" style="background: rgba(103,198,255,0.16); color: var(--color-info);">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 6-8 12L4 9z"/></svg>
+                    </div>
+                    <div class="row-titles">
+                      <span class="row-name">Vacation</span>
+                      <span class="row-sub tabular">$450 of $1,200</span>
+                    </div>
+                  </div>
+                  <div class="row-right">
+                    <span class="row-amount c-warning tabular">$450.00</span>
+                  </div>
+                </div>
+                <div class="progress-track"><div class="progress-fill bg-info" style="width: 37.5%;"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="tab-bar" aria-label="Tab bar">
+        <div class="tab-item active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Plan</span>
+        </div>
+        <div class="tab-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg>
+          <span>Accounts</span>
+        </div>
+        <div class="tab-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="16 7 21 7 21 12"/></svg>
+          <span>Forecast</span>
+        </div>
+        <div class="tab-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>
+          <span>More</span>
+        </div>
+      </nav>
+    </section>
+
+    <!-- SCREEN 2: ACCOUNT REGISTER -->
+    <section class="phone-frame" aria-label="Accounts screen">
+      <div>
+        <div class="status-bar">
+          <span class="tabular">9:41</span>
+          <div class="status-icons">
+            <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="1" y="7" width="3" height="4" rx="1"/><rect x="6" y="5" width="3" height="6" rx="1"/><rect x="11" y="3" width="3" height="8" rx="1"/><rect x="16" y="1" width="2" height="10" rx="1" opacity="0.4"/></svg>
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4.5a8.5 8.5 0 0 1 12 0"/><path d="M4.8 7.5a4.5 4.5 0 0 1 6.4 0"/><circle cx="8" cy="10.2" r="1" fill="currentColor" stroke="none"/></svg>
+            <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x="1" y="1" width="19" height="10" rx="2.5" stroke="currentColor" stroke-width="1.2"/><rect x="3" y="3" width="14" height="6" rx="1" fill="#5FE3B4"/><path d="M21.5 4.5v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+
+        <div class="screen-content">
+          <header class="screen-header">
+            <div class="t-title">Everyday Checking</div>
+            <div class="hero-block">
+              <div class="t-hero-figure tabular">$2,846.12</div>
+            </div>
+          </header>
+
+          <div class="search-field" role="search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16" y2="16"/></svg>
+            <span>Search transactions</span>
+          </div>
+
+          <!-- Today -->
+          <div class="section">
+            <div class="section-header">
+              <span class="t-label">Today</span>
+            </div>
+            <div class="card">
+              <div class="list-row">
+                <div class="row-top">
+                  <div class="row-titles">
+                    <span class="row-name">Corner Market</span>
+                    <span class="chip chip-neutral" style="align-self: flex-start; margin-top: 2px;">Groceries</span>
+                  </div>
+                  <span class="row-amount tabular">−$54.20</span>
+                </div>
+              </div>
+
+              <div class="list-row">
+                <div class="row-top">
+                  <div class="row-titles">
+                    <span class="row-name">Coffee Bar</span>
+                    <span class="chip chip-neutral" style="align-self: flex-start; margin-top: 2px;">Dining out</span>
+                  </div>
+                  <span class="row-amount tabular">−$4.75</span>
+                </div>
+              </div>
+
+              <div class="list-row">
+                <div class="row-top">
+                  <div class="row-titles">
+                    <span class="row-name">Local Hardware</span>
+                    <span class="chip chip-warning" style="align-self: flex-start; margin-top: 2px;">Needs review</span>
+                  </div>
+                  <span class="row-amount tabular">−$32.50</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Yesterday -->
+          <div class="section">
+            <div class="section-header">
+              <span class="t-label">Yesterday</span>
+            </div>
+            <div class="card">
+              <div class="list-row">
+                <div class="row-top">
+                  <div class="row-titles">
+                    <span class="row-name">City Power</span>
+                    <span class="chip chip-neutral" style="align-self: flex-start; margin-top: 2px;">Electric</span>
+                  </div>
+                  <span class="row-amount tabular">−$64.00</span>
+                </div>
+              </div>
+
+              <div class="list-row">
+                <div class="row-top">
+                  <div class="row-titles">
+                    <span class="row-name">Paycheck</span>
+                    <span class="chip chip-done" style="align-self: flex-start; margin-top: 2px;">Income</span>
+                  </div>
+                  <span class="row-amount c-done tabular">+$2,150.00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dec 12 -->
+          <div class="section">
+            <div class="section-header">
+              <span class="t-label">Dec 12</span>
+            </div>
+            <div class="card">
+              <div class="list-row">
+                <div class="row-top">
+                  <div class="row-titles">
+                    <span class="row-name">Bookshop</span>
+                    <span class="chip chip-neutral" style="align-self: flex-start; margin-top: 2px;">Shopping</span>
+                  </div>
+                  <span class="row-amount tabular">−$18.99</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="tab-bar" aria-label="Tab bar">
+        <div class="tab-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Plan</span>
+        </div>
+        <div class="tab-item active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg>
+          <span>Accounts</span>
+        </div>
+        <div class="tab-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="16 7 21 7 21 12"/></svg>
+          <span>Forecast</span>
+        </div>
+        <div class="tab-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>
+          <span>More</span>
+        </div>
+      </nav>
+    </section>
+
+    <!-- SCREEN 3: FORECAST -->
+    <section class="phone-frame" aria-label="Forecast screen">
+      <div>
+        <div class="status-bar">
+          <span class="tabular">9:41</span>
+          <div class="status-icons">
+            <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="1" y="7" width="3" height="4" rx="1"/><rect x="6" y="5" width="3" height="6" rx="1"/><rect x="11" y="3" width="3" height="8" rx="1"/><rect x="16" y="1" width="2" height="10" rx="1" opacity="0.4"/></svg>
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4.5a8.5 8.5 0 0 1 12 0"/><path d="M4.8 7.5a4.5 4.5 0 0 1 6.4 0"/><circle cx="8" cy="10.2" r="1" fill="currentColor" stroke="none"/></svg>
+            <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x="1" y="1" width="19" height="10" rx="2.5" stroke="currentColor" stroke-width="1.2"/><rect x="3" y="3" width="14" height="6" rx="1" fill="#5FE3B4"/><path d="M21.5 4.5v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+
+        <div class="screen-content">
+          <header class="screen-header">
+            <div class="t-display">Forecast</div>
+            <p class="t-footnote c-dim">A rules-based projection from published general guidance, not individual financial advice.</p>
+          </header>
+
+          <!-- Now card -->
+          <div class="card card-padded card-edged">
+            <div class="t-label c-accent" style="margin-bottom: 4px;">Now · Step 3</div>
+            <div class="t-headline">Pay off high-interest debt</div>
+            <div class="t-footnote c-dim" style="margin-top: 4px;">On this path: done by Mar 15, 2027</div>
+          </div>
+
+          <!-- Numbered steps list -->
+          <div class="section">
+            <div class="section-header">
+              <span class="t-label">Steps</span>
+            </div>
+            <div class="card">
+              <div class="list-row">
+                <div class="row-top">
+                  <div class="row-left">
+                    <span class="step-num done tabular">0</span>
+                    <span class="row-name">Budget and essentials</span>
+                  </div>
+                  <span class="t-footnote c-done">Done</span>
+                </div>
+              </div>
+              <div class="list-row">
+                <div class="row-top">
+                  <div class="row-left">
+                    <span class="step-num done tabular">1</span>
+                    <span class="row-name">Starter emergency fund</span>
+                  </div>
+                  <span class="t-footnote c-done">Done</span>
+                </div>
+              </div>
+              <div class="list-row">
+                <div class="row-top">
+                  <div class="row-left">
+                    <span class="step-num tabular">2</span>
+                    <span class="row-name">Employer match</span>
+                  </div>
+                  <span class="t-footnote c-dim">Skipped</span>
+                </div>
+              </div>
+              <div class="list-row">
+                <div class="row-top">
+                  <div class="row-left">
+                    <span class="step-num active tabular">3</span>
+                    <span class="row-name">Pay off high-interest debt</span>
+                  </div>
+                  <span class="t-footnote c-accent tabular">Mar 15, 2027</span>
+                </div>
+              </div>
+              <div class="list-row">
+                <div class="row-top">
+                  <div class="row-left">
+                    <span class="step-num tabular">4</span>
+                    <span class="row-name">Full emergency fund</span>
+                  </div>
+                  <span class="t-footnote c-dim tabular">Sep 15, 2027</span>
+                </div>
+              </div>
+              <div class="list-row">
+                <div class="row-top">
+                  <div class="row-left">
+                    <span class="step-num tabular">5</span>
+                    <span class="row-name">Roth IRA</span>
+                  </div>
+                  <span class="t-footnote c-dim tabular">Oct 31, 2027</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Savings projection chart -->
+          <div class="section">
+            <div class="section-header">
+              <span class="t-label">Savings · 12 months</span>
+            </div>
+            <div class="card card-padded">
+              <div class="chart-wrap">
+                <svg viewBox="0 0 326 120" width="100%" height="120" aria-label="Savings rising over a year">
+                  <!-- Grid lines -->
+                  <line x1="0" y1="25" x2="326" y2="25" stroke="#33386A" stroke-width="1" stroke-opacity="0.4"/>
+                  <line x1="0" y1="65" x2="326" y2="65" stroke="#33386A" stroke-width="1" stroke-opacity="0.4"/>
+                  <line x1="0" y1="105" x2="326" y2="105" stroke="#33386A" stroke-width="1" stroke-opacity="0.4"/>
+
+                  <!-- Saved plan (dashed) -->
+                  <path d="M 8 100 L 60 88 L 112 75 L 164 62 L 216 48 L 268 34 L 318 20" fill="none" stroke="#A6ABCF" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round"/>
+
+                  <!-- Actual balance dots -->
+                  <circle cx="8" cy="100" r="4" fill="#5FE3B4"/>
+                  <circle cx="60" cy="86" r="4" fill="#5FE3B4"/>
+                  <circle cx="112" cy="72" r="4" fill="#5FE3B4"/>
+                  <circle cx="164" cy="58" r="4" fill="#FF8A3D"/>
+                </svg>
+              </div>
+              <div class="chart-legend">
+                <div class="legend-item">
+                  <span style="width: 14px; height: 2px; border-top: 2px dashed #A6ABCF; display: inline-block;"></span>
+                  <span>Saved plan</span>
+                </div>
+                <div class="legend-item">
+                  <span style="width: 8px; height: 8px; border-radius: 999px; background: #5FE3B4; display: inline-block;"></span>
+                  <span>Actual</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="tab-bar" aria-label="Tab bar">
+        <div class="tab-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Plan</span>
+        </div>
+        <div class="tab-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg>
+          <span>Accounts</span>
+        </div>
+        <div class="tab-item active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="16 7 21 7 21 12"/></svg>
+          <span>Forecast</span>
+        </div>
+        <div class="tab-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>
+          <span>More</span>
+        </div>
+      </nav>
+    </section>
+
+  </main>
+</body>
+</html>

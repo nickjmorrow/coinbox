@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coinbox — iPhone App Redesign</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Coinbox Dark Palette */
+      --color-background: #0A0B19;
+      --color-bar: #0E1021;
+      --color-card: #13162B;
+      --color-field: #1A1D38;
+      --color-raised: #252950;
+      --color-line: #33386A;
+      --color-text: #E8EAF8;
+      --color-dim: #A6ABCF;
+      --color-faint: #6F7499;
+      --color-accent: #FF8A3D;
+      --color-accent-bright: #FFA55C;
+      --color-on-accent: #0A0B19;
+      --color-done: #5FE3B4;
+      --color-danger: #FF5C8A;
+      --color-warning: #FFD25A;
+      --color-info: #67C6FF;
+      --color-record: #FFD25A;
+
+      /* Extra named colors */
+      --color-bone: #E8DCC0;
+      --color-brass: #C9A85C;
+      --color-ember: #CF6F45;
+      --color-plate-ink: #161B2E;
+      --color-plate-muted: #8D8A80;
+
+      /* Typography */
+      --font-title: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+      --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+      --font-figure: "SF Pro Rounded", ui-rounded, -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
+
+      /* Spacing scale (pt) */
+      --space-xxs: 2px;
+      --space-xs: 4px;
+      --space-s: 8px;
+      --space-m: 12px;
+      --space-l: 16px;
+      --space-xl: 24px;
+      --space-xxl: 32px;
+
+      /* Corner radii (pt) */
+      --radius-xxs: 2px;
+      --radius-xs: 4px;
+      --radius-small: 6px;
+      --radius-control: 10px;
+      --radius-card: 12px;
+      --radius-sheet: 20px;
+      --radius-widget: 22px;
+      --radius-widget-inset: 16px;
+      --radius-capsule: 9999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--color-background);
+      color: var(--color-text);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: var(--space-xxl) var(--space-l);
+    }
+
+    .stage {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-xxl);
+      max-width: 1280px;
+      width: 100%;
+    }
+
+    /* iPhone Device Frame */
+    .iphone-frame {
+      width: 390px;
+      aspect-ratio: 390 / 844;
+      background-color: var(--color-background);
+      border-radius: 44px;
+      border: 1px solid var(--color-line);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 0 4px #060710;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    /* Status Bar & Dynamic Island */
+    .status-bar {
+      height: 50px;
+      padding: 0 var(--space-xl);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: var(--color-background);
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .status-time {
+      font-family: var(--font-figure);
+      font-size: 15px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--color-text);
+      letter-spacing: -0.2px;
+    }
+
+    .dynamic-island {
+      width: 112px;
+      height: 30px;
+      background-color: #000000;
+      border-radius: var(--radius-capsule);
+      position: absolute;
+      left: 50%;
+      top: 10px;
+      transform: translateX(-50%);
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--color-text);
+    }
+
+    /* Screen Content Area */
+    .screen-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--space-s) var(--space-l) var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xl);
+      scrollbar-width: none;
+    }
+    .screen-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Typography Roles */
+    .t-title {
+      font-family: var(--font-title);
+      font-size: 22px;
+      line-height: 28px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+      color: var(--color-text);
+    }
+
+    .t-headline {
+      font-family: var(--font-title);
+      font-size: 17px;
+      line-height: 22px;
+      font-weight: 600;
+      color: var(--color-text);
+    }
+
+    .t-secondary {
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 400;
+      color: var(--color-dim);
+    }
+
+    .t-footnote {
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 400;
+      color: var(--color-dim);
+    }
+
+    .t-caption {
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 400;
+      color: var(--color-dim);
+    }
+
+    .t-label {
+      font-size: 11px;
+      line-height: 14px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--color-dim);
+    }
+
+    .f-large {
+      font-family: var(--font-figure);
+      font-size: 28px;
+      line-height: 34px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.5px;
+    }
+
+    .f-medium {
+      font-family: var(--font-figure);
+      font-size: 20px;
+      line-height: 24px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .f-regular {
+      font-family: var(--font-figure);
+      font-size: 17px;
+      line-height: 22px;
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .f-secondary {
+      font-family: var(--font-figure);
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .f-footnote {
+      font-family: var(--font-figure);
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* SharedUI Components */
+    .screen-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .card {
+      background-color: var(--color-card);
+      border: 1px solid var(--color-line);
+      border-radius: var(--radius-card);
+      padding: var(--space-l);
+    }
+
+    .card-flush {
+      background-color: var(--color-card);
+      border: 1px solid var(--color-line);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+    }
+
+    .edged-card {
+      background-color: var(--color-card);
+      border: 1px solid var(--color-line);
+      border-left: 3px solid var(--color-accent);
+      border-radius: var(--radius-card);
+      padding: var(--space-l);
+    }
+
+    .edged-card.danger {
+      border-left-color: var(--color-danger);
+      background-color: rgba(255, 92, 138, 0.06);
+    }
+
+    .section-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-s);
+    }
+
+    .section-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-xs);
+    }
+
+    /* IconTile: 30pt rounded square tinted at 16% */
+    .icon-tile {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-small);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .icon-tile.accent { background-color: rgba(255, 138, 61, 0.16); color: var(--color-accent); }
+    .icon-tile.done { background-color: rgba(95, 227, 180, 0.16); color: var(--color-done); }
+    .icon-tile.warning { background-color: rgba(255, 210, 90, 0.16); color: var(--color-warning); }
+    .icon-tile.danger { background-color: rgba(255, 92, 138, 0.16); color: var(--color-danger); }
+    .icon-tile.info { background-color: rgba(103, 198, 255, 0.16); color: var(--color-info); }
+    .icon-tile.neutral { background-color: var(--color-field); color: var(--color-dim); }
+
+    /* ProgressLine: 3pt capsule track in line color */
+    .progress-line {
+      width: 100%;
+      height: 3px;
+      background-color: var(--color-line);
+      border-radius: var(--radius-capsule);
+      overflow: hidden;
+      display: flex;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: var(--radius-capsule);
+    }
+    .progress-fill.done { background-color: var(--color-done); }
+    .progress-fill.warning { background-color: var(--color-warning); }
+    .progress-fill.danger { background-color: var(--color-danger); }
+    .progress-fill.accent { background-color: var(--color-accent); }
+
+    /* Chip: capsule tag */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      height: 24px;
+      padding: 0 var(--space-s);
+      border-radius: var(--radius-capsule);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .chip.neutral { background-color: var(--color-field); color: var(--color-dim); }
+    .chip.accent { background-color: rgba(255, 138, 61, 0.16); color: var(--color-accent-bright); }
+    .chip.done { background-color: rgba(95, 227, 180, 0.16); color: var(--color-done); }
+    .chip.danger { background-color: rgba(255, 92, 138, 0.18); color: var(--color-danger); }
+    .chip.warning { background-color: rgba(255, 210, 90, 0.16); color: var(--color-warning); }
+
+    /* Plan Screen Specifics */
+    .ready-card {
+      background-color: var(--color-card);
+      border: 1px solid var(--color-line);
+      border-radius: var(--radius-card);
+      padding: var(--space-l);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .plan-row {
+      padding: var(--space-m) var(--space-l);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-s);
+      border-bottom: 1px solid var(--color-line);
+    }
+    .plan-row:last-child {
+      border-bottom: none;
+    }
+    .plan-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-m);
+    }
+    .plan-row-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-m);
+      min-width: 0;
+    }
+    .plan-row-name {
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 500;
+      color: var(--color-text);
+    }
+    .plan-row-sub {
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--color-dim);
+      font-family: var(--font-figure);
+      font-variant-numeric: tabular-nums;
+    }
+    .plan-row-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    /* Search Field (44pt tall, radius 10, field color) */
+    .search-field {
+      height: 44px;
+      background-color: var(--color-field);
+      border-radius: var(--radius-control);
+      padding: 0 var(--space-m);
+      display: flex;
+      align-items: center;
+      gap: var(--space-s);
+      color: var(--color-faint);
+      font-size: 15px;
+    }
+
+    /* Register Row */
+    .tx-row {
+      padding: var(--space-m) var(--space-l);
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-m);
+      border-bottom: 1px solid var(--color-line);
+    }
+    .tx-row:last-child {
+      border-bottom: none;
+    }
+    .tx-left {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      min-width: 0;
+    }
+    .tx-payee {
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 500;
+      color: var(--color-text);
+    }
+
+    /* Forecast Steps */
+    .step-row {
+      padding: var(--space-m) var(--space-l);
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-m);
+      border-bottom: 1px solid var(--color-line);
+    }
+    .step-row:last-child {
+      border-bottom: none;
+    }
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: var(--radius-capsule);
+      background-color: var(--color-field);
+      color: var(--color-dim);
+      font-family: var(--font-figure);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-num.done {
+      background-color: rgba(95, 227, 180, 0.16);
+      color: var(--color-done);
+    }
+    .step-num.active {
+      background-color: rgba(255, 138, 61, 0.18);
+      color: var(--color-accent);
+    }
+
+    /* iOS Tab Bar */
+    .tab-bar {
+      height: 76px;
+      background-color: var(--color-bar);
+      border-top: 1px solid var(--color-line);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-around;
+      padding-top: var(--space-s);
+      flex-shrink: 0;
+    }
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--color-dim);
+      font-size: 11px;
+      line-height: 13px;
+      font-weight: 500;
+      min-width: 64px;
+    }
+    .tab-item.active {
+      color: var(--color-accent);
+    }
+
+    /* Color Utilities */
+    .c-done { color: var(--color-done); }
+    .c-warning { color: var(--color-warning); }
+    .c-danger { color: var(--color-danger); }
+    .c-accent { color: var(--color-accent); }
+    .c-dim { color: var(--color-dim); }
+    .c-text { color: var(--color-text); }
+  </style>
+</head>
+<body>
+  <main class="stage">
+
+    <!-- SCREEN 1: PLAN -->
+    <section class="iphone-frame" aria-label="Plan screen">
+      <div class="status-bar">
+        <span class="status-time">9:41</span>
+        <div class="dynamic-island"></div>
+        <div class="status-icons">
+          <svg width="16" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="2" y1="20" x2="2" y2="16"/><line x1="7" y1="20" x2="7" y2="12"/><line x1="12" y1="20" x2="12" y2="8"/><line x1="17" y1="20" x2="17" y2="4"/></svg>
+          <svg width="20" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="18" height="12" rx="2"/><line x1="22" y1="10" x2="22" y2="14"/></svg>
+        </div>
+      </div>
+
+      <div class="screen-scroll">
+        <div class="screen-header">
+          <h1 class="t-title">Plan</h1>
+          <span class="t-secondary">December 2026</span>
+        </div>
+
+        <div class="ready-card">
+          <div>
+            <div class="t-label">Ready to Assign</div>
+            <div class="f-large c-done" style="margin-top: 2px;">$412.00</div>
+          </div>
+          <div class="icon-tile done">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
+          </div>
+        </div>
+
+        <!-- Bills -->
+        <div class="section-group">
+          <div class="section-label-row">
+            <span class="t-label">Bills</span>
+            <span class="t-label">3</span>
+          </div>
+          <div class="card-flush">
+            <div class="plan-row">
+              <div class="plan-row-top">
+                <div class="plan-row-left">
+                  <div class="icon-tile done">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-7 9 7v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V10z"/></svg>
+                  </div>
+                  <div>
+                    <div class="plan-row-name">Rent</div>
+                    <div class="plan-row-sub">Assigned $1,800 · Target $1,800</div>
+                  </div>
+                </div>
+                <div class="plan-row-right">
+                  <div class="f-secondary c-done">$1,800</div>
+                </div>
+              </div>
+              <div class="progress-line"><div class="progress-fill done" style="width: 100%;"></div></div>
+            </div>
+
+            <div class="plan-row">
+              <div class="plan-row-top">
+                <div class="plan-row-left">
+                  <div class="icon-tile warning">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  </div>
+                  <div>
+                    <div class="plan-row-name">Electric</div>
+                    <div class="plan-row-sub">Assigned $64 · Target $90</div>
+                  </div>
+                </div>
+                <div class="plan-row-right">
+                  <div class="f-secondary c-warning">$64</div>
+                </div>
+              </div>
+              <div class="progress-line"><div class="progress-fill warning" style="width: 71%;"></div></div>
+            </div>
+
+            <div class="plan-row">
+              <div class="plan-row-top">
+                <div class="plan-row-left">
+                  <div class="icon-tile done">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12" y2="18"/></svg>
+                  </div>
+                  <div>
+                    <div class="plan-row-name">Phone</div>
+                    <div class="plan-row-sub">Assigned $45 · Target $45</div>
+                  </div>
+                </div>
+                <div class="plan-row-right">
+                  <div class="f-secondary c-done">$45</div>
+                </div>
+              </div>
+              <div class="progress-line"><div class="progress-fill done" style="width: 100%;"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Everyday -->
+        <div class="section-group">
+          <div class="section-label-row">
+            <span class="t-label">Everyday</span>
+            <span class="t-label">3</span>
+          </div>
+          <div class="card-flush">
+            <div class="plan-row">
+              <div class="plan-row-top">
+                <div class="plan-row-left">
+                  <div class="icon-tile warning">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
+                  </div>
+                  <div>
+                    <div class="plan-row-name">Groceries</div>
+                    <div class="plan-row-sub">Assigned $212 · Target $500</div>
+                  </div>
+                </div>
+                <div class="plan-row-right">
+                  <div class="f-secondary c-warning">$212</div>
+                </div>
+              </div>
+              <div class="progress-line"><div class="progress-fill warning" style="width: 42%;"></div></div>
+            </div>
+
+            <div class="plan-row">
+              <div class="plan-row-top">
+                <div class="plan-row-left">
+                  <div class="icon-tile danger">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16a8 8 0 0 1-16 0z"/><line x1="8" y1="20" x2="16" y2="20"/></svg>
+                  </div>
+                  <div>
+                    <div class="plan-row-name">Dining out</div>
+                    <div class="plan-row-sub">Assigned $52 · Overspent</div>
+                  </div>
+                </div>
+                <div class="plan-row-right">
+                  <div class="f-secondary c-danger">−$18</div>
+                </div>
+              </div>
+              <div class="progress-line"><div class="progress-fill danger" style="width: 100%;"></div></div>
+            </div>
+
+            <div class="plan-row">
+              <div class="plan-row-top">
+                <div class="plan-row-left">
+                  <div class="icon-tile done">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="13" rx="2"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="8" cy="15" r="1"/><circle cx="16" cy="15" r="1"/></svg>
+                  </div>
+                  <div>
+                    <div class="plan-row-name">Transit</div>
+                    <div class="plan-row-sub">Assigned $60 · Target $60</div>
+                  </div>
+                </div>
+                <div class="plan-row-right">
+                  <div class="f-secondary c-done">$60</div>
+                </div>
+              </div>
+              <div class="progress-line"><div class="progress-fill done" style="width: 100%;"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Goals -->
+        <div class="section-group">
+          <div class="section-label-row">
+            <span class="t-label">Goals</span>
+            <span class="t-label">2</span>
+          </div>
+          <div class="card-flush">
+            <div class="plan-row">
+              <div class="plan-row-top">
+                <div class="plan-row-left">
+                  <div class="icon-tile accent">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/></svg>
+                  </div>
+                  <div>
+                    <div class="plan-row-name">Emergency fund</div>
+                    <div class="plan-row-sub">$3,200 of $6,000</div>
+                  </div>
+                </div>
+                <div class="plan-row-right">
+                  <div class="f-secondary c-warning">$3,200</div>
+                </div>
+              </div>
+              <div class="progress-line"><div class="progress-fill accent" style="width: 53%;"></div></div>
+            </div>
+
+            <div class="plan-row">
+              <div class="plan-row-top">
+                <div class="plan-row-left">
+                  <div class="icon-tile accent">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/></svg>
+                  </div>
+                  <div>
+                    <div class="plan-row-name">Vacation</div>
+                    <div class="plan-row-sub">$450 of $1,200</div>
+                  </div>
+                </div>
+                <div class="plan-row-right">
+                  <div class="f-secondary c-warning">$450</div>
+                </div>
+              </div>
+              <div class="progress-line"><div class="progress-fill accent" style="width: 38%;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="tab-bar" aria-label="Primary tabs">
+        <div class="tab-item active">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Plan</span>
+        </div>
+        <div class="tab-item">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+          <span>Accounts</span>
+        </div>
+        <div class="tab-item">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="16 7 21 7 21 12"/></svg>
+          <span>Forecast</span>
+        </div>
+        <div class="tab-item">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+          <span>More</span>
+        </div>
+      </nav>
+    </section>
+
+    <!-- SCREEN 2: ACCOUNT REGISTER -->
+    <section class="iphone-frame" aria-label="Account register screen">
+      <div class="status-bar">
+        <span class="status-time">9:41</span>
+        <div class="dynamic-island"></div>
+        <div class="status-icons">
+          <svg width="16" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="2" y1="20" x2="2" y2="16"/><line x1="7" y1="20" x2="7" y2="12"/><line x1="12" y1="20" x2="12" y2="8"/><line x1="17" y1="20" x2="17" y2="4"/></svg>
+          <svg width="20" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="18" height="12" rx="2"/><line x1="22" y1="10" x2="22" y2="14"/></svg>
+        </div>
+      </div>
+
+      <div class="screen-scroll">
+        <div>
+          <div class="t-title">Everyday Checking</div>
+          <div class="f-large c-text" style="margin-top: 4px;">$2,846.12</div>
+        </div>
+
+        <div class="search-field">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16" y2="16"/></svg>
+          <span>Search transactions</span>
+        </div>
+
+        <!-- Today -->
+        <div class="section-group">
+          <div class="section-label-row">
+            <span class="t-label">Today</span>
+          </div>
+          <div class="card-flush">
+            <div class="tx-row">
+              <div class="tx-left">
+                <span class="tx-payee">Corner Market</span>
+                <span class="chip neutral">Groceries</span>
+              </div>
+              <span class="f-secondary c-text">−$54.20</span>
+            </div>
+          </div>
+
+          <!-- Uncategorized / Needs review -->
+          <div class="edged-card danger" style="padding: var(--space-m) var(--space-l); display: flex; align-items: center; justify-content: space-between; gap: var(--space-m);">
+            <div class="tx-left">
+              <span class="tx-payee">Unknown transfer</span>
+              <span class="chip danger">Needs review</span>
+            </div>
+            <span class="f-secondary c-danger">−$80.00</span>
+          </div>
+        </div>
+
+        <!-- Yesterday -->
+        <div class="section-group">
+          <div class="section-label-row">
+            <span class="t-label">Yesterday</span>
+          </div>
+          <div class="card-flush">
+            <div class="tx-row">
+              <div class="tx-left">
+                <span class="tx-payee">Coffee Bar</span>
+                <span class="chip neutral">Dining out</span>
+              </div>
+              <span class="f-secondary c-text">−$4.75</span>
+            </div>
+            <div class="tx-row">
+              <div class="tx-left">
+                <span class="tx-payee">Bookshop</span>
+                <span class="chip neutral">Leisure</span>
+              </div>
+              <span class="f-secondary c-text">−$18.99</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dec 1 -->
+        <div class="section-group">
+          <div class="section-label-row">
+            <span class="t-label">Dec 1</span>
+          </div>
+          <div class="card-flush">
+            <div class="tx-row">
+              <div class="tx-left">
+                <span class="tx-payee">Paycheck</span>
+                <span class="chip done">Income</span>
+              </div>
+              <span class="f-secondary c-done">+$2,150.00</span>
+            </div>
+            <div class="tx-row">
+              <div class="tx-left">
+                <span class="tx-payee">City Power</span>
+                <span class="chip neutral">Electric</span>
+              </div>
+              <span class="f-secondary c-text">−$64.00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="tab-bar" aria-label="Primary tabs">
+        <div class="tab-item">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Plan</span>
+        </div>
+        <div class="tab-item active">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+          <span>Accounts</span>
+        </div>
+        <div class="tab-item">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="16 7 21 7 21 12"/></svg>
+          <span>Forecast</span>
+        </div>
+        <div class="tab-item">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+          <span>More</span>
+        </div>
+      </nav>
+    </section>
+
+    <!-- SCREEN 3: FORECAST -->
+    <section class="iphone-frame" aria-label="Forecast screen">
+      <div class="status-bar">
+        <span class="status-time">9:41</span>
+        <div class="dynamic-island"></div>
+        <div class="status-icons">
+          <svg width="16" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="2" y1="20" x2="2" y2="16"/><line x1="7" y1="20" x2="7" y2="12"/><line x1="12" y1="20" x2="12" y2="8"/><line x1="17" y1="20" x2="17" y2="4"/></svg>
+          <svg width="20" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="18" height="12" rx="2"/><line x1="22" y1="10" x2="22" y2="14"/></svg>
+        </div>
+      </div>
+
+      <div class="screen-scroll">
+        <div>
+          <h1 class="t-title">Forecast</h1>
+          <p class="t-footnote" style="margin-top: 4px;">A rules-based projection from published general guidance, not individual financial advice.</p>
+        </div>
+
+        <!-- Now Card -->
+        <div class="edged-card">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-s);">
+            <span class="t-label c-accent">Now · Step 3</span>
+            <span class="chip done">On this path</span>
+          </div>
+          <div class="t-headline" style="margin-top: 6px;">Pay off high-interest debt</div>
+          <div class="t-footnote" style="margin-top: 4px;">On this path: done by Mar 15, 2027</div>
+        </div>
+
+        <!-- Savings Line Chart -->
+        <div class="card">
+          <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: var(--space-m);">
+            <span class="t-headline">Savings</span>
+            <span class="t-caption">1-year projection</span>
+          </div>
+          <svg viewBox="0 0 310 124" width="100%" height="124" role="img" aria-label="Savings rising over a year with dashed plan and actual balance dots">
+            <!-- Subtle gridlines -->
+            <line x1="0" y1="24" x2="310" y2="24" stroke="#33386A" stroke-width="1" stroke-dasharray="2 4" opacity="0.5"/>
+            <line x1="0" y1="62" x2="310" y2="62" stroke="#33386A" stroke-width="1" stroke-dasharray="2 4" opacity="0.5"/>
+            <line x1="0" y1="100" x2="310" y2="100" stroke="#33386A" stroke-width="1"/>
+
+            <!-- Today vertical marker -->
+            <line x1="158" y1="12" x2="158" y2="100" stroke="#6F7499" stroke-width="1" stroke-dasharray="3 3"/>
+            <rect x="137" y="2" width="42" height="16" rx="4" fill="#1A1D38"/>
+            <text x="158" y="13" text-anchor="middle" fill="#E8EAF8" font-size="10" font-weight="600" font-family="Inter, sans-serif">Today</text>
+
+            <!-- Dashed saved plan -->
+            <path d="M 10 92 C 70 84, 115 72, 158 58 C 205 42, 250 28, 300 18" fill="none" stroke="#A6ABCF" stroke-width="2" stroke-dasharray="5 4"/>
+
+            <!-- Actual rising curve up to Today -->
+            <path d="M 10 92 C 65 86, 110 74, 158 54" fill="none" stroke="#FF8A3D" stroke-width="2.5" stroke-linecap="round"/>
+
+            <!-- Actual balance dots -->
+            <circle cx="10" cy="92" r="3.5" fill="#FF8A3D"/>
+            <circle cx="58" cy="84" r="3.5" fill="#FF8A3D"/>
+            <circle cx="108" cy="72" r="3.5" fill="#FF8A3D"/>
+            <circle cx="158" cy="54" r="4.5" fill="#FF8A3D" stroke="#0A0B19" stroke-width="1.5"/>
+
+            <!-- Axis labels -->
+            <text x="10" y="118" fill="#A6ABCF" font-size="11" font-family="Inter, sans-serif">Y26</text>
+            <text x="300" y="118" text-anchor="end" fill="#A6ABCF" font-size="11" font-family="Inter, sans-serif">Y27</text>
+          </svg>
+        </div>
+
+        <!-- Numbered Steps List -->
+        <div class="section-group">
+          <div class="section-label-row">
+            <span class="t-label">Steps</span>
+            <span class="t-label">6</span>
+          </div>
+          <div class="card-flush">
+            <div class="step-row">
+              <div style="display: flex; align-items: center; gap: var(--space-m);">
+                <span class="step-num done">0</span>
+                <span class="t-secondary c-text">Budget and essentials</span>
+              </div>
+              <span class="t-caption c-done">Done</span>
+            </div>
+            <div class="step-row">
+              <div style="display: flex; align-items: center; gap: var(--space-m);">
+                <span class="step-num done">1</span>
+                <span class="t-secondary c-text">Starter emergency fund</span>
+              </div>
+              <span class="t-caption c-done">Done</span>
+            </div>
+            <div class="step-row">
+              <div style="display: flex; align-items: center; gap: var(--space-m);">
+                <span class="step-num">2</span>
+                <span class="t-secondary c-dim">Employer match</span>
+              </div>
+              <span class="t-caption c-dim">Skipped</span>
+            </div>
+            <div class="step-row">
+              <div style="display: flex; align-items: center; gap: var(--space-m);">
+                <span class="step-num active">3</span>
+                <span class="t-secondary c-text">Pay off high-interest debt</span>
+              </div>
+              <span class="f-footnote c-accent">Mar 15, 2027</span>
+            </div>
+            <div class="step-row">
+              <div style="display: flex; align-items: center; gap: var(--space-m);">
+                <span class="step-num">4</span>
+                <span class="t-secondary c-text">Full emergency fund</span>
+              </div>
+              <span class="f-footnote c-dim">Sep 15, 2027</span>
+            </div>
+            <div class="step-row">
+              <div style="display: flex; align-items: center; gap: var(--space-m);">
+                <span class="step-num">5</span>
+                <span class="t-secondary c-text">Roth IRA</span>
+              </div>
+              <span class="f-footnote c-dim">Oct 31, 2027</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="tab-bar" aria-label="Primary tabs">
+        <div class="tab-item">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Plan</span>
+        </div>
+        <div class="tab-item">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+          <span>Accounts</span>
+        </div>
+        <div class="tab-item active">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="16 7 21 7 21 12"/></svg>
+          <span>Forecast</span>
+        </div>
+        <div class="tab-item">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+          <span>More</span>
+        </div>
+      </nav>
+    </section>
+
+  </main>
+</body>
+</html>
