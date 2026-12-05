@@ -1,4 +1,5 @@
 import CoinboxUI
+import SharedUI
 import SwiftUI
 import WidgetKit
 
@@ -8,6 +9,7 @@ struct CoinboxIOSApp: App {
     @Environment(\.scenePhase) private var phase
 
     init() {
+        SharedTheme.appDefault = .coinbox
         // The database lives in the App Group so the widget's data and the app's share one home.
         do {
             let dir = try FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: WidgetSnapshot.group)

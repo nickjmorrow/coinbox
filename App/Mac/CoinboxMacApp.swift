@@ -1,4 +1,5 @@
 import CoinboxUI
+import SharedUI
 import SwiftUI
 
 @main
@@ -6,6 +7,7 @@ struct CoinboxMacApp: App {
     @State private var model: AppModel
 
     init() {
+        SharedTheme.appDefault = .coinbox
         do { _model = State(initialValue: try AppModel.openDefault()) } catch { fatalError("Can't open the Coinbox database: \(error)") }
     }
 

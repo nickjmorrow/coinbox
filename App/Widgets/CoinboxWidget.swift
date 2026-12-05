@@ -72,6 +72,8 @@ struct WidgetView: View {
 
 @main
 struct CoinboxWidget: Widget {
+    init() { SharedTheme.appDefault = .coinbox }
+
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "CoinboxWidget", provider: Provider()) { WidgetView(entry: $0) }
             .configurationDisplayName("Coinbox")

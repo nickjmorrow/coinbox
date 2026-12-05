@@ -154,22 +154,16 @@ private struct SubscriptionRow: View {
     /// Clicking the decision already made clears it.
     private func decisionButtons(_ s: Subscription) -> some View {
         HStack(spacing: Space.xs) {
-            choice("Keep", .keep, s, tint: ThemeColor.done)
-            choice("Cancel", .cancel, s, tint: ThemeColor.accent)
-            choice("Not one", .ignore, s, tint: ThemeColor.dim, help: "Not a subscription: rent, a utility, a regular shop. Hidden from the totals.")
+            choice("Keep", .keep, s)
+            choice("Cancel", .cancel, s)
+            choice("Not one", .ignore, s, help: "Not a subscription: rent, a utility, a regular shop. Hidden from the totals.")
         }
         .frame(width: 220, alignment: .trailing)
     }
 
-    private func choice(_ title: String, _ decision: SubscriptionDecision, _ s: Subscription, tint: ThemeColor, help: String? = nil) -> some View {
+    private func choice(_ title: String, _ decision: SubscriptionDecision, _ s: Subscription, help: String? = nil) -> some View {
         let chosen = s.decision == decision
-        return Button { model.decide(subscription: s.key, chosen ? nil : decision) } label: {
-            Text(title).textRole(.callout).fontWeight(chosen ? .semibold : .regular)
-                .foregroundStyle(chosen ? ThemeColor.background : ThemeColor.text)
-                .padding(.horizontal, Space.m).padding(.vertical, Space.xs)
-                .background(Capsule().fill(chosen ? tint : ThemeColor.field))
-        }
-        .buttonStyle(.plain)
+        return FilterChip(title, isOn: chosen) { model.decide(subscription: s.key, chosen ? nil : decision) }
         .help(help ?? (chosen ? "Clear the decision" : title))
     }
 }
