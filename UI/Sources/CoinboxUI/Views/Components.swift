@@ -1,4 +1,5 @@
 import CoinboxCore
+import SharedUI
 import SwiftUI
 
 enum Fmt {
@@ -53,7 +54,7 @@ struct Pill: View {
 struct Card<Content: View>: View {
     @ViewBuilder var content: Content
     var body: some View {
-        content.padding(14).background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.card))
+        content.padding(14).background(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).fill(Theme.card))
     }
 }
 

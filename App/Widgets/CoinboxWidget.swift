@@ -16,11 +16,13 @@ struct Provider: TimelineProvider {
 }
 
 // The app icon's plate: midnight tile, brass, cream figures, vermilion for trouble.
+// swiftlint:disable shared_ui_color_literal
 private let ink = Color(red: 0x16 / 255, green: 0x1B / 255, blue: 0x2E / 255)
 private let ember = Color(red: 0xC9 / 255, green: 0xA8 / 255, blue: 0x5C / 255)
 private let mint = Color(red: 0xE8 / 255, green: 0xDC / 255, blue: 0xC0 / 255)
 private let rose = Color(red: 0xCF / 255, green: 0x6F / 255, blue: 0x45 / 255)
 private let dim = Color(red: 0x8D / 255, green: 0x8A / 255, blue: 0x80 / 255)
+// swiftlint:enable shared_ui_color_literal
 
 struct WidgetView: View {
     @Environment(\.widgetFamily) private var family

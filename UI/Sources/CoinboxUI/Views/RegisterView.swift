@@ -1,5 +1,6 @@
 #if os(macOS)
 import CoinboxCore
+import SharedUI
 import SwiftUI
 
 typealias Tx = CoinboxCore.Transaction
@@ -70,7 +71,7 @@ struct RegisterView: View {
             }
             HStack(spacing: 10) {
                 HStack { Image(systemName: "magnifyingglass").foregroundStyle(Theme.dim); TextField("Search payee, memo, category, amount, date", text: $search).textFieldStyle(.plain) }
-                    .padding(8).background(RoundedRectangle(cornerRadius: 8).fill(Theme.field))
+                    .padding(8).background(RoundedRectangle(cornerRadius: Radius.control).fill(Theme.field))
                 Toggle("Needs approval", isOn: $onlyUnapproved).toggleStyle(.checkbox)
                 if !selection.isEmpty {
                     Divider().frame(height: 18)

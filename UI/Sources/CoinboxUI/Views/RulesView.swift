@@ -1,5 +1,6 @@
 #if os(macOS)
 import CoinboxCore
+import SharedUI
 import SwiftUI
 
 struct RulesView: View {

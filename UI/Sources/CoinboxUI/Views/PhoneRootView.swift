@@ -1,5 +1,6 @@
 #if os(iOS)
 import CoinboxCore
+import SharedUI
 import SwiftUI
 
 /// The iPhone app: check a category before spending, add a cash spend, approve imports, see balances.
@@ -12,9 +13,9 @@ public struct PhoneRootView: View {
 
     public var body: some View {
         TabView(selection: $tab) {
-            NavigationStack { PhonePlanView(add: { adding = true }) }.tabItem { Label("Plan", systemImage: "chart.pie") }.tag(0)
-            NavigationStack { PhoneApproveView(add: { adding = true }) }.tabItem { Label("Approve", systemImage: "checkmark.circle") }.badge(model.unapprovedCount).tag(1)
-            NavigationStack { PhoneAccountsView(add: { adding = true }) }.tabItem { Label("Accounts", systemImage: "building.columns") }.tag(2)
+            Tab("Plan", systemImage: "chart.pie", value: 0) { NavigationStack { PhonePlanView(add: { adding = true }) } }
+            Tab("Approve", systemImage: "checkmark.circle", value: 1) { NavigationStack { PhoneApproveView(add: { adding = true }) } }.badge(model.unapprovedCount)
+            Tab("Accounts", systemImage: "building.columns", value: 2) { NavigationStack { PhoneAccountsView(add: { adding = true }) } }
         }
         .sheet(isPresented: $adding) { AddTransactionView() }
         .coinboxTheme()
@@ -268,7 +269,7 @@ struct AddTransactionView: View {
                 Spacer()
                 Color.clear.frame(width: 50)
             }
-            Text(Money.format(abs(amount))).font(.system(size: 52, weight: .bold, design: .rounded)).monospacedDigit().foregroundStyle(cents == 0 ? Theme.faint : isOutflow ? Theme.text : Theme.done)
+            Text(Money.format(abs(amount))).textRole(.figureLarge).foregroundStyle(cents == 0 ? Theme.faint : isOutflow ? Theme.text : Theme.done)
             VStack(spacing: 8) {
                 TextField("Payee", text: $payee).textFieldStyle(.roundedBorder)
                 let matches = payee.isEmpty ? [] : model.payees.filter { $0.transferAccountID == nil && $0.name.localizedCaseInsensitiveContains(payee) && $0.name.caseInsensitiveCompare(payee) != .orderedSame }.prefix(3)
@@ -300,7 +301,7 @@ struct AddTransactionView: View {
             ForEach(keys, id: \.self) { row in
                 HStack(spacing: 8) {
                     ForEach(row, id: \.self) { key in
-                        Button { press(key) } label: { Text(key).font(.title2.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 52).background(RoundedRectangle(cornerRadius: 12).fill(Theme.field)) }.buttonStyle(.plain).foregroundStyle(Theme.text)
+                        Button { press(key) } label: { Text(key).font(.title2.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 52).background(RoundedRectangle(cornerRadius: Radius.card).fill(Theme.field)) }.buttonStyle(.plain).foregroundStyle(Theme.text)
                     }
                 }
             }

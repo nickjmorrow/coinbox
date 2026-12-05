@@ -1,5 +1,6 @@
 #if os(macOS)
 import CoinboxCore
+import SharedUI
 import SwiftUI
 
 /// The Mac app: a sidebar with the plan, the registers (all, and one per account), rules, payees and sync.

@@ -1,5 +1,6 @@
 #if os(macOS)
 import CoinboxCore
+import SharedUI
 import SwiftUI
 
 struct PlanView: View {
@@ -55,7 +56,7 @@ struct PlanView: View {
                 rtaView
             }.padding(.horizontal, 16)
             HStack(spacing: 10) {
-                TextField("Note for \(model.month.title)", text: $note).textFieldStyle(.plain).padding(8).background(RoundedRectangle(cornerRadius: 8).fill(Theme.field))
+                TextField("Note for \(model.month.title)", text: $note).textFieldStyle(.plain).padding(8).background(RoundedRectangle(cornerRadius: Radius.control).fill(Theme.field))
                     .onSubmit { model.setMonthNote(month: model.month.string, text: note) }
                 Button("Auto-assign underfunded") { model.autoAssign() }.buttonStyle(.bordered)
                 Button("Money moves") { showHistory = true }.buttonStyle(.bordered)
@@ -122,7 +123,7 @@ struct CategoryRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             TextField("0.00", text: $assignedText).textFieldStyle(.plain).multilineTextAlignment(.trailing).monospacedDigit().padding(.vertical, 4).padding(.horizontal, 6)
-                .background(RoundedRectangle(cornerRadius: 6).fill(focused ? Theme.field : .clear)).frame(width: 110).focused($focused)
+                .background(RoundedRectangle(cornerRadius: Radius.small).fill(focused ? Theme.field : .clear)).frame(width: 110).focused($focused)
                 .onSubmit { commit() }
                 .onChange(of: focused) { _, now in if !now { commit() } }
                 .disabled(category.kind == .cardInterest)

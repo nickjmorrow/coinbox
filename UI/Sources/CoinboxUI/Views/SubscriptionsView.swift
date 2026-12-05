@@ -1,5 +1,6 @@
 #if os(macOS)
 import CoinboxCore
+import SharedUI
 import SwiftUI
 
 /// A cleanup pass over what charges on a schedule: the monthly and yearly cost up top, then each subscription to keep, cancel or
