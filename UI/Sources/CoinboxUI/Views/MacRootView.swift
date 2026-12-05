@@ -50,7 +50,7 @@ public struct MacRootView: View {
             List(selection: selection) {
                 Label("Plan", systemImage: "chart.pie").tag(Destination.plan)
                 Label("Review", systemImage: "chart.bar.xaxis").tag(Destination.review)
-                Label { HStack { Text("All Transactions"); Spacer(); if model.unapprovedCount > 0 { Pill(text: "\(model.unapprovedCount)", fill: Theme.accent) } } } icon: { Image(systemName: "list.bullet") }.tag(Destination.all)
+                Label { HStack { Text("All Transactions"); Spacer(); if model.unapprovedCount > 0 { Chip("\(model.unapprovedCount)", tone: .accent, filled: true) } } } icon: { Image(systemName: "list.bullet") }.tag(Destination.all)
                 accountSection("Cash", model.cashAccounts)
                 accountSection("Credit", model.creditAccounts)
                 accountSection("Tracking", model.trackingAccounts)
@@ -64,9 +64,9 @@ public struct MacRootView: View {
             }
             .navigationSplitViewColumnWidth(min: 200, ideal: 240)
             .scrollContentBackground(.hidden)
-            .background(Theme.bar.ignoresSafeArea())
+            .background(ThemeColor.bar, ignoresSafeAreaEdges: .all)
             .safeAreaInset(edge: .bottom) {
-                Button { addingAccount = true } label: { Label("Add Account", systemImage: "plus") }.buttonStyle(.plain).foregroundStyle(Theme.accent).padding(10)
+                Button { addingAccount = true } label: { Label("Add Account", systemImage: "plus") }.buttonStyle(.plain).foregroundStyle(ThemeColor.accent).padding(Space.m)
             }
         } detail: {
             switch Destination(key: stored) {
@@ -81,9 +81,9 @@ public struct MacRootView: View {
             case .settings: SettingsView()
             }
         }
-        .coinboxTheme()
+        .sharedTheme(.coinbox)
         .frame(minWidth: 1000, minHeight: 640)
-        .sheet(isPresented: $addingAccount) { AddAccountSheet().coinboxTheme() }
+        .sheet(isPresented: $addingAccount) { AddAccountSheet().sharedTheme(.coinbox) }
         .alert("Something didn't work", isPresented: Binding(get: { model.lastError != nil }, set: { if !$0 { model.lastError = nil } })) {
             Button("OK") { model.lastError = nil }
         } message: { Text(model.lastError ?? "") }
@@ -99,7 +99,7 @@ public struct MacRootView: View {
         if !accounts.isEmpty {
             Section(title) {
                 ForEach(accounts, id: \.id) { a in
-                    HStack { Text(a.name); Spacer(); Text(Money.format(model.balance(a))).monospacedDigit().foregroundStyle(model.balance(a) < 0 ? Theme.danger : Theme.dim) }.tag(Destination.account(a.id))
+                    HStack { Text(a.name); Spacer(); Text(Money.format(model.balance(a))).textRole(.figure).foregroundStyle(model.balance(a) < 0 ? ThemeColor.danger : ThemeColor.dim) }.tag(Destination.account(a.id))
                 }
             }
         }
@@ -123,7 +123,7 @@ struct AddAccountSheet: View {
             TextField("Balance", text: $balance, prompt: Text("0.00"))
             DatePicker("As of", selection: $date, displayedComponents: .date)
             Text([.mortgage, .loan, .asset].contains(kind) ? "Tracking accounts stay out of the plan." : kind == .creditCard ? "Enter what you owe as a negative amount. A payment category is created for the card." : "The balance becomes money to assign.")
-                .font(.footnote).foregroundStyle(Theme.dim)
+                .textRole(.footnote).foregroundStyle(ThemeColor.dim)
             HStack {
                 Spacer()
                 Button("Cancel") { dismiss() }
@@ -133,7 +133,7 @@ struct AddAccountSheet: View {
                 }.disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || (!balance.isEmpty && Fmt.parse(balance) == nil)).keyboardShortcut(.defaultAction)
             }
         }
-        .formStyle(.grouped).frame(width: 420).padding()
+        .formStyle(.grouped).frame(width: 420).padding(Space.l)
     }
 }
 

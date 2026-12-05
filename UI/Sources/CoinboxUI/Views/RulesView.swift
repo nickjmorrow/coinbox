@@ -11,32 +11,32 @@ struct RulesView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Rules").font(.title2.weight(.semibold))
-                    Text("The first rule that matches a transaction wins, so keep specific rules above general ones.").font(.callout).foregroundStyle(Theme.dim)
+                VStack(alignment: .leading, spacing: Space.xxs) {
+                    Text("Rules").textRole(.title)
+                    Text("The first rule that matches a transaction wins, so keep specific rules above general ones.").textRole(.secondary).foregroundStyle(ThemeColor.dim)
                 }
                 Spacer()
                 Button("Apply to \(model.unapprovedCount) unapproved") { model.applyRules() }.buttonStyle(.bordered).disabled(model.unapprovedCount == 0)
                 Button { adding = true } label: { Label("Add rule", systemImage: "plus") }.buttonStyle(.borderedProminent)
-            }.padding(16).background(Theme.bar)
+            }.padding(Space.l).background(ThemeColor.bar)
             if model.rules.isEmpty {
-                Text("No rules yet.").foregroundStyle(Theme.dim).frame(maxWidth: .infinity, maxHeight: .infinity)
+                Text("No rules yet.").foregroundStyle(ThemeColor.dim).frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 List {
                     ForEach(model.rules, id: \.id) { r in
                         HStack {
-                            VStack(alignment: .leading, spacing: 3) { Text(r.name).font(.headline); Text(summary(r)).font(.callout).foregroundStyle(Theme.dim).lineLimit(2) }
+                            VStack(alignment: .leading, spacing: Space.xs) { Text(r.name).textRole(.headline); Text(summary(r)).textRole(.secondary).foregroundStyle(ThemeColor.dim).lineLimit(2) }
                             Spacer()
-                            if RuleEngine.isBrokenRegex(r.payee) || RuleEngine.isBrokenRegex(r.memo) { Pill(text: "bad regex", fill: Theme.danger) }
+                            if RuleEngine.isBrokenRegex(r.payee) || RuleEngine.isBrokenRegex(r.memo) { Chip("bad regex", tone: .danger, filled: true) }
                             Button("Edit") { editing = r }.buttonStyle(.borderless)
-                        }.padding(.vertical, 3).contentShape(Rectangle()).onTapGesture(count: 2) { editing = r }
+                        }.padding(.vertical, Space.xs).contentShape(Rectangle()).onTapGesture(count: 2) { editing = r }
                     }.onMove { from, to in var list = model.rules; list.move(fromOffsets: from, toOffset: to); model.reorder(list) }
-                }.themedList()
+                }.listSurface()
             }
         }
-        .background(Theme.background)
-        .sheet(item: $editing) { RuleEditor(rule: $0, isNew: false).coinboxTheme() }
-        .sheet(isPresented: $adding) { RuleEditor(rule: Rule(order: model.rules.count, name: "", actions: RuleActions()), isNew: true).coinboxTheme() }
+        .screenSurface()
+        .sheet(item: $editing) { RuleEditor(rule: $0, isNew: false).sharedTheme(.coinbox) }
+        .sheet(isPresented: $adding) { RuleEditor(rule: Rule(order: model.rules.count, name: "", actions: RuleActions()), isNew: true).sharedTheme(.coinbox) }
     }
 
     private func summary(_ r: Rule) -> String {
@@ -102,7 +102,7 @@ struct RuleEditor: View {
                 Button("Save") { save(); dismiss() }.disabled(rule.name.trimmingCharacters(in: .whitespaces).isEmpty).keyboardShortcut(.defaultAction)
             }
         }
-        .formStyle(.grouped).frame(width: 500).padding()
+        .formStyle(.grouped).frame(width: 500).padding(Space.l)
         .onAppear { load() }
     }
 
@@ -139,17 +139,17 @@ struct PayeesView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Payees").font(.title2.weight(.semibold))
-                    Text("A default category fills in new transactions. It changes by itself when two of the last three agree, unless you lock it.").font(.callout).foregroundStyle(Theme.dim)
+                VStack(alignment: .leading, spacing: Space.xxs) {
+                    Text("Payees").textRole(.title)
+                    Text("A default category fills in new transactions. It changes by itself when two of the last three agree, unless you lock it.").textRole(.secondary).foregroundStyle(ThemeColor.dim)
                 }
                 Spacer()
                 TextField("Search", text: $search).textFieldStyle(.roundedBorder).frame(width: 220)
-            }.padding(16).background(Theme.bar)
+            }.padding(Space.l).background(ThemeColor.bar)
             List(model.payees.filter { $0.transferAccountID == nil && (search.isEmpty || $0.name.localizedCaseInsensitiveContains(search)) }, id: \.id) { p in
                 PayeeRow(payee: p)
-            }.themedList()
-        }.background(Theme.background)
+            }.listSurface()
+        }.screenSurface()
     }
 }
 
@@ -173,7 +173,7 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section("Sync hub") {
-                Text(model.syncStatus).foregroundStyle(Theme.dim)
+                Text(model.syncStatus).foregroundStyle(ThemeColor.dim)
                 TextField("Hub address", text: $url, prompt: Text("http://100.x.y.z:8791"))
                 SecureField("Token", text: $token)
                 HStack {
@@ -181,14 +181,14 @@ struct SettingsView: View {
                     Button(model.syncing ? "Syncing…" : "Sync now") { Task { await model.syncNow() } }.disabled(model.syncing || !model.syncConfigured)
                     Button(model.refreshingBank ? "Asking the bank…" : "Refresh bank") { Task { await model.refreshBank() } }.disabled(model.refreshingBank || !model.syncConfigured)
                 }
-                Text("The hub on your server keeps a full copy, pulls bank activity every six hours and shares changes between your devices.").font(.footnote).foregroundStyle(Theme.dim)
+                Text("The hub on your server keeps a full copy, pulls bank activity every six hours and shares changes between your devices.").textRole(.footnote).foregroundStyle(ThemeColor.dim)
             }
             Section("Data") {
                 LabeledContent("Accounts", value: "\(model.accounts.count)")
                 LabeledContent("Categories", value: "\(model.categories.count)")
                 LabeledContent("Rules", value: "\(model.rules.count)")
             }
-        }.formStyle(.grouped).frame(maxWidth: 560).padding().frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top).background(Theme.background)
+        }.formStyle(.grouped).frame(maxWidth: 560).padding(Space.l).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top).screenSurface()
     }
 }
 #endif

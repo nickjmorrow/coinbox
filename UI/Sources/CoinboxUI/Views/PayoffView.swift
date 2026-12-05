@@ -12,12 +12,12 @@ struct PayoffView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Card Payoff").font(.title2.weight(.semibold))
-                    Text("Enter each card's APR and minimum, say how much a month goes to cards, and see when you're done and what it costs.").font(.callout).foregroundStyle(Theme.dim)
+            VStack(alignment: .leading, spacing: Space.l) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
+                    Text("Card Payoff").textRole(.title)
+                    Text("Enter each card's APR and minimum, say how much a month goes to cards, and see when you're done and what it costs.").textRole(.secondary).foregroundStyle(ThemeColor.dim)
                 }
-                if cards.isEmpty { Text("No credit card has a balance.").foregroundStyle(Theme.dim) }
+                if cards.isEmpty { Text("No credit card has a balance.").foregroundStyle(ThemeColor.dim) }
                 ForEach(cards, id: \.id) { TermsRow(account: $0) }
                 if !cards.isEmpty {
                     Card {
@@ -28,30 +28,30 @@ struct PayoffView: View {
                     }
                     if let b = Fmt.parse(budget), b > 0, let plan = model.payoff(strategy: strategy, monthlyBudget: b) { result(plan) }
                 }
-            }.padding(20)
-        }.background(Theme.background)
+            }.padding(Space.l)
+        }.screenSurface()
     }
 
     private func result(_ plan: PayoffPlan) -> some View {
         Card {
-            VStack(alignment: .leading, spacing: 10) {
-                ForEach(plan.warnings, id: \.self) { Text($0).font(.callout).foregroundStyle(Theme.gold) }
+            VStack(alignment: .leading, spacing: Space.m) {
+                ForEach(plan.warnings, id: \.self) { Text($0).textRole(.secondary).foregroundStyle(ThemeColor.warning) }
                 if let free = plan.debtFreeMonth, let n = plan.months {
-                    Text("Debt-free in \(MonthKey(free)?.title ?? free) (\(n) months)").font(.title3.weight(.semibold)).foregroundStyle(Theme.done)
-                    HStack(spacing: 24) {
+                    Text("Debt-free in \(MonthKey(free)?.title ?? free) (\(n) months)").font(.title3.weight(.semibold)).foregroundStyle(ThemeColor.done)
+                    HStack(spacing: Space.xl) {
                         stat("Interest", Money.format(plan.totalInterest))
                         if let saved = plan.interestSaved { stat("Saved vs minimums only", Money.format(saved)) }
                     }
                 }
                 ForEach(plan.cards, id: \.name) { c in
-                    HStack { Text(c.name); Spacer(); Text(c.paidOffIn.flatMap { MonthKey($0)?.title } ?? "not paid off").foregroundStyle(Theme.dim); Text(Money.format(c.interest)).monospacedDigit().frame(width: 100, alignment: .trailing) }
+                    HStack { Text(c.name); Spacer(); Text(c.paidOffIn.flatMap { MonthKey($0)?.title } ?? "not paid off").foregroundStyle(ThemeColor.dim); Text(Money.format(c.interest)).textRole(.figure).frame(width: 100, alignment: .trailing) }
                 }
             }
         }
     }
 
     private func stat(_ title: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) { Text(title).font(.caption).foregroundStyle(Theme.dim); Text(value).font(.headline).monospacedDigit() }
+        VStack(alignment: .leading, spacing: Space.xxs) { Text(title).textRole(.caption).foregroundStyle(ThemeColor.dim); Text(value).textRole(.figure).fontWeight(.semibold) }
     }
 }
 
@@ -64,7 +64,7 @@ private struct TermsRow: View {
     var body: some View {
         Card {
             HStack {
-                VStack(alignment: .leading, spacing: 2) { Text(account.name).font(.headline); Text("owes \(Money.format(-model.balance(account)))").font(.callout).foregroundStyle(Theme.dim) }
+                VStack(alignment: .leading, spacing: Space.xxs) { Text(account.name).textRole(.headline); Text("owes \(Money.format(-model.balance(account)))").textRole(.secondary).foregroundStyle(ThemeColor.dim) }
                 Spacer()
                 TextField("APR %", text: $apr).frame(width: 90).multilineTextAlignment(.trailing).onSubmit(save)
                 TextField("Minimum $", text: $minimum).frame(width: 110).multilineTextAlignment(.trailing).onSubmit(save)

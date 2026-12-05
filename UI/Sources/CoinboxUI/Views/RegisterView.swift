@@ -25,16 +25,16 @@ struct RegisterView: View {
         let rows = rows
         VStack(spacing: 0) {
             header(rows)
-            Divider().overlay(Theme.line)
+            Divider().overlay(ThemeColor.line)
             Table(rows, selection: $selection) {
                 TableColumn("") { t in statusMark(t) }.width(22)
-                TableColumn("Date") { t in Text(t.date).monospacedDigit() }.width(92)
+                TableColumn("Date") { t in Text(t.date).textRole(.figure) }.width(92)
                 if accountID == nil { TableColumn("Account") { t in Text(model.accountName(t.accountID)).lineLimit(1) }.width(min: 90, ideal: 120) }
                 TableColumn("Payee") { t in payeeCell(t) }
                 TableColumn("Category") { t in categoryCell(t) }
-                TableColumn("Memo") { t in Text(t.memo ?? "").foregroundStyle(Theme.dim).lineLimit(1) }
-                TableColumn("Outflow") { t in Text(t.amount < 0 ? Money.format(-t.amount) : "").monospacedDigit().foregroundStyle(Theme.text) }.width(96)
-                TableColumn("Inflow") { t in Text(t.amount > 0 ? Money.format(t.amount) : "").monospacedDigit().foregroundStyle(Theme.done) }.width(96)
+                TableColumn("Memo") { t in Text(t.memo ?? "").foregroundStyle(ThemeColor.dim).lineLimit(1) }
+                TableColumn("Outflow") { t in Text(t.amount < 0 ? Money.format(-t.amount) : "").textRole(.figure).foregroundStyle(ThemeColor.text) }.width(96)
+                TableColumn("Inflow") { t in Text(t.amount > 0 ? Money.format(t.amount) : "").textRole(.figure).foregroundStyle(ThemeColor.done) }.width(96)
             }
             .contextMenu(forSelectionType: String.self) { ids in
                 if !ids.isEmpty {
@@ -46,42 +46,42 @@ struct RegisterView: View {
             } primaryAction: { ids in if let id = ids.first, let t = rows.first(where: { $0.id == id }) { editing = t } }
             .scrollContentBackground(.hidden)
         }
-        .background(Theme.background)
-        .sheet(item: $editing) { TransactionEditor(transaction: $0, isNew: false).coinboxTheme() }
-        .sheet(isPresented: $adding) { TransactionEditor(transaction: Tx(accountID: accountID ?? model.cashAccounts.first?.id ?? "", date: Fmt.today(), amount: 0, cleared: .uncleared, approved: true), isNew: true).coinboxTheme() }
-        .sheet(isPresented: $reconciling) { if let account { ReconcileSheet(account: account).coinboxTheme() } }
+        .screenSurface()
+        .sheet(item: $editing) { TransactionEditor(transaction: $0, isNew: false).sharedTheme(.coinbox) }
+        .sheet(isPresented: $adding) { TransactionEditor(transaction: Tx(accountID: accountID ?? model.cashAccounts.first?.id ?? "", date: Fmt.today(), amount: 0, cleared: .uncleared, approved: true), isNew: true).sharedTheme(.coinbox) }
+        .sheet(isPresented: $reconciling) { if let account { ReconcileSheet(account: account).sharedTheme(.coinbox) } }
         .confirmationDialog("Delete \(selection.count) transaction\(selection.count == 1 ? "" : "s")?", isPresented: $confirmDelete) {
             Button("Delete", role: .destructive) { model.delete(Array(selection)); selection = [] }
         } message: { Text("A transfer's other side is deleted too. You can undo this.") }
     }
 
     private func header(_ rows: [Tx]) -> some View {
-        VStack(spacing: 10) {
+        VStack(spacing: Space.m) {
             HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(account?.name ?? "All Transactions").font(.title2.weight(.semibold))
+                VStack(alignment: .leading, spacing: Space.xxs) {
+                    Text(account?.name ?? "All Transactions").textRole(.title)
                     if let account {
                         let b = model.balances[account.id] ?? AccountBalance(cleared: 0, uncleared: 0)
-                        Text("\(Money.format(b.total)) · cleared \(Money.format(b.cleared))" + (account.lastReconciledDate.map { " · reconciled \($0)" } ?? "")).font(.callout).foregroundStyle(Theme.dim).monospacedDigit()
-                    } else { Text("\(rows.count) shown").font(.callout).foregroundStyle(Theme.dim) }
+                        Text("\(Money.format(b.total)) · cleared \(Money.format(b.cleared))" + (account.lastReconciledDate.map { " · reconciled \($0)" } ?? "")).textRole(.secondary).foregroundStyle(ThemeColor.dim).monospacedDigit()
+                    } else { Text("\(rows.count) shown").textRole(.secondary).foregroundStyle(ThemeColor.dim) }
                 }
                 Spacer()
                 if account != nil { Button("Reconcile") { reconciling = true }.buttonStyle(.bordered) }
                 Button { adding = true } label: { Label("Add", systemImage: "plus") }.buttonStyle(.borderedProminent).keyboardShortcut("n", modifiers: .command)
             }
-            HStack(spacing: 10) {
-                HStack { Image(systemName: "magnifyingglass").foregroundStyle(Theme.dim); TextField("Search payee, memo, category, amount, date", text: $search).textFieldStyle(.plain) }
-                    .padding(8).background(RoundedRectangle(cornerRadius: Radius.control).fill(Theme.field))
+            HStack(spacing: Space.m) {
+                HStack { Image(systemName: "magnifyingglass").foregroundStyle(ThemeColor.dim); TextField("Search payee, memo, category, amount, date", text: $search).textFieldStyle(.plain) }
+                    .padding(Space.s).background(RoundedRectangle(cornerRadius: Radius.control).fill(ThemeColor.field))
                 Toggle("Needs approval", isOn: $onlyUnapproved).toggleStyle(.checkbox)
                 if !selection.isEmpty {
                     Divider().frame(height: 18)
-                    Text("\(selection.count) selected").foregroundStyle(Theme.dim)
+                    Text("\(selection.count) selected").foregroundStyle(ThemeColor.dim)
                     Button("Approve") { model.approve(Array(selection)) }
                     Menu("Categorize") { categoryMenu(Array(selection)) }.menuStyle(.button).fixedSize()
                     Button("Delete", role: .destructive) { confirmDelete = true }
                 }
             }
-        }.padding(16).background(Theme.bar)
+        }.padding(Space.l).background(ThemeColor.bar)
     }
 
     @ViewBuilder private func categoryMenu(_ ids: [String]) -> some View {
@@ -93,9 +93,9 @@ struct RegisterView: View {
     }
 
     @ViewBuilder private func statusMark(_ t: Tx) -> some View {
-        if !t.approved { Circle().fill(Theme.accent).frame(width: 8, height: 8).help("Needs approval") }
-        else if t.cleared == .reconciled { Image(systemName: "lock.fill").font(.caption2).foregroundStyle(Theme.dim).help("Reconciled") }
-        else if t.cleared == .cleared { Image(systemName: "checkmark").font(.caption2).foregroundStyle(Theme.done).help("Cleared") }
+        if !t.approved { Circle().fill(ThemeColor.accent).frame(width: 8, height: 8).help("Needs approval") }
+        else if t.cleared == .reconciled { Image(systemName: "lock.fill").font(.caption2).foregroundStyle(ThemeColor.dim).help("Reconciled") }
+        else if t.cleared == .cleared { Image(systemName: "checkmark").font(.caption2).foregroundStyle(ThemeColor.done).help("Cleared") }
         else { Color.clear }
     }
 
@@ -103,19 +103,19 @@ struct RegisterView: View {
         let name = model.payeeName(t.payeeID)
         return Group {
             if !name.isEmpty { Text(name) }
-            else if let raw = t.rawPayee, !raw.isEmpty { Text(raw).foregroundStyle(Theme.dim) }
-            else if t.transferPairID != nil { Text("Transfer").foregroundStyle(Theme.dim) }
+            else if let raw = t.rawPayee, !raw.isEmpty { Text(raw).foregroundStyle(ThemeColor.dim) }
+            else if t.transferPairID != nil { Text("Transfer").foregroundStyle(ThemeColor.dim) }
             else { Text("") }
         }.lineLimit(1)
     }
 
     private func categoryCell(_ t: Tx) -> some View {
         Group {
-            if !t.splits.isEmpty { Text("Split (\(t.splits.count))").foregroundStyle(Theme.accent) }
+            if !t.splits.isEmpty { Text("Split (\(t.splits.count))").foregroundStyle(ThemeColor.accent) }
             else if let c = model.category(t.categoryID) { Text(c.name) }
-            else if t.transferPairID != nil { Text("Transfer").foregroundStyle(Theme.dim) }
+            else if t.transferPairID != nil { Text("Transfer").foregroundStyle(ThemeColor.dim) }
             else if account?.onBudget == false { Text("") }
-            else { Text("Uncategorized").foregroundStyle(Theme.gold) }
+            else { Text("Uncategorized").foregroundStyle(ThemeColor.warning) }
         }.lineLimit(1)
     }
 }
@@ -150,7 +150,7 @@ struct TransactionEditor: View {
                 TextField("Payee", text: $payee)
                 let matches = payee.isEmpty ? [] : model.payees.filter { $0.name.localizedCaseInsensitiveContains(payee) && $0.name.caseInsensitiveCompare(payee) != .orderedSame }.prefix(4)
                 if !matches.isEmpty { HStack { ForEach(Array(matches), id: \.id) { p in Button(p.name) { payee = p.name }.buttonStyle(.bordered).controlSize(.small) } }.frame(maxWidth: .infinity, alignment: .leading) }
-                if let raw = t.rawPayee, !raw.isEmpty { LabeledContent("From the bank", value: raw).foregroundStyle(Theme.dim) }
+                if let raw = t.rawPayee, !raw.isEmpty { LabeledContent("From the bank", value: raw).foregroundStyle(ThemeColor.dim) }
             }
             if !splitting && !(model.account(t.accountID)?.onBudget == false && t.categoryID == nil) {
                 if isTransferLeg && model.account(t.accountID)?.onBudget == true && t.categoryID == nil { LabeledContent("Category", value: "None (transfer)") }
@@ -177,7 +177,7 @@ struct TransactionEditor: View {
                         Button("Add line") { t.splits.append(SplitLine(categoryID: "", amount: 0)); splitTexts.append("") }.buttonStyle(.borderless)
                         Spacer()
                         let diff = (signed ?? 0) - splitsTotal
-                        Text(diff == 0 ? "Adds up" : "\(Money.format(diff)) left to split").foregroundStyle(diff == 0 ? Theme.done : Theme.gold).font(.callout)
+                        Text(diff == 0 ? "Adds up" : "\(Money.format(diff)) left to split").foregroundStyle(diff == 0 ? ThemeColor.done : ThemeColor.warning).textRole(.secondary)
                     }
                 }
             }
@@ -190,7 +190,7 @@ struct TransactionEditor: View {
                 Button(isNew ? "Add" : "Save") { save() }.disabled(!valid).keyboardShortcut(.defaultAction)
             }
         }
-        .formStyle(.grouped).frame(width: 520).padding()
+        .formStyle(.grouped).frame(width: 520).padding(Space.l)
         .onAppear {
             date = Fmt.date(t.date)
             payee = model.payeeName(t.payeeID)
@@ -227,22 +227,22 @@ struct ReconcileSheet: View {
         let bank = Fmt.parse(balance)
         let difference = bank.map { $0 - cleared }
         Form {
-            Text("Reconcile \(account.name)").font(.title3.weight(.semibold))
-            LabeledContent("Cleared balance here", value: Money.format(cleared)).monospacedDigit()
+            Text("Reconcile \(account.name)").textRole(.title)
+            LabeledContent("Cleared balance here", value: Money.format(cleared)).textRole(.figure)
             TextField("Balance at the bank", text: $balance, prompt: Text("0.00")).multilineTextAlignment(.trailing)
             DatePicker("Statement date", selection: $date, displayedComponents: .date)
             if let difference {
-                LabeledContent("Difference") { Text(difference == 0 ? "None. Ready to lock." : Money.format(difference)).foregroundStyle(difference == 0 ? Theme.done : Theme.gold).monospacedDigit() }
+                LabeledContent("Difference") { Text(difference == 0 ? "None. Ready to lock." : Money.format(difference)).foregroundStyle(difference == 0 ? ThemeColor.done : ThemeColor.warning).textRole(.figure) }
                 if difference != 0 { Toggle("Add a Reconciliation Balance Adjustment for the difference", isOn: $adjust) }
             }
-            Text("Reconciling locks every cleared transaction. Mark transactions cleared in the register first.").font(.footnote).foregroundStyle(Theme.dim)
+            Text("Reconciling locks every cleared transaction. Mark transactions cleared in the register first.").textRole(.footnote).foregroundStyle(ThemeColor.dim)
             HStack {
                 Spacer()
                 Button("Cancel") { dismiss() }
                 Button("Reconcile") { if let bank, model.reconcile(accountID: account.id, date: Fmt.iso(date), bankBalance: bank, adjust: adjust) { dismiss() } }
                     .disabled(bank == nil || (difference != 0 && !adjust)).keyboardShortcut(.defaultAction)
             }
-        }.formStyle(.grouped).frame(width: 460).padding()
+        }.formStyle(.grouped).frame(width: 460).padding(Space.l)
     }
 }
 #endif

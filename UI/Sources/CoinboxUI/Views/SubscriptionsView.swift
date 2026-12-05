@@ -15,10 +15,10 @@ struct SubscriptionsView: View {
         let all = report?.subscriptions ?? []
         VStack(spacing: 0) {
             header(report, unreviewed: all.filter { $0.state == .active && $0.decision == nil }.count)
-            Divider().overlay(Theme.line)
+            Divider().overlay(ThemeColor.line)
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 24) {
-                    if all.isEmpty { Text("No regular charges found yet.").foregroundStyle(Theme.dim) }
+                LazyVStack(alignment: .leading, spacing: Space.xl) {
+                    if all.isEmpty { Text("No regular charges found yet.").foregroundStyle(ThemeColor.dim) }
                     section("To review", all.filter { $0.state == .active && $0.decision == nil })
                     section("To cancel", all.filter { $0.state == .cancelling }, note: "Still charging. These move to Cancelled once an expected charge doesn't come.")
                     section("Keeping", all.filter { $0.state == .active && $0.decision == .keep })
@@ -27,46 +27,46 @@ struct SubscriptionsView: View {
                                 note: "No charge when one was due. Cancelled already, or charging under a name Coinbox doesn't recognise yet.")
                     collapsible("Not subscriptions", all.filter { $0.state == .ignored }, open: $showIgnored)
                 }
-                .padding(.horizontal, 20).padding(.vertical, 16)
+                .padding(.horizontal, Space.l).padding(.vertical, Space.l)
             }
         }
-        .background(Theme.background)
+        .screenSurface()
     }
 
     // MARK: header
 
     private func header(_ r: SubscriptionReport?, unreviewed: Int) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.m) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Subscriptions").font(.title2.weight(.semibold))
+                Text("Subscriptions").textRole(.title)
                 Spacer()
                 if let r {
-                    figure("A month", r.monthlyTotal, Theme.text)
-                    figure("A year", r.yearlyTotal, Theme.text)
-                    if r.monthlySavings > 0 { figure("Cancelling saves", r.monthlySavings, Theme.done, suffix: "/mo") }
+                    figure("A month", r.monthlyTotal, ThemeColor.text)
+                    figure("A year", r.yearlyTotal, ThemeColor.text)
+                    if r.monthlySavings > 0 { figure("Cancelling saves", r.monthlySavings, ThemeColor.done, suffix: "/mo") }
                 }
             }
             Text(unreviewed == 0 ? "Everything still charging has a decision." : "\(unreviewed) to review. Keep, cancel, or set aside what isn't a subscription (rent, utilities).")
-                .foregroundStyle(Theme.dim)
+                .foregroundStyle(ThemeColor.dim)
         }
-        .padding(.horizontal, 20).padding(.vertical, 16).background(Theme.bar)
+        .padding(.horizontal, Space.l).padding(.vertical, Space.l).background(ThemeColor.bar)
     }
 
-    private func figure(_ title: String, _ amount: Milliunits, _ color: Color, suffix: String = "") -> some View {
-        VStack(alignment: .trailing, spacing: 1) {
-            Text(title).font(.caption).foregroundStyle(Theme.dim)
-            Text(Money.format(amount) + suffix).font(.system(.title3, design: .rounded).weight(.semibold)).monospacedDigit().foregroundStyle(color)
+    private func figure(_ title: String, _ amount: Milliunits, _ color: ThemeColor, suffix: String = "") -> some View {
+        VStack(alignment: .trailing, spacing: Space.xxs) {
+            Text(title).textRole(.caption).foregroundStyle(ThemeColor.dim)
+            Text(Money.format(amount) + suffix).textRole(.figureMedium).foregroundStyle(color)
         }
-        .padding(.leading, 24)
+        .padding(.leading, Space.xl)
     }
 
     // MARK: sections
 
     @ViewBuilder private func section(_ title: String, _ subs: [Subscription], note: String? = nil) -> some View {
         if !subs.isEmpty {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 sectionTitle(title, subs)
-                if let note { Text(note).font(.callout).foregroundStyle(Theme.dim) }
+                if let note { Text(note).textRole(.secondary).foregroundStyle(ThemeColor.dim) }
                 ForEach(subs, id: \.key) { SubscriptionRow(subscription: $0) }
             }
         }
@@ -74,10 +74,10 @@ struct SubscriptionsView: View {
 
     @ViewBuilder private func collapsible(_ title: String, _ subs: [Subscription], open: Binding<Bool>, note: String? = nil) -> some View {
         if !subs.isEmpty {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 Button { withAnimation(.snappyUI) { open.wrappedValue.toggle() } } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "chevron.right").rotationEffect(.degrees(open.wrappedValue ? 90 : 0)).font(.caption.weight(.semibold))
+                    HStack(spacing: Space.s) {
+                        Image(systemName: "chevron.right").rotationEffect(.degrees(open.wrappedValue ? 90 : 0)).textRole(.columnHeader)
                         sectionTitle(title, subs)
                     }
                     .contentShape(Rectangle())
@@ -85,7 +85,7 @@ struct SubscriptionsView: View {
                 .buttonStyle(.plain)
                 if open.wrappedValue {
                     Group {
-                        if let note { Text(note).font(.callout).foregroundStyle(Theme.dim) }
+                        if let note { Text(note).textRole(.secondary).foregroundStyle(ThemeColor.dim) }
                         ForEach(subs, id: \.key) { SubscriptionRow(subscription: $0) }
                     }
                     .appears(from: .top)
@@ -96,10 +96,10 @@ struct SubscriptionsView: View {
 
     private func sectionTitle(_ title: String, _ subs: [Subscription]) -> some View {
         HStack {
-            Text(title).font(.headline)
-            Text("\(subs.count)").foregroundStyle(Theme.faint)
+            Text(title).textRole(.headline)
+            Text("\(subs.count)").foregroundStyle(ThemeColor.faint)
             Spacer()
-            Text(Money.format(subs.reduce(0) { $0 + $1.monthlyCost }) + "/mo").font(.callout).monospacedDigit().foregroundStyle(Theme.dim)
+            Text(Money.format(subs.reduce(0) { $0 + $1.monthlyCost }) + "/mo").textRole(.figure).foregroundStyle(ThemeColor.dim)
         }
     }
 }
@@ -111,20 +111,20 @@ private struct SubscriptionRow: View {
     var body: some View {
         let s = subscription
         Card {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack(spacing: 6) {
-                        Text(s.payee).font(.headline).lineLimit(1)
+            HStack(spacing: Space.m) {
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    HStack(spacing: Space.s) {
+                        Text(s.payee).textRole(.headline).lineLimit(1)
                         if let was = s.previousAmount {
-                            Pill(text: "\(s.amount > was ? "up" : "down") from \(Money.format(was))", fill: s.amount > was ? Theme.danger : Theme.done)
+                            Chip("\(s.amount > was ? "up" : "down") from \(Money.format(was))", tone: s.amount > was ? .danger : .done, filled: true)
                         }
                     }
-                    Text(detail(s)).font(.callout).foregroundStyle(Theme.dim).lineLimit(1)
+                    Text(detail(s)).textRole(.secondary).foregroundStyle(ThemeColor.dim).lineLimit(1)
                 }
                 Spacer()
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text(Money.format(s.amount) + " " + per(s.cadence)).font(.headline).monospacedDigit()
-                    Text(Money.format(s.yearlyCost) + " a year").font(.callout).monospacedDigit().foregroundStyle(Theme.dim)
+                VStack(alignment: .trailing, spacing: Space.xxs) {
+                    Text(Money.format(s.amount) + " " + per(s.cadence)).textRole(.figure).fontWeight(.semibold)
+                    Text(Money.format(s.yearlyCost) + " a year").textRole(.figure).foregroundStyle(ThemeColor.dim)
                 }
                 decisionButtons(s)
             }
@@ -153,21 +153,21 @@ private struct SubscriptionRow: View {
 
     /// Clicking the decision already made clears it.
     private func decisionButtons(_ s: Subscription) -> some View {
-        HStack(spacing: 4) {
-            choice("Keep", .keep, s, tint: Theme.done)
-            choice("Cancel", .cancel, s, tint: Theme.accent)
-            choice("Not one", .ignore, s, tint: Theme.dim, help: "Not a subscription: rent, a utility, a regular shop. Hidden from the totals.")
+        HStack(spacing: Space.xs) {
+            choice("Keep", .keep, s, tint: ThemeColor.done)
+            choice("Cancel", .cancel, s, tint: ThemeColor.accent)
+            choice("Not one", .ignore, s, tint: ThemeColor.dim, help: "Not a subscription: rent, a utility, a regular shop. Hidden from the totals.")
         }
         .frame(width: 220, alignment: .trailing)
     }
 
-    private func choice(_ title: String, _ decision: SubscriptionDecision, _ s: Subscription, tint: Color, help: String? = nil) -> some View {
+    private func choice(_ title: String, _ decision: SubscriptionDecision, _ s: Subscription, tint: ThemeColor, help: String? = nil) -> some View {
         let chosen = s.decision == decision
         return Button { model.decide(subscription: s.key, chosen ? nil : decision) } label: {
-            Text(title).font(.callout.weight(chosen ? .semibold : .regular))
-                .foregroundStyle(chosen ? Theme.background : Theme.text)
-                .padding(.horizontal, 10).padding(.vertical, 4)
-                .background(Capsule().fill(chosen ? tint : Theme.field))
+            Text(title).textRole(.secondary).fontWeight(chosen ? .semibold : .regular)
+                .foregroundStyle(chosen ? ThemeColor.background : ThemeColor.text)
+                .padding(.horizontal, Space.m).padding(.vertical, Space.xs)
+                .background(Capsule().fill(chosen ? tint : ThemeColor.field))
         }
         .buttonStyle(.plain)
         .help(help ?? (chosen ? "Clear the decision" : title))

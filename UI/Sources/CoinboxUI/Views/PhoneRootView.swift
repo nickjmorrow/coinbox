@@ -18,7 +18,7 @@ public struct PhoneRootView: View {
             Tab("Accounts", systemImage: "building.columns", value: 2) { NavigationStack { PhoneAccountsView(add: { adding = true }) } }
         }
         .sheet(isPresented: $adding) { AddTransactionView() }
-        .coinboxTheme()
+        .sharedTheme(.coinbox)
         .alert("Something didn't work", isPresented: Binding(get: { model.lastError != nil }, set: { if !$0 { model.lastError = nil } })) {
             Button("OK") { model.lastError = nil }
         } message: { Text(model.lastError ?? "") }
@@ -41,16 +41,16 @@ struct PhonePlanView: View {
         List {
             Section {
                 HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Ready to Assign").font(.caption).foregroundStyle(Theme.dim)
-                        Text(Money.format(model.summary.readyToAssign)).font(.system(.title, design: .rounded).weight(.bold)).foregroundStyle(model.summary.readyToAssign < 0 ? Theme.danger : Theme.done)
+                    VStack(alignment: .leading, spacing: Space.xxs) {
+                        Text("Ready to Assign").textRole(.caption).foregroundStyle(ThemeColor.dim)
+                        Text(Money.format(model.summary.readyToAssign)).textRole(.figureLarge).foregroundStyle(model.summary.readyToAssign < 0 ? ThemeColor.danger : ThemeColor.done)
                     }
                     Spacer()
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text("Runway").font(.caption).foregroundStyle(Theme.dim)
-                        Text(model.runway.months.map { String(format: "%.1f mo", $0) } ?? "–").font(.title3.weight(.semibold)).foregroundStyle(Theme.accent)
+                    VStack(alignment: .trailing, spacing: Space.xxs) {
+                        Text("Runway").textRole(.caption).foregroundStyle(ThemeColor.dim)
+                        Text(model.runway.months.map { String(format: "%.1f mo", $0) } ?? "–").font(.title3.weight(.semibold)).foregroundStyle(ThemeColor.accent)
                     }
-                }.listRowBackground(Theme.card)
+                }.listRowBackground(ThemeColor.card.view)
             }
             ForEach(model.planGroups, id: \.group.id) { entry in
                 Section(entry.group.name) {
@@ -58,22 +58,22 @@ struct PhonePlanView: View {
                         let m = model.summary.categories[c.id] ?? CategoryMonth()
                         Button { if c.kind != .cardInterest { moving = c } } label: {
                             HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(c.name).foregroundStyle(Theme.text)
-                                    if m.underfunded > 0 { Text("needs \(Money.format(m.underfunded))").font(.caption).foregroundStyle(Theme.gold) }
+                                VStack(alignment: .leading, spacing: Space.xxs) {
+                                    Text(c.name).foregroundStyle(ThemeColor.text)
+                                    if m.underfunded > 0 { Text("needs \(Money.format(m.underfunded))").textRole(.caption).foregroundStyle(ThemeColor.warning) }
                                 }
                                 Spacer()
                                 if c.kind != .cardInterest {
-                                    Pill(text: Money.format(m.available), fill: m.cashOverspent > 0 ? Theme.danger : m.creditOverspent > 0 ? Theme.gold : m.available > 0 ? Theme.done : Theme.raised,
-                                         foreground: m.available == 0 ? Theme.dim : Theme.background)
+                                    AmountPill(text: Money.format(m.available), fill: m.cashOverspent > 0 ? ThemeColor.danger : m.creditOverspent > 0 ? ThemeColor.warning : m.available > 0 ? ThemeColor.done : ThemeColor.raised,
+                                         foreground: m.available == 0 ? ThemeColor.dim : ThemeColor.onAccent)
                                 }
                             }
-                        }.listRowBackground(Theme.card)
+                        }.listRowBackground(ThemeColor.card.view)
                     }
                 }
             }
         }
-        .themedList()
+        .listSurface()
         .navigationTitle(model.month.title)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) { Button { model.month = model.month.previous } label: { Image(systemName: "chevron.left") } }
@@ -110,7 +110,7 @@ struct PhoneMoveMoneyView: View {
                 Section("Widget") {
                     Toggle("Pin to the home-screen widget", isOn: Binding(get: { model.pinned.contains(from.id) }, set: { model.setPinned(from.id, $0) }))
                 }
-            }.navigationTitle(from.name).navigationBarTitleDisplayMode(.inline).scrollContentBackground(.hidden).background(Theme.background)
+            }.navigationTitle(from.name).navigationBarTitleDisplayMode(.inline).scrollContentBackground(.hidden).screenSurface()
                 .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } } }
         }.presentationDetents([.medium, .large])
     }
@@ -126,21 +126,21 @@ struct PhoneAccountsView: View {
             accountSection("Credit", model.creditAccounts)
             accountSection("Tracking", model.trackingAccounts)
             Section("Sync") {
-                Text(model.syncStatus).foregroundStyle(Theme.dim)
+                Text(model.syncStatus).foregroundStyle(ThemeColor.dim)
                 if model.syncConfigured {
                     Button(model.syncing ? "Syncing…" : "Sync now") { Task { await model.syncNow() } }.disabled(model.syncing)
                     Button(model.refreshingBank ? "Asking the bank…" : "Refresh bank") { Task { await model.refreshBank() } }.disabled(model.refreshingBank)
                 } else { NavigationLink("Set up sync") { PhoneSyncSetupView() } }
-            }.listRowBackground(Theme.card)
-        }.themedList().navigationTitle("Accounts").toolbar { ToolbarItem(placement: .topBarTrailing) { AddButton(action: add) } }
+            }.listRowBackground(ThemeColor.card.view)
+        }.listSurface().navigationTitle("Accounts").toolbar { ToolbarItem(placement: .topBarTrailing) { AddButton(action: add) } }
     }
 
     @ViewBuilder private func accountSection(_ title: String, _ accounts: [Account]) -> some View {
         if !accounts.isEmpty {
             Section(title) {
                 ForEach(accounts, id: \.id) { a in
-                    HStack { Text(a.name); Spacer(); Text(Money.format(model.balance(a))).monospacedDigit().foregroundStyle(model.balance(a) < 0 ? Theme.danger : Theme.dim) }
-                }.listRowBackground(Theme.card)
+                    HStack { Text(a.name); Spacer(); Text(Money.format(model.balance(a))).textRole(.figure).foregroundStyle(model.balance(a) < 0 ? ThemeColor.danger : ThemeColor.dim) }
+                }.listRowBackground(ThemeColor.card.view)
             }
         }
     }
@@ -157,7 +157,7 @@ struct PhoneSyncSetupView: View {
             TextField("Hub address", text: $url, prompt: Text("http://100.x.y.z:8791")).textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
             SecureField("Token", text: $token)
             Button("Save and sync") { if model.configureSync(url: url, token: token) { model.startAutoSync(); dismiss() } }.disabled(url.isEmpty || token.isEmpty)
-        }.navigationTitle("Sync").scrollContentBackground(.hidden).background(Theme.background)
+        }.navigationTitle("Sync").scrollContentBackground(.hidden).screenSurface()
     }
 }
 
@@ -176,22 +176,22 @@ struct PhoneApproveView: View {
                     ForEach(rows) { t in
                         Button { choosing = t } label: {
                             HStack {
-                                VStack(alignment: .leading, spacing: 3) {
-                                    Text(title(t)).foregroundStyle(Theme.text).lineLimit(1)
-                                    HStack(spacing: 6) {
+                                VStack(alignment: .leading, spacing: Space.xs) {
+                                    Text(title(t)).foregroundStyle(ThemeColor.text).lineLimit(1)
+                                    HStack(spacing: Space.s) {
                                         Text(Fmt.shortDate(t.date)); Text(model.accountName(t.accountID))
-                                        Text(t.categoryID == nil ? "Needs a category" : model.categoryName(t.categoryID)).foregroundStyle(t.categoryID == nil ? Theme.gold : Theme.accent)
-                                    }.font(.caption).foregroundStyle(Theme.dim)
+                                        Text(t.categoryID == nil ? "Needs a category" : model.categoryName(t.categoryID)).foregroundStyle(t.categoryID == nil ? ThemeColor.warning : ThemeColor.accent)
+                                    }.textRole(.caption).foregroundStyle(ThemeColor.dim)
                                 }
                                 Spacer()
-                                Text(Money.format(t.amount)).monospacedDigit().foregroundStyle(t.amount > 0 ? Theme.done : Theme.text)
+                                Text(Money.format(t.amount)).monospacedDigit().foregroundStyle(t.amount > 0 ? ThemeColor.done : ThemeColor.text)
                             }
                         }
-                        .listRowBackground(Theme.card)
-                        .swipeActions(edge: .leading) { if t.categoryID != nil || t.transferPairID != nil { Button("Approve") { model.approve([t.id]) }.tint(Theme.done) } }
+                        .listRowBackground(ThemeColor.card.view)
+                        .swipeActions(edge: .leading) { if t.categoryID != nil || t.transferPairID != nil { Button("Approve") { model.approve([t.id]) }.tint(ThemeColor.done) } }
                         .swipeActions(edge: .trailing) { Button("Delete", role: .destructive) { model.delete([t.id]) } }
                     }
-                }.themedList()
+                }.listSurface()
             }
         }
         .navigationTitle("Approve")
@@ -240,7 +240,7 @@ struct PhoneCategorizeView: View {
                     }.disabled(category == nil && transaction.transferPairID == nil && transaction.splits.isEmpty)
                 }
             }
-            .navigationTitle("Approve").navigationBarTitleDisplayMode(.inline).scrollContentBackground(.hidden).background(Theme.background)
+            .navigationTitle("Approve").navigationBarTitleDisplayMode(.inline).scrollContentBackground(.hidden).screenSurface()
             .toolbar { ToolbarItem(placement: .topBarLeading) { Button("Cancel") { dismiss() } } }
             .onAppear { category = transaction.categoryID; payee = model.payeeName(transaction.payeeID) }
         }.presentationDetents([.medium, .large])
@@ -261,7 +261,7 @@ struct AddTransactionView: View {
     private var amount: Milliunits { Milliunits(cents) * 10 * (isOutflow ? -1 : 1) }
 
     var body: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: Space.l) {
             HStack {
                 Button("Cancel") { dismiss() }
                 Spacer()
@@ -269,8 +269,8 @@ struct AddTransactionView: View {
                 Spacer()
                 Color.clear.frame(width: 50)
             }
-            Text(Money.format(abs(amount))).textRole(.figureLarge).foregroundStyle(cents == 0 ? Theme.faint : isOutflow ? Theme.text : Theme.done)
-            VStack(spacing: 8) {
+            Text(Money.format(abs(amount))).textRole(.figureLarge).foregroundStyle(cents == 0 ? ThemeColor.faint : isOutflow ? ThemeColor.text : ThemeColor.done)
+            VStack(spacing: Space.s) {
                 TextField("Payee", text: $payee).textFieldStyle(.roundedBorder)
                 let matches = payee.isEmpty ? [] : model.payees.filter { $0.transferAccountID == nil && $0.name.localizedCaseInsensitiveContains(payee) && $0.name.caseInsensitiveCompare(payee) != .orderedSame }.prefix(3)
                 if !matches.isEmpty {
@@ -283,9 +283,9 @@ struct AddTransactionView: View {
             }
             Spacer(minLength: 0)
             keypad
-            Button { save() } label: { Text("Save").frame(maxWidth: .infinity).font(.headline) }.buttonStyle(.borderedProminent).controlSize(.large).disabled(cents == 0 || accountID == nil)
+            Button { save() } label: { Text("Save").frame(maxWidth: .infinity).textRole(.headline) }.buttonStyle(.borderedProminent).controlSize(.large).disabled(cents == 0 || accountID == nil)
         }
-        .padding(16).background(Theme.background).coinboxTheme()
+        .padding(Space.l).screenSurface().sharedTheme(.coinbox)
         .sheet(isPresented: $chooseCategory) {
             NavigationStack {
                 Form { CategoryPicker(title: "Category", selection: $category).pickerStyle(.inline) }.navigationTitle("Category").navigationBarTitleDisplayMode(.inline)
@@ -297,11 +297,11 @@ struct AddTransactionView: View {
 
     private var keypad: some View {
         let keys: [[String]] = [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"], ["00", "0", "⌫"]]
-        return VStack(spacing: 8) {
+        return VStack(spacing: Space.s) {
             ForEach(keys, id: \.self) { row in
-                HStack(spacing: 8) {
+                HStack(spacing: Space.s) {
                     ForEach(row, id: \.self) { key in
-                        Button { press(key) } label: { Text(key).font(.title2.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 52).background(RoundedRectangle(cornerRadius: Radius.card).fill(Theme.field)) }.buttonStyle(.plain).foregroundStyle(Theme.text)
+                        Button { press(key) } label: { Text(key).textRole(.title).frame(maxWidth: .infinity, minHeight: 52).background(RoundedRectangle(cornerRadius: Radius.card).fill(ThemeColor.field)) }.buttonStyle(.plain).foregroundStyle(ThemeColor.text)
                     }
                 }
             }

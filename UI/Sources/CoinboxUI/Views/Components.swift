@@ -37,16 +37,16 @@ enum Fmt {
     }
 }
 
-/// A rounded value chip: Available amounts, status marks.
-struct Pill: View {
+/// A money amount on a filled capsule: what a category has available, Ready to Assign. Status words use SharedUI's `Chip`.
+struct AmountPill: View {
     let text: String
-    let fill: Color
-    var foreground: Color = Theme.background
+    let fill: ThemeColor
+    var foreground: ThemeColor = .onAccent
     var body: some View {
         Text(text)
-            .font(.system(.callout, design: .rounded).weight(.semibold)).monospacedDigit()
+            .textRole(.figure).fontWeight(.semibold)
             .foregroundStyle(foreground)
-            .padding(.horizontal, 10).padding(.vertical, 3)
+            .padding(.horizontal, Space.m).padding(.vertical, Space.xs)
             .background(Capsule().fill(fill))
     }
 }
@@ -54,7 +54,7 @@ struct Pill: View {
 struct Card<Content: View>: View {
     @ViewBuilder var content: Content
     var body: some View {
-        content.padding(14).background(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).fill(Theme.card))
+        content.padding(Space.l).background(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).fill(ThemeColor.card))
     }
 }
 
@@ -62,7 +62,7 @@ struct AmountField: View {
     let title: String
     @Binding var text: String
     var body: some View {
-        TextField(title, text: $text).multilineTextAlignment(.trailing).monospacedDigit().frame(minWidth: 90)
+        TextField(title, text: $text).multilineTextAlignment(.trailing).textRole(.figure).frame(minWidth: 90)
     }
 }
 
