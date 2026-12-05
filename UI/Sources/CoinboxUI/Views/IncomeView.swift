@@ -94,13 +94,13 @@ struct IncomeEditor: View {
             Form {
                 Section {
                     TextField("Name", text: $name, prompt: Text("Job"))
-                    money("Take-home per paycheck", $net)
-                    money("Gross per paycheck (optional)", $gross)
+                    money("Take-home pay", $net)
+                    money("Gross pay (optional)", $gross)
                     Picker("Deposited into", selection: $depositID) {
                         Text("Not set").tag(String?.none)
                         ForEach(model.cashAccounts, id: \.id) { Text($0.name).tag(String?.some($0.id)) }
                     }
-                } footer: { Text("Take-home is what lands in the bank. Gross is before taxes and deductions; the retirement savings rate is measured against it.") }
+                } footer: { Text("Both are per paycheck. Take-home is what lands in the bank. Gross is before taxes and deductions; the retirement savings rate is measured against it.") }
                     .listRowBackground(ThemeColor.card.view)
                 Section("Schedule") {
                     Picker("Paid", selection: $schedule) { ForEach(Schedule.allCases, id: \.self) { Text($0.rawValue).tag($0) } }
@@ -112,7 +112,7 @@ struct IncomeEditor: View {
                     Section {
                         Picker("Kind", selection: $d.kind) { Text("Retirement").tag(DeductionKind.retirement); Text("HSA").tag(DeductionKind.hsa); Text("Other").tag(DeductionKind.other) }
                         TextField("Name", text: $d.name, prompt: Text(d.kind == .retirement ? "401(k)" : d.kind == .hsa ? "HSA" : "Health insurance"))
-                        money("From each paycheck", $d.amount)
+                        money("Each paycheck", $d.amount)
                         if d.kind != .other {
                             money("Employer adds", $d.employer)
                             Picker("Goes into", selection: $d.accountID) {
@@ -120,9 +120,11 @@ struct IncomeEditor: View {
                                 ForEach(model.trackingAccounts, id: \.id) { Text($0.name).tag(String?.some($0.id)) }
                             }
                         }
-                        if d.kind == .retirement { money("Contribution that earns the full match", $d.fullMatch) }
+                        if d.kind == .retirement { money("Full match at", $d.fullMatch) }
                         Button("Remove deduction", role: .destructive) { deductions.removeAll { $0.id == d.id } }
-                    } header: { Text("Before it lands") }.listRowBackground(ThemeColor.card.view)
+                    } header: { Text("Before it lands") } footer: {
+                        if d.kind == .retirement { Text("Full match at: the contribution per paycheck that earns the whole employer match.") }
+                    }.listRowBackground(ThemeColor.card.view)
                 }
                 Section {
                     Button { deductions.append(DeductionDraft()) } label: { Label("Add a deduction", systemImage: "plus") }
