@@ -24,6 +24,13 @@ public final class Coinbox: Sendable {
     public static func open(path: String, device: String, clock: @escaping @Sendable () -> Int64 = Coinbox.nowMillis) throws -> Coinbox {
         let dir = (path as NSString).deletingLastPathComponent
         if !dir.isEmpty { try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true) }
+        // Openers take turns: GRDB's migrator reads which migrations ran before it locks, and switching to WAL doesn't wait
+        // on a busy file, so two processes opening a new file at once could both create the tables, or fail as locked.
+        // The lock is on the folder: Apple's SQLite locks the file itself in a way a flock there would collide with.
+        let gate = Darwin.open(dir.isEmpty ? "." : dir, O_RDONLY)
+        guard gate >= 0 else { throw CocoaError(.fileReadUnknown, userInfo: [NSFilePathErrorKey: dir]) }
+        defer { close(gate) }
+        flock(gate, LOCK_EX)
         var config = Configuration()
         config.foreignKeysEnabled = true
         config.busyMode = .timeout(10)      // another process (the app, the CLI, the hub) may be mid-write
