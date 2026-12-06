@@ -125,7 +125,7 @@ struct AddAccountSheet: View {
                 ForEach(AccountKind.allCases, id: \.self) { Text($0.label).tag($0) }
             }
             TextField("Balance", text: $balance, prompt: Text("0.00"))
-            DatePicker("As of", selection: $date, displayedComponents: .date)
+            DateRow("As of", date: $date)
             Text([.mortgage, .loan, .asset].contains(kind) ? "Tracking accounts stay out of the plan." : kind == .creditCard ? "Enter what you owe as a negative amount. A payment category is created for the card." : "The balance becomes money to assign.")
                 .textRole(.footnote).foregroundStyle(ThemeColor.dim)
             HStack {
@@ -137,7 +137,7 @@ struct AddAccountSheet: View {
                 }.disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || (!balance.isEmpty && Fmt.parse(balance) == nil)).keyboardShortcut(.defaultAction)
             }
         }
-        .formStyle(.grouped).frame(width: 420).padding(Space.l)
+        .formStyle(.grouped).rowsInList().frame(width: 420).padding(Space.l)
     }
 }
 

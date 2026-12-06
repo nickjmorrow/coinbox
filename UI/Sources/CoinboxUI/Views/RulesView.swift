@@ -93,7 +93,7 @@ struct RuleEditor: View {
                 TextField("Rename payee to", text: Binding(get: { rule.actions.renamePayee ?? "" }, set: { rule.actions.renamePayee = $0.isEmpty ? nil : $0 }))
                 CategoryPicker(title: "Category", selection: $rule.actions.categoryID)
                 TextField("Set memo", text: Binding(get: { rule.actions.memo ?? "" }, set: { rule.actions.memo = $0.isEmpty ? nil : $0 }))
-                Toggle("Approve", isOn: $rule.actions.approve)
+                Toggle("Approve", isOn: $rule.actions.approve).toggleStyle(.themed)
             }
             HStack {
                 if !isNew { Button("Delete", role: .destructive) { model.deleteRule(rule.id); dismiss() } }

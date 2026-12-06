@@ -51,14 +51,6 @@ struct AmountPill: View {
     }
 }
 
-struct AmountField: View {
-    let title: String
-    @Binding var text: String
-    var body: some View {
-        TextField(title, text: $text).multilineTextAlignment(.trailing).textRole(.figure).frame(minWidth: 90)
-    }
-}
-
 /// Category choices grouped by their group, for pickers.
 struct CategoryPicker: View {
     @Environment(AppModel.self) private var model

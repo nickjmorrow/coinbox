@@ -272,7 +272,7 @@ struct CategorySheet: View {
     var body: some View {
         Form {
             TextField("Name", text: $category.name)
-            Toggle("Hidden", isOn: $category.hidden)
+            Toggle("Hidden", isOn: $category.hidden).toggleStyle(.themed)
             TextField("Note", text: $note, axis: .vertical).lineLimit(2...4)
             if category.kind == .normal {
                 Section("Target") {
@@ -282,11 +282,11 @@ struct CategorySheet: View {
                     }
                     if kind != "none" { TextField("Amount", text: $amount).multilineTextAlignment(.trailing) }
                     switch kind {
-                    case "monthly": Stepper("On day \(day)", value: $day, in: 1...31)
+                    case "monthly": StepperRow("On day", value: $day, in: 1...31)
                     case "weekly": Picker("Weekday", selection: $weekday) { ForEach(1...7, id: \.self) { Text(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][$0 - 1]).tag($0) } }
-                    case "yearly": Picker("Month", selection: $month) { ForEach(1...12, id: \.self) { Text(MonthKey(year: 2026, month: $0).title.split(separator: " ")[0]).tag($0) } }; Stepper("On day \(day)", value: $day, in: 1...31)
-                    case "byDate": DatePicker("Due", selection: $date, displayedComponents: .date)
-                    case "every": Stepper("Every \(every) months", value: $every, in: 2...36); DatePicker("Next due", selection: $date, displayedComponents: .date)
+                    case "yearly": Picker("Month", selection: $month) { ForEach(1...12, id: \.self) { Text(MonthKey(year: 2026, month: $0).title.split(separator: " ")[0]).tag($0) } }; StepperRow("On day", value: $day, in: 1...31)
+                    case "byDate": DateRow("Due", date: $date)
+                    case "every": StepperRow("Every how many months", value: $every, in: 2...36); DateRow("Next due", date: $date)
                     default: EmptyView()
                     }
                 }
@@ -297,7 +297,7 @@ struct CategorySheet: View {
                 Button("Save") { save(); dismiss() }.keyboardShortcut(.defaultAction).disabled(category.name.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         }
-        .formStyle(.grouped).frame(width: 440).padding(Space.l)
+        .formStyle(.grouped).rowsInList().frame(width: 440).padding(Space.l)
         .onAppear { load() }
     }
 

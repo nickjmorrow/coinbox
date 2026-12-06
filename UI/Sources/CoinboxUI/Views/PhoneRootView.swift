@@ -45,12 +45,11 @@ struct PhonePlanView: View {
                 ForEach(model.planGroups, id: \.group.id) { entry in
                     VStack(alignment: .leading, spacing: Space.s) {
                         SectionLabel(entry.group.name, count: entry.categories.count)
-                        VStack(spacing: 0) {
-                            ForEach(Array(entry.categories.enumerated()), id: \.element.id) { index, c in
-                                if index > 0 { Divider().overlay(ThemeColor.line) }
+                        RowGroup {
+                            ForEach(entry.categories, id: \.id) { c in
                                 Button { if c.kind != .cardInterest { moving = c } } label: { PlanRow(category: c) }.buttonStyle(.pressable)
                             }
-                        }.cardSurface(.rows)
+                        }
                     }
                 }
             }.padding(Space.l)
@@ -92,21 +91,17 @@ private struct PlanRow: View {
     var body: some View {
         let m = model.summary.categories[category.id] ?? CategoryMonth()
         let goal = model.targets[category.id].map { TargetMath.needed($0, in: model.month, carryover: m.carryover) }
-        VStack(alignment: .leading, spacing: Space.s) {
-            HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: Space.xxs) {
-                    Text(category.name).textRole(.headline).foregroundStyle(ThemeColor.text)
-                    Text(caption(m, goal: goal)).textRole(.footnote).foregroundStyle(ThemeColor.dim)
-                }
-                Spacer()
+        VStack(alignment: .leading, spacing: 0) {
+            ListRow(category.name, subtitle: caption(m, goal: goal), trailing: {
                 if category.kind != .cardInterest {
                     Text(Money.format(m.available)).textRole(.figure).foregroundStyle(tone(m)).lineLimit(1).minimumScaleFactor(0.6)
                 }
+            })
+            if let goal, goal > 0 {
+                ProgressLine(min(1, Double(max(0, m.assigned)) / Double(goal)), tone: lineTone(m), thickness: Space.xs)
+                    .padding(.horizontal, Space.l).padding(.bottom, Space.m)
             }
-            if let goal, goal > 0 { ProgressLine(min(1, Double(max(0, m.assigned)) / Double(goal)), tone: lineTone(m), thickness: Space.xs) }
         }
-        .padding(.horizontal, Space.l).padding(.vertical, Space.m)
-        .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
     }
@@ -161,11 +156,11 @@ struct PhoneMoveMoneyView: View {
                     }.disabled(to == nil)
                 }
                 Section("Widget") {
-                    Toggle("Pin to the home-screen widget", isOn: Binding(get: { model.pinned.contains(from.id) }, set: { model.setPinned(from.id, $0) }))
+                    ToggleRow("Pin to the home-screen widget", isOn: Binding(get: { model.pinned.contains(from.id) }, set: { model.setPinned(from.id, $0) }))
                 }
-            }.navigationTitle(from.name).navigationBarTitleDisplayMode(.inline).scrollContentBackground(.hidden).screenSurface()
-                .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } } }
-        }.presentationDetents([.medium, .large])
+            }.rowsInList().navigationTitle(from.name).navigationBarTitleDisplayMode(.inline).scrollContentBackground(.hidden).screenSurface()
+                .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() }.fontWeight(.semibold).tint(ThemeColor.accent) } }
+        }.themedSheet()
     }
 }
 
@@ -276,7 +271,7 @@ struct PhoneApproveView: View {
         }
         .listRowBackground(ThemeColor.card.view)
         .swipeActions(edge: .leading) { if !needsReview(t) { Button("Approve") { model.approve([t.id]) }.tint(ThemeColor.done) } }
-        .swipeActions(edge: .trailing) { Button("Delete", role: .destructive) { model.delete([t.id]) } }
+        .swipeActions(edge: .trailing) { Button("Delete", role: .destructive) { model.delete([t.id]) }.tint(ThemeColor.danger) }
     }
 
     private func title(_ t: CoinboxCore.Transaction) -> String {
@@ -315,9 +310,9 @@ struct PhoneCategorizeView: View {
                 }
             }
             .navigationTitle("Approve").navigationBarTitleDisplayMode(.inline).scrollContentBackground(.hidden).screenSurface()
-            .toolbar { ToolbarItem(placement: .topBarLeading) { Button("Cancel") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .topBarLeading) { Button("Cancel") { dismiss() }.tint(ThemeColor.dim) } }
             .onAppear { category = transaction.categoryID; payee = model.payeeName(transaction.payeeID) }
-        }.presentationDetents([.medium, .large])
+        }.themedSheet()
     }
 }
 
@@ -345,7 +340,7 @@ struct AddTransactionView: View {
             }
             Text(Money.format(abs(amount))).textRole(.figureHero).lineLimit(1).minimumScaleFactor(0.5).foregroundStyle(cents == 0 ? ThemeColor.faint : isOutflow ? ThemeColor.text : ThemeColor.done)
             VStack(spacing: Space.s) {
-                TextField("Payee", text: $payee).textFieldStyle(.roundedBorder)
+                TextField("Payee", text: $payee).fieldSurface()
                 let matches = payee.isEmpty ? [] : model.payees.filter { $0.transferAccountID == nil && $0.name.localizedCaseInsensitiveContains(payee) && $0.name.caseInsensitiveCompare(payee) != .orderedSame }.prefix(3)
                 if !matches.isEmpty {
                     HStack { ForEach(Array(matches), id: \.id) { p in Button(p.name) { payee = p.name; if category == nil { category = p.defaultCategoryID } }.buttonStyle(.bordered).controlSize(.small) }; Spacer() }
@@ -363,8 +358,8 @@ struct AddTransactionView: View {
         .sheet(isPresented: $chooseCategory) {
             NavigationStack {
                 Form { CategoryPicker(title: "Category", selection: $category).pickerStyle(.inline) }.navigationTitle("Category").navigationBarTitleDisplayMode(.inline)
-                    .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { chooseCategory = false } } }
-            }.presentationDetents([.large])
+                    .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { chooseCategory = false }.fontWeight(.semibold).tint(ThemeColor.accent) } }
+            }.themedSheet(detents: [.large])
         }
         .onAppear { accountID = accountID ?? model.cashAccounts.first { $0.kind == .cash }?.id ?? model.cashAccounts.first?.id }
     }

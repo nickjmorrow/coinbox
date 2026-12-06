@@ -117,16 +117,24 @@ struct ForecastView: View {
 
 // MARK: - Steps
 
-private extension ForecastStepStatus {
-    var symbol: String {
-        switch self {
-        case .done: return "checkmark.circle.fill"
-        case .current: return "arrow.right.circle.fill"
-        case .upcoming: return "circle"
-        case .skipped: return "minus.circle"
+/// A step's mark: SharedUI's check circle for done and upcoming steps, an arrow for the current one and a dash for a
+/// skipped one, all at the check circle's size.
+private struct StepMark: View {
+    let status: ForecastStepStatus
+    var body: some View {
+        Group {
+            switch status {
+            case .done, .upcoming: CheckCircle(isDone: status == .done)
+            case .current: Image(systemName: "arrow.right.circle.fill").resizable().foregroundStyle(ThemeColor.accent)
+            case .skipped: Image(systemName: "minus.circle").resizable().foregroundStyle(ThemeColor.dim)
+            }
         }
+        .frame(width: CheckCircle.size, height: CheckCircle.size)
+        .accessibilityHidden(true)
     }
+}
 
+private extension ForecastStepStatus {
     var word: String {
         switch self {
         case .done: return "Done"
@@ -202,7 +210,7 @@ private struct StepsCard: View {
                 ForEach(Array(forecast.steps.enumerated()), id: \.element.number) { index, step in
                     if index > 0 { Divider().overlay(ThemeColor.line) }
                     HStack(alignment: .firstTextBaseline, spacing: Space.s) {
-                        Image(systemName: step.status.symbol).foregroundStyle(step.status.color).accessibilityHidden(true)
+                        StepMark(status: step.status)
                         VStack(alignment: .leading, spacing: Space.xxs) {
                             HStack(alignment: .firstTextBaseline) {
                                 Text("\(step.number). \(step.title)").textRole(.headline).foregroundStyle(step.status == .skipped ? ThemeColor.dim : ThemeColor.text)
@@ -294,8 +302,8 @@ struct AssumptionsEditor: View {
             Form {
                 Section {
                     money("Starter fund at least", $floor)
-                    Stepper("Or \(s.starterFundMonths) month\(s.starterFundMonths == 1 ? "" : "s") of costs", value: $s.starterFundMonths, in: 0...12)
-                    Stepper("Full fund: \(s.emergencyFundMonths) months of costs", value: $s.emergencyFundMonths, in: 0...24)
+                    StepperRow("Or this many months of costs", value: $s.starterFundMonths, in: 0...12)
+                    StepperRow("Full fund, in months of costs", value: $s.emergencyFundMonths, in: 0...24)
                     accountPicker("Emergency fund in", $s.emergencyAccountID, model.cashAccounts, none: "First savings account")
                     money("Set aside (taxes, known bills)", $reserved)
                 } header: { Text("Emergency fund") } footer: { Text("Set-aside cash is never counted as spare.") }
@@ -317,12 +325,9 @@ struct AssumptionsEditor: View {
                     Button("Reset to the sources' defaults", role: .destructive) { model.resetForecastSettings(); dismiss() }
                 }.listRowBackground(ThemeColor.card.view)
             }
-            .formStyle(.grouped).listSurface()
+            .formStyle(.grouped).rowsInList().listSurface()
             .navigationTitle("Assumptions")
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button("Save") { if let d = draft, model.save(d) { dismiss() } }.disabled(draft == nil) }
-            }
+            .sheetActions(doneTitle: "Save", doneDisabled: draft == nil, onCancel: { dismiss() }, onDone: { if let d = draft, model.save(d) { dismiss() } })
         }
         #if os(macOS)
         .frame(width: 520, height: 640)

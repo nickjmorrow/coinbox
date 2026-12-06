@@ -145,7 +145,7 @@ struct TransactionEditor: View {
     var body: some View {
         Form {
             Picker("Account", selection: $t.accountID) { ForEach(model.openAccounts, id: \.id) { Text($0.name).tag($0.id) } }.disabled(!isNew || isTransferLeg)
-            DatePicker("Date", selection: $date, displayedComponents: .date)
+            DateRow("Date", date: $date)
             if isTransferLeg { LabeledContent("Payee", value: "Transfer") } else {
                 TextField("Payee", text: $payee)
                 let matches = payee.isEmpty ? [] : model.payees.filter { $0.name.localizedCaseInsensitiveContains(payee) && $0.name.caseInsensitiveCompare(payee) != .orderedSame }.prefix(4)
@@ -162,7 +162,7 @@ struct TransactionEditor: View {
                 TextField("Amount", text: $amountText, prompt: Text("0.00")).multilineTextAlignment(.trailing).disabled(isTransferLeg)
             }
             if !isTransferLeg {
-                Toggle("Split between categories", isOn: $splitting.animation()).onChange(of: splitting) { _, on in
+                Toggle("Split between categories", isOn: $splitting.animation()).toggleStyle(.themed).onChange(of: splitting) { _, on in
                     if on, t.splits.isEmpty { t.splits = [SplitLine(categoryID: t.categoryID ?? "", amount: 0), SplitLine(categoryID: "", amount: 0)]; splitTexts = [amountText, ""]; t.categoryID = nil }
                 }
                 if splitting {
@@ -182,7 +182,7 @@ struct TransactionEditor: View {
                 }
             }
             Picker("Status", selection: $t.cleared) { Text("Uncleared").tag(ClearedState.uncleared); Text("Cleared").tag(ClearedState.cleared); Text("Reconciled").tag(ClearedState.reconciled) }
-            Toggle("Approved", isOn: $t.approved)
+            Toggle("Approved", isOn: $t.approved).toggleStyle(.themed)
             HStack {
                 if !isNew { Button("Delete", role: .destructive) { model.delete([t.id]); dismiss() } }
                 Spacer()
@@ -190,7 +190,7 @@ struct TransactionEditor: View {
                 Button(isNew ? "Add" : "Save") { save() }.disabled(!valid).keyboardShortcut(.defaultAction)
             }
         }
-        .formStyle(.grouped).frame(width: 520).padding(Space.l)
+        .formStyle(.grouped).rowsInList().frame(width: 520).padding(Space.l)
         .onAppear {
             date = Fmt.date(t.date)
             payee = model.payeeName(t.payeeID)
@@ -230,10 +230,10 @@ struct ReconcileSheet: View {
             Text("Reconcile \(account.name)").textRole(.titleSmall)
             LabeledContent("Cleared balance here", value: Money.format(cleared)).textRole(.figure)
             TextField("Balance at the bank", text: $balance, prompt: Text("0.00")).multilineTextAlignment(.trailing)
-            DatePicker("Statement date", selection: $date, displayedComponents: .date)
+            DateRow("Statement date", date: $date)
             if let difference {
                 LabeledContent("Difference") { Text(difference == 0 ? "None. Ready to lock." : Money.format(difference)).foregroundStyle(difference == 0 ? ThemeColor.done : ThemeColor.warning).textRole(.figure) }
-                if difference != 0 { Toggle("Add a Reconciliation Balance Adjustment for the difference", isOn: $adjust) }
+                if difference != 0 { Toggle("Add a Reconciliation Balance Adjustment for the difference", isOn: $adjust).toggleStyle(.themed) }
             }
             Text("Reconciling locks every cleared transaction. Mark transactions cleared in the register first.").textRole(.footnote).foregroundStyle(ThemeColor.dim)
             HStack {
@@ -242,7 +242,7 @@ struct ReconcileSheet: View {
                 Button("Reconcile") { if let bank, model.reconcile(accountID: account.id, date: Fmt.iso(date), bankBalance: bank, adjust: adjust) { dismiss() } }
                     .disabled(bank == nil || (difference != 0 && !adjust)).keyboardShortcut(.defaultAction)
             }
-        }.formStyle(.grouped).frame(width: 460).padding(Space.l)
+        }.formStyle(.grouped).rowsInList().frame(width: 460).padding(Space.l)
     }
 }
 #endif

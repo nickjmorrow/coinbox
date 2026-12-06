@@ -100,7 +100,7 @@ struct IncomeEditor: View {
                     TextField("Name", text: $name, prompt: Text("Job"))
                     money("Take-home pay", $net)
                     money("Gross pay (optional)", $gross)
-                    Toggle("Estimate", isOn: $isEstimate)
+                    Toggle("Estimate", isOn: $isEstimate).toggleStyle(.themed)
                     Picker("Deposited into", selection: $depositID) {
                         Text("Not set").tag(String?.none)
                         ForEach(model.cashAccounts, id: \.id) { Text($0.name).tag(String?.some($0.id)) }
@@ -114,7 +114,7 @@ struct IncomeEditor: View {
                     Picker("Paid", selection: $schedule) { ForEach(Schedule.allCases, id: \.self) { Text($0.rawValue).tag($0) } }
                     if schedule == .semiMonthly { dayPicker("First day", $day1); dayPicker("Second day", $day2) }
                     if schedule == .monthly { dayPicker("Day", $day1) }
-                    DatePicker("Next payday", selection: $nextPay, displayedComponents: .date)
+                    DateRow("Next payday", date: $nextPay)
                 }.listRowBackground(ThemeColor.card.view)
                 ForEach($deductions) { $d in
                     Section {
@@ -139,14 +139,9 @@ struct IncomeEditor: View {
                     if let existing { Button("Delete this income", role: .destructive) { model.deleteIncome(existing.id); dismiss() } }
                 }.listRowBackground(ThemeColor.card.view)
             }
-            .formStyle(.grouped).scrollContentBackground(.hidden).screenSurface()
+            .formStyle(.grouped).rowsInList().scrollContentBackground(.hidden).screenSurface()
             .navigationTitle(existing == nil ? "New income" : "Income")
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { if let draft, model.save(draft) { dismiss() } }.disabled(draft == nil)
-                }
-            }
+            .sheetActions(doneTitle: "Save", doneDisabled: draft == nil, onCancel: { dismiss() }, onDone: { if let draft, model.save(draft) { dismiss() } })
         }
         #if os(macOS)
         .frame(width: 500, height: 620)
