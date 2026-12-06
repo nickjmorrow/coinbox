@@ -81,13 +81,13 @@ struct RuleEditor: View {
         Form {
             TextField("Name", text: $rule.name)
             Section("When") {
-                Picker("Bank payee", selection: $payeeMode) { Text("Any").tag("any"); Text("contains").tag("contains"); Text("equals").tag("equals"); Text("matches regex").tag("regex") }
+                PickerRow("Bank payee", selection: $payeeMode, options: ["any", "contains", "equals", "regex"]) { RuleEditor.payeeModeNames[$0] ?? $0 }
                 if payeeMode != "any" { TextField("Text", text: $payeeText) }
-                Picker("Amount", selection: $amountKind) { Text("Any").tag("any"); Text("equals").tag("equals"); Text("between").tag("range"); Text("ends in cents").tag("cents") }
+                PickerRow("Amount", selection: $amountKind, options: ["any", "equals", "range", "cents"]) { RuleEditor.amountKindNames[$0] ?? $0 }
                 if amountKind == "equals" || amountKind == "cents" { TextField(amountKind == "cents" ? "Cents, 0–99" : "Amount (negative for outflows)", text: $amountA) }
                 if amountKind == "range" { TextField("From", text: $amountA); TextField("To", text: $amountB) }
                 TextField("Memo contains", text: $memoText)
-                Picker("Account", selection: $accountID) { Text("Any").tag(String?.none); ForEach(model.openAccounts, id: \.id) { Text($0.name).tag(String?.some($0.id)) } }
+                PickerRow("Account", selection: $accountID, options: [nil] + model.openAccounts.map { String?.some($0.id) }) { $0.map { model.accountName($0) } ?? "Any" }
             }
             Section("Then") {
                 TextField("Rename payee to", text: Binding(get: { rule.actions.renamePayee ?? "" }, set: { rule.actions.renamePayee = $0.isEmpty ? nil : $0 }))
@@ -102,7 +102,7 @@ struct RuleEditor: View {
                 Button("Save") { save(); dismiss() }.disabled(rule.name.trimmingCharacters(in: .whitespaces).isEmpty).keyboardShortcut(.defaultAction)
             }
         }
-        .formStyle(.grouped).frame(width: 500).padding(Space.l)
+        .formStyle(.grouped).rowsInList().frame(width: 500).padding(Space.l)
         .onAppear { load() }
     }
 
@@ -132,6 +132,11 @@ struct RuleEditor: View {
     }
 }
 
+extension RuleEditor {
+    static let payeeModeNames = ["any": "Any", "contains": "contains", "equals": "equals", "regex": "matches regex"]
+    static let amountKindNames = ["any": "Any", "equals": "equals", "range": "between", "cents": "ends in cents"]
+}
+
 struct PayeesView: View {
     @Environment(AppModel.self) private var model
     @State private var search = ""
@@ -144,7 +149,7 @@ struct PayeesView: View {
                     Text("A default category fills in new transactions. It changes by itself when two of the last three agree, unless you lock it.").textRole(.callout).foregroundStyle(ThemeColor.dim)
                 }
                 Spacer()
-                TextField("Search", text: $search).textFieldStyle(.roundedBorder).frame(width: 220)
+                SearchField("Search payees", text: $search).frame(width: 240)
             }.padding(Space.l).background(ThemeColor.bar)
             List(model.payees.filter { $0.transferAccountID == nil && (search.isEmpty || $0.name.localizedCaseInsensitiveContains(search)) }, id: \.id) { p in
                 PayeeRow(payee: p)
@@ -159,8 +164,13 @@ struct PayeeRow: View {
     var body: some View {
         HStack {
             Text(payee.name).frame(maxWidth: .infinity, alignment: .leading)
-            CategoryPicker(title: "", selection: Binding(get: { payee.defaultCategoryID }, set: { var p = payee; p.defaultCategoryID = $0; model.save(p) })).labelsHidden().frame(width: 220)
-            Toggle("Lock", isOn: Binding(get: { payee.defaultLocked }, set: { var p = payee; p.defaultLocked = $0; model.save(p) })).toggleStyle(.checkbox).help("A locked default never changes by itself.")
+            CategoryPicker(title: "Default category", selection: Binding(get: { payee.defaultCategoryID }, set: { var p = payee; p.defaultCategoryID = $0; model.save(p) }), inline: true)
+                .dropdownStyle(.valueOnly).frame(width: 220, alignment: .leading)
+            HStack(spacing: 0) {
+                CheckBox(isOn: Binding(get: { payee.defaultLocked }, set: { var p = payee; p.defaultLocked = $0; model.save(p) }), label: "Lock \(payee.name)'s default")
+                Text("Lock").foregroundStyle(ThemeColor.dim).accessibilityHidden(true)
+            }
+            .help("A locked default never changes by itself.")
         }
     }
 }

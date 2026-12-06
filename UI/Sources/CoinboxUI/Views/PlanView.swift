@@ -202,7 +202,7 @@ struct MoveMoneySheet: View {
         VStack(alignment: .leading, spacing: Space.m) {
             Text("Move money from \(from.name)").textRole(.headline)
             Text("\(Money.format(available)) available").foregroundStyle(ThemeColor.dim).textRole(.callout)
-            CategoryPicker(title: "To", selection: $to, allowNone: false)
+            CategoryPicker(title: "To", selection: $to, allowNone: false, inline: true)
             TextField("Amount", text: $amount, prompt: Text(Fmt.edit(max(0, available)))).multilineTextAlignment(.trailing)
             HStack {
                 Spacer()
@@ -254,6 +254,11 @@ struct MoneyMovesSheet: View {
     }
 }
 
+extension CategorySheet {
+    static let targetKindNames = ["none": "No target", "monthly": "A set amount every month", "weekly": "A set amount every week",
+                                  "yearly": "Once a year", "byDate": "By a date", "every": "Every few months"]
+}
+
 struct CategorySheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -276,15 +281,12 @@ struct CategorySheet: View {
             TextField("Note", text: $note, axis: .vertical).lineLimit(2...4)
             if category.kind == .normal {
                 Section("Target") {
-                    Picker("Needs", selection: $kind) {
-                        Text("No target").tag("none"); Text("A set amount every month").tag("monthly"); Text("A set amount every week").tag("weekly")
-                        Text("Once a year").tag("yearly"); Text("By a date").tag("byDate"); Text("Every few months").tag("every")
-                    }
+                    PickerRow("Needs", selection: $kind, options: ["none", "monthly", "weekly", "yearly", "byDate", "every"]) { CategorySheet.targetKindNames[$0] ?? $0 }
                     if kind != "none" { TextField("Amount", text: $amount).multilineTextAlignment(.trailing) }
                     switch kind {
                     case "monthly": StepperRow("On day", value: $day, in: 1...31)
-                    case "weekly": Picker("Weekday", selection: $weekday) { ForEach(1...7, id: \.self) { Text(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][$0 - 1]).tag($0) } }
-                    case "yearly": Picker("Month", selection: $month) { ForEach(1...12, id: \.self) { Text(MonthKey(year: 2026, month: $0).title.split(separator: " ")[0]).tag($0) } }; StepperRow("On day", value: $day, in: 1...31)
+                    case "weekly": PickerRow("Weekday", selection: $weekday, options: Array(1...7)) { ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][$0 - 1] }
+                    case "yearly": PickerRow("Month", selection: $month, options: Array(1...12)) { String(MonthKey(year: 2026, month: $0).title.split(separator: " ")[0]) }; StepperRow("On day", value: $day, in: 1...31)
                     case "byDate": DateRow("Due", date: $date)
                     case "every": StepperRow("Every how many months", value: $every, in: 2...36); DateRow("Next due", date: $date)
                     default: EmptyView()

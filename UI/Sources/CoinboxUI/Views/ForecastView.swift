@@ -44,9 +44,7 @@ struct ForecastView: View {
                 Text("Forecast").textRole(.title)
             #endif
             Text(Forecast.disclaimer).textRole(.footnote).foregroundStyle(ThemeColor.dim)
-            Picker("Horizon", selection: $months) {
-                Text("1 year").tag(12); Text("2 years").tag(24); Text("5 years").tag(60)
-            }.pickerStyle(.segmented).labelsHidden()
+            SegmentedPill("Horizon", selection: $months, options: [12, 24, 60]) { $0 == 12 ? "1 year" : "\($0 / 12) years" }
         }
     }
 
@@ -374,9 +372,6 @@ struct AssumptionsEditor: View {
     }
 
     private func accountPicker(_ title: String, _ id: Binding<String?>, _ accounts: [Account], none: String) -> some View {
-        Picker(title, selection: id) {
-            Text(none).tag(String?.none)
-            ForEach(accounts, id: \.id) { Text($0.name).tag(Optional($0.id)) }
-        }
+        PickerRow(title, selection: id, options: [nil] + accounts.map { String?.some($0.id) }) { $0.map { model.accountName($0) } ?? none }
     }
 }

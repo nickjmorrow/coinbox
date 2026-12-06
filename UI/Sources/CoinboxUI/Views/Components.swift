@@ -51,25 +51,41 @@ struct AmountPill: View {
     }
 }
 
-/// Category choices grouped by their group, for pickers.
+/// Category choices grouped by their group, searchable: a form row, or with `inline` a dropdown outside a form
+/// (a table cell or split line adds `.dropdownStyle(.valueOnly)`).
 struct CategoryPicker: View {
     @Environment(AppModel.self) private var model
     let title: String
     @Binding var selection: String?
     var allowNone = true
     var includeCards = true
+    var inline = false
 
     var body: some View {
-        Picker(title, selection: $selection) {
-            if allowNone { Text("None").tag(String?.none) }
-            ForEach(model.planGroups, id: \.group.id) { entry in
-                let cats = entry.categories.filter { includeCards || $0.kind == .normal || entry.group.id != CategoryGroup.cardPaymentsID }
-                if !cats.isEmpty {
-                    Section(entry.group.name) { ForEach(cats, id: \.id) { Text($0.name).tag(String?.some($0.id)) } }
-                }
-            }
-            if allowNone || selection == CoinboxCore.Category.readyToAssignID { Section("Inflow") { Text("Ready to Assign").tag(String?.some(CoinboxCore.Category.readyToAssignID)) } }
+        if inline {
+            Dropdown(title.isEmpty ? "Category" : title, selection: $selection, sections: sections, label: name).searchable()
+        } else {
+            PickerRow(title, selection: $selection, sections: sections, name: name).searchable()
         }
+    }
+
+    private var sections: [OptionSection<String?>] {
+        var result: [OptionSection<String?>] = []
+        if allowNone { result.append(OptionSection(options: [nil])) }
+        for entry in model.planGroups {
+            let cats = entry.categories.filter { includeCards || $0.kind == .normal || entry.group.id != CategoryGroup.cardPaymentsID }
+            if !cats.isEmpty { result.append(OptionSection(entry.group.name, options: cats.map { String?.some($0.id) })) }
+        }
+        if allowNone || selection == CoinboxCore.Category.readyToAssignID {
+            result.append(OptionSection("Inflow", options: [CoinboxCore.Category.readyToAssignID]))
+        }
+        return result
+    }
+
+    private func name(_ id: String?) -> String {
+        guard let id else { return allowNone ? "None" : "Choose" }
+        if id == CoinboxCore.Category.readyToAssignID { return "Ready to Assign" }
+        return model.category(id)?.name ?? "Choose"
     }
 }
 

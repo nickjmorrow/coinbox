@@ -23,7 +23,7 @@ struct PayoffView: View {
                     Card {
                         HStack {
                             TextField("Dollars a month for all cards", text: $budget).frame(maxWidth: 240)
-                            Picker("", selection: $strategy) { Text("Avalanche: highest APR first").tag(PayoffStrategy.avalanche); Text("Snowball: smallest balance first").tag(PayoffStrategy.snowball) }.labelsHidden().frame(width: 280)
+                            Dropdown("Strategy", selection: $strategy, options: [PayoffStrategy.avalanche, .snowball]) { $0 == .avalanche ? "Avalanche: highest APR first" : "Snowball: smallest balance first" }
                         }
                     }
                     if let b = Fmt.parse(budget), b > 0, let plan = model.payoff(strategy: strategy, monthlyBudget: b) { result(plan) }

@@ -335,7 +335,7 @@ struct PhoneCategorizeView: View {
                     }.disabled(category == nil && transaction.transferPairID == nil && transaction.splits.isEmpty)
                 }
             }
-            .navigationTitle("Approve").navigationBarTitleDisplayMode(.inline).scrollContentBackground(.hidden).screenSurface()
+            .rowsInList().navigationTitle("Approve").navigationBarTitleDisplayMode(.inline).scrollContentBackground(.hidden).screenSurface()
             .toolbar { ToolbarItem(placement: .topBarLeading) { Button("Cancel") { dismiss() }.tint(ThemeColor.dim) } }
             .onAppear { category = transaction.categoryID; payee = model.payeeName(transaction.payeeID) }
         }.themedSheet()
@@ -351,7 +351,6 @@ struct AddTransactionView: View {
     @State private var payee = ""
     @State private var category: String?
     @State private var accountID: String?
-    @State private var chooseCategory = false
 
     private var amount: Milliunits { Milliunits(cents) * 10 * (isOutflow ? -1 : 1) }
 
@@ -360,7 +359,7 @@ struct AddTransactionView: View {
             HStack {
                 Button("Cancel") { dismiss() }
                 Spacer()
-                Picker("", selection: $isOutflow) { Text("Spent").tag(true); Text("Received").tag(false) }.pickerStyle(.segmented).frame(width: 180)
+                SegmentedPill("Direction", selection: $isOutflow, options: [true, false]) { $0 ? "Spent" : "Received" }.frame(width: 200)
                 Spacer()
                 Color.clear.frame(width: 50)
             }
@@ -372,8 +371,9 @@ struct AddTransactionView: View {
                     HStack { ForEach(Array(matches), id: \.id) { p in Button(p.name) { payee = p.name; if category == nil { category = p.defaultCategoryID } }.buttonStyle(.bordered).controlSize(.small) }; Spacer() }
                 }
                 HStack {
-                    Button { chooseCategory = true } label: { Label(category.map { model.categoryName($0) } ?? "Category", systemImage: "folder").frame(maxWidth: .infinity) }.buttonStyle(.bordered)
-                    Picker("Account", selection: $accountID) { ForEach(model.openAccounts.filter { $0.onBudget }, id: \.id) { Text($0.name).tag(String?.some($0.id)) } }.labelsHidden()
+                    CategoryPicker(title: "Category", selection: $category, inline: true)
+                    Spacer(minLength: Space.s)
+                    Dropdown("Account", selection: $accountID, options: model.openAccounts.filter { $0.onBudget }.map { String?.some($0.id) }) { $0.map { model.accountName($0) } ?? "Choose" }
                 }
             }
             Spacer(minLength: 0)
@@ -381,12 +381,6 @@ struct AddTransactionView: View {
             Button { save() } label: { Text("Save") }.buttonStyle(.primary).disabled(cents == 0 || accountID == nil)
         }
         .padding(Space.l).screenSurface().sharedTheme(.coinbox)
-        .sheet(isPresented: $chooseCategory) {
-            NavigationStack {
-                Form { CategoryPicker(title: "Category", selection: $category).pickerStyle(.inline) }.navigationTitle("Category").navigationBarTitleDisplayMode(.inline)
-                    .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { chooseCategory = false }.fontWeight(.semibold).tint(ThemeColor.accent) } }
-            }.themedSheet(detents: [.large])
-        }
         .onAppear { accountID = accountID ?? model.cashAccounts.first { $0.kind == .cash }?.id ?? model.cashAccounts.first?.id }
     }
 

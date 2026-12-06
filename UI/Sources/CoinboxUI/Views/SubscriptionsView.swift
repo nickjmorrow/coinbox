@@ -66,19 +66,11 @@ struct SubscriptionsView: View {
 
     /// All subscriptions, or the ones billed to one account (for replacing its card).
     private var accountMenu: some View {
-        Menu {
-            Button("All subscriptions") { accountID = nil }
-            Section("By card") {
-                ForEach(model.cardSummaries(), id: \.accountID) { c in
-                    Button("\(c.accountName) (\(c.active))") { accountID = c.accountID }
-                }
-            }
-        } label: {
-            Chip(accountID.map { model.accountName($0) } ?? "All", trailingSystemImage: "chevron.down", tone: .accent)
+        let cards = model.cardSummaries()
+        return MenuChip("Card", systemImage: "creditcard", selection: $accountID, options: cards.map(\.accountID), noneLabel: "All subscriptions") { id in
+            cards.first { $0.accountID == id }.map { "\($0.accountName) (\($0.active))" } ?? model.accountName(id)
         }
-        .menuStyle(.button).buttonStyle(.plain).fixedSize()
         .accessibilityLabel("Show subscriptions for")
-        .accessibilityValue(accountID.map { model.accountName($0) } ?? "All accounts")
     }
 
     private func figure(_ title: String, _ amount: Milliunits, _ color: ThemeColor, suffix: String = "") -> some View {

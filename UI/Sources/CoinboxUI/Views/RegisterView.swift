@@ -44,7 +44,7 @@ struct RegisterView: View {
                     Button("Delete", role: .destructive) { selection = ids; confirmDelete = true }
                 }
             } primaryAction: { ids in if let id = ids.first, let t = rows.first(where: { $0.id == id }) { editing = t } }
-            .scrollContentBackground(.hidden)
+            .sharedTable()
         }
         .screenSurface()
         .sheet(item: $editing) { TransactionEditor(transaction: $0, isNew: false).sharedTheme(.coinbox) }
@@ -70,14 +70,13 @@ struct RegisterView: View {
                 Button { adding = true } label: { Label("Add", systemImage: "plus") }.buttonStyle(.borderedProminent).keyboardShortcut("n", modifiers: .command)
             }
             HStack(spacing: Space.m) {
-                HStack { Image(systemName: "magnifyingglass").foregroundStyle(ThemeColor.dim); TextField("Search payee, memo, category, amount, date", text: $search).textFieldStyle(.plain) }
-                    .padding(Space.s).background(RoundedRectangle(cornerRadius: Radius.control, style: .continuous).fill(ThemeColor.field))
-                Toggle("Needs approval", isOn: $onlyUnapproved).toggleStyle(.checkbox)
-                if !selection.isEmpty {
-                    Divider().frame(height: 18)
-                    Text("\(selection.count) selected").foregroundStyle(ThemeColor.dim)
+                SearchField("Search payee, memo, category, amount, date", text: $search)
+                FilterChip("Needs approval", isOn: onlyUnapproved) { onlyUnapproved.toggle() }
+            }
+            if !selection.isEmpty {
+                SelectionBar(count: selection.count, onClear: { selection = [] }) {
                     Button("Approve") { model.approve(Array(selection)) }
-                    Menu("Categorize") { categoryMenu(Array(selection)) }.menuStyle(.button).fixedSize()
+                    Menu("Categorize") { categoryMenu(Array(selection)) }.fixedSize()
                     Button("Delete", role: .destructive) { confirmDelete = true }
                 }
             }
@@ -144,7 +143,7 @@ struct TransactionEditor: View {
 
     var body: some View {
         Form {
-            Picker("Account", selection: $t.accountID) { ForEach(model.openAccounts, id: \.id) { Text($0.name).tag($0.id) } }.disabled(!isNew || isTransferLeg)
+            PickerRow("Account", selection: $t.accountID, options: model.openAccounts.map(\.id)) { model.accountName($0) }.disabled(!isNew || isTransferLeg)
             DateRow("Date", date: $date)
             if isTransferLeg { LabeledContent("Payee", value: "Transfer") } else {
                 TextField("Payee", text: $payee)
@@ -158,7 +157,7 @@ struct TransactionEditor: View {
             }
             TextField("Memo", text: Binding(get: { t.memo ?? "" }, set: { t.memo = $0.isEmpty ? nil : $0 }))
             HStack {
-                Picker("", selection: $isOutflow) { Text("Outflow").tag(true); Text("Inflow").tag(false) }.pickerStyle(.segmented).labelsHidden().frame(width: 170).disabled(isTransferLeg)
+                SegmentedPill("Direction", selection: $isOutflow, options: [true, false]) { $0 ? "Outflow" : "Inflow" }.frame(width: 170).disabled(isTransferLeg)
                 TextField("Amount", text: $amountText, prompt: Text("0.00")).multilineTextAlignment(.trailing).disabled(isTransferLeg)
             }
             if !isTransferLeg {
@@ -168,7 +167,7 @@ struct TransactionEditor: View {
                 if splitting {
                     ForEach(t.splits.indices, id: \.self) { i in
                         HStack {
-                            CategoryPicker(title: "", selection: Binding(get: { t.splits[i].categoryID.isEmpty ? nil : t.splits[i].categoryID }, set: { t.splits[i].categoryID = $0 ?? "" }), allowNone: false).labelsHidden()
+                            CategoryPicker(title: "", selection: Binding(get: { t.splits[i].categoryID.isEmpty ? nil : t.splits[i].categoryID }, set: { t.splits[i].categoryID = $0 ?? "" }), allowNone: false, inline: true).dropdownStyle(.valueOnly)
                             TextField("Amount", text: Binding(get: { i < splitTexts.count ? splitTexts[i] : "" }, set: { if i < splitTexts.count { splitTexts[i] = $0 } }))
                                 .multilineTextAlignment(.trailing).frame(width: 100)
                         }
@@ -181,7 +180,7 @@ struct TransactionEditor: View {
                     }
                 }
             }
-            Picker("Status", selection: $t.cleared) { Text("Uncleared").tag(ClearedState.uncleared); Text("Cleared").tag(ClearedState.cleared); Text("Reconciled").tag(ClearedState.reconciled) }
+            PickerRow("Status", selection: $t.cleared, options: [ClearedState.uncleared, .cleared, .reconciled]) { $0.rawValue.capitalized }
             Toggle("Approved", isOn: $t.approved).toggleStyle(.themed)
             HStack {
                 if !isNew { Button("Delete", role: .destructive) { model.delete([t.id]); dismiss() } }

@@ -101,32 +101,26 @@ struct IncomeEditor: View {
                     money("Take-home pay", $net)
                     money("Gross pay (optional)", $gross)
                     Toggle("Estimate", isOn: $isEstimate).toggleStyle(.themed)
-                    Picker("Deposited into", selection: $depositID) {
-                        Text("Not set").tag(String?.none)
-                        ForEach(model.cashAccounts, id: \.id) { Text($0.name).tag(String?.some($0.id)) }
-                    }
+                    accountRow("Deposited into", $depositID, model.cashAccounts)
                 } footer: {
                     Text("Both are per paycheck. Take-home is what lands in the bank. Gross is before taxes and deductions; the retirement savings rate is measured against it. "
                         + "Estimate marks pay that isn't from a pay stub yet; changing either amount clears it.")
                 }
                     .listRowBackground(ThemeColor.card.view)
                 Section("Schedule") {
-                    Picker("Paid", selection: $schedule) { ForEach(Schedule.allCases, id: \.self) { Text($0.rawValue).tag($0) } }
+                    PickerRow("Paid", selection: $schedule, options: Schedule.allCases) { $0.rawValue }
                     if schedule == .semiMonthly { dayPicker("First day", $day1); dayPicker("Second day", $day2) }
                     if schedule == .monthly { dayPicker("Day", $day1) }
                     DateRow("Next payday", date: $nextPay)
                 }.listRowBackground(ThemeColor.card.view)
                 ForEach($deductions) { $d in
                     Section {
-                        Picker("Kind", selection: $d.kind) { Text("Retirement").tag(DeductionKind.retirement); Text("HSA").tag(DeductionKind.hsa); Text("Other").tag(DeductionKind.other) }
+                        PickerRow("Kind", selection: $d.kind, options: [DeductionKind.retirement, .hsa, .other]) { $0 == .hsa ? "HSA" : $0 == .retirement ? "Retirement" : "Other" }
                         TextField("Name", text: $d.name, prompt: Text(d.kind == .retirement ? "401(k)" : d.kind == .hsa ? "HSA" : "Health insurance"))
                         money("Each paycheck", $d.amount)
                         if d.kind != .other {
                             money("Employer adds", $d.employer)
-                            Picker("Goes into", selection: $d.accountID) {
-                                Text("Not set").tag(String?.none)
-                                ForEach(model.trackingAccounts, id: \.id) { Text($0.name).tag(String?.some($0.id)) }
-                            }
+                            accountRow("Goes into", $d.accountID, model.trackingAccounts)
                         }
                         if d.kind == .retirement { money("Full match at", $d.fullMatch) }
                         Button("Remove deduction", role: .destructive) { deductions.removeAll { $0.id == d.id } }
@@ -162,10 +156,11 @@ struct IncomeEditor: View {
     }
 
     private func dayPicker(_ title: String, _ day: Binding<Int>) -> some View {
-        Picker(title, selection: day) {
-            ForEach(1...30, id: \.self) { Text("\($0)").tag($0) }
-            Text("Last day").tag(31)
-        }
+        PickerRow(title, selection: day, options: Array(1...31)) { $0 == 31 ? "Last day" : "\($0)" }
+    }
+
+    private func accountRow(_ title: String, _ id: Binding<String?>, _ accounts: [Account]) -> some View {
+        PickerRow(title, selection: id, options: [nil] + accounts.map { String?.some($0.id) }) { $0.map { model.accountName($0) } ?? "Not set" }
     }
 
     private func load() {

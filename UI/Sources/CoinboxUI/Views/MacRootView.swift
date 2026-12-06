@@ -121,9 +121,7 @@ struct AddAccountSheet: View {
     var body: some View {
         Form {
             TextField("Name", text: $name)
-            Picker("Type", selection: $kind) {
-                ForEach(AccountKind.allCases, id: \.self) { Text($0.label).tag($0) }
-            }
+            PickerRow("Type", selection: $kind, options: AccountKind.allCases) { $0.label }
             TextField("Balance", text: $balance, prompt: Text("0.00"))
             DateRow("As of", date: $date)
             Text([.mortgage, .loan, .asset].contains(kind) ? "Tracking accounts stay out of the plan." : kind == .creditCard ? "Enter what you owe as a negative amount. A payment category is created for the card." : "The balance becomes money to assign.")
