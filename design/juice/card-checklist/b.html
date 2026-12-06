@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Coinbox — Recurring Charges</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #fdfbf8;
+      --bg-screen: #ffffff;
+      --bg-subtle: #fbf9f9;
+      --ink-primary: #111111;
+      --ink-strong: #050505;
+      --ink-secondary: #555555;
+      --ink-muted: #666666;
+      --ink-stopped: #888888;
+      --rule-hairline: #f3f3f3;
+      --rule-soft: #e9e7e4;
+      --rule-mid: #dddddd;
+      --yellow-tag: #ffe159;
+      --yellow-tile: #ffe25b;
+      --yellow-pill: #ffe35c;
+      --yellow-soft: #fff0a5;
+      --coral: #ff7450;
+      --stopped-bg: #eeeeee;
+      --radius-phone: 48px;
+      --radius-pill: 40px;
+      --radius-tile: 10px;
+      --radius-card: 12px;
+      --radius-tag: 5px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    /* iPhone 390x844 Frame (matching Coinbox style system: 48px radius, 12px #111111 bezel, no shadow) */
+    .phone {
+      width: 390px;
+      height: 844px;
+      max-height: calc(100vh - 48px);
+      background: var(--bg-screen);
+      border: 12px solid var(--ink-primary);
+      border-radius: var(--radius-phone);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Status bar */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px 8px;
+      flex-shrink: 0;
+      background: var(--bg-screen);
+    }
+
+    .status-time {
+      font-size: 15px;
+      font-weight: 700;
+      color: #000000;
+      letter-spacing: -0.2px;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #000000;
+    }
+
+    .status-icons svg {
+      display: block;
+    }
+
+    /* Top navigation bar */
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 20px 12px;
+      flex-shrink: 0;
+      background: var(--bg-screen);
+    }
+
+    .nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 150ms ease;
+    }
+
+    .nav-btn:hover {
+      background-color: var(--rule-hairline);
+    }
+
+    .nav-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-strong);
+      letter-spacing: -0.2px;
+    }
+
+    .nav-spacer {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Account selector strip */
+    .account-bar {
+      padding: 0 20px 14px;
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+      background: var(--bg-screen);
+    }
+
+    .account-pill {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: var(--radius-card);
+      border: 1px solid var(--rule-soft);
+      background: var(--bg-screen);
+      color: var(--ink-primary);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 160ms ease, border-color 160ms ease;
+    }
+
+    .account-pill:hover {
+      background: var(--bg-subtle);
+    }
+
+    .account-pill[aria-pressed="true"] {
+      background: var(--ink-primary);
+      border-color: var(--ink-primary);
+      color: #ffffff;
+    }
+
+    .account-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .account-badge--checking {
+      background: var(--ink-primary);
+      color: #ffffff;
+    }
+
+    .account-pill[aria-pressed="true"] .account-badge--checking {
+      background: var(--yellow-tile);
+      color: var(--ink-primary);
+    }
+
+    .account-badge--travel {
+      background: var(--yellow-tile);
+      color: var(--ink-primary);
+    }
+
+    .account-meta {
+      min-width: 0;
+    }
+
+    .account-name {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .account-sub {
+      display: block;
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 1px;
+    }
+
+    .account-pill[aria-pressed="true"] .account-sub {
+      color: #cccccc;
+    }
+
+    /* Scrollable content */
+    .screen-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 20px 24px;
+      scrollbar-width: none;
+    }
+
+    .screen-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Checklist Progress Summary (Lead element) */
+    .progress-card {
+      border: 1px solid var(--rule-hairline);
+      background: var(--bg-subtle);
+      border-radius: var(--radius-card);
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .progress-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .progress-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--ink-strong);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--rule-soft);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--ink-primary);
+      border-radius: 99px;
+      transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease;
+    }
+
+    .progress-fill.is-complete {
+      background: #07966c;
+    }
+
+    /* Section headers */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 20px 0 8px;
+    }
+
+    .section-head:first-of-type {
+      margin-top: 4px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .section-count {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--coral);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .section-count--muted {
+      color: var(--ink-stopped);
+    }
+
+    /* Merchant list */
+    .merchant-list {
+      list-style: none;
+    }
+
+    .merchant-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--rule-hairline);
+      transition: opacity 180ms ease;
+    }
+
+    .merchant-row:last-child {
+      border-bottom: none;
+    }
+
+    .merchant-row--interactive {
+      cursor: pointer;
+    }
+
+    .merchant-row--interactive:active {
+      opacity: 0.72;
+    }
+
+    /* 42px rounded-square merchant tiles (from style system) */
+    .tile {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-tile);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .tile--dark {
+      background: var(--ink-primary);
+      color: #ffffff;
+    }
+
+    .tile--light {
+      background: #ffffff;
+      color: var(--ink-primary);
+      border: 1px solid var(--rule-soft);
+    }
+
+    .tile--stopped {
+      background: #ffffff;
+      color: var(--ink-stopped);
+      border: 1px solid var(--rule-hairline);
+    }
+
+    .merchant-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .merchant-name-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .merchant-name {
+      font-size: 16px;
+      font-weight: 400;
+      color: var(--ink-primary);
+      line-height: 1.25;
+    }
+
+    .merchant-meta {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+
+    /* Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 500;
+      line-height: 1;
+      padding: 4px 6px;
+      border-radius: var(--radius-tag);
+      white-space: nowrap;
+    }
+
+    .tag--updated {
+      background: var(--yellow-tag);
+      color: var(--ink-primary);
+    }
+
+    .tag--moved {
+      background: var(--yellow-soft);
+      color: var(--ink-primary);
+    }
+
+    .tag--stopped {
+      background: var(--stopped-bg);
+      color: var(--ink-stopped);
+    }
+
+    /* Right column: amount + checklist tick */
+    .merchant-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .merchant-amount {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .check-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.75px solid var(--rule-mid);
+      background: #ffffff;
+      color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+    }
+
+    .check-btn[aria-checked="true"] {
+      background: var(--ink-primary);
+      border-color: var(--ink-primary);
+      color: #ffffff;
+    }
+
+    /* Stopped merchant state */
+    .merchant-row--stopped .merchant-name,
+    .merchant-row--stopped .merchant-amount,
+    .merchant-row--stopped .merchant-meta {
+      color: var(--ink-stopped);
+    }
+
+    /* Brief history disclaimer */
+    .history-note {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--rule-hairline);
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    /* Bottom Home Indicator */
+    .home-bar {
+      padding: 8px 0 9px;
+      display: flex;
+      justify-content: center;
+      flex-shrink: 0;
+      background: var(--bg-screen);
+    }
+
+    .home-indicator {
+      width: 100px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--ink-primary);
+    }
+
+    /* Ledger-settling entrance animation */
+    @keyframes rowIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .merchant-row {
+      animation: rowIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .merchant-row {
+        animation: none;
+      }
+      .progress-fill,
+      .check-btn,
+      .account-pill {
+        transition: none;
+      }
+    }
+
+    /* Full-bleed on actual iPhone / narrow screens */
+    @media (max-width: 430px) {
+      body {
+        padding: 0;
+        background: var(--bg-screen);
+      }
+      .phone {
+        width: 100%;
+        height: 100%;
+        max-height: none;
+        border: none;
+        border-radius: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="phone" aria-label="Coinbox Recurring Charges">
+    <!-- iOS Status Bar -->
+    <div class="status-bar" aria-hidden="true">
+      <span class="status-time">9:41</span>
+      <div class="status-icons">
+        <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor">
+          <rect x="0" y="7" width="3" height="4" rx="1"/>
+          <rect x="4.5" y="5" width="3" height="6" rx="1"/>
+          <rect x="9" y="2.5" width="3" height="8.5" rx="1"/>
+          <rect x="13.5" y="0" width="3" height="11" rx="1"/>
+        </svg>
+        <svg width="15" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+          <circle cx="12" cy="19.5" r="1" fill="currentColor"/>
+        </svg>
+        <svg width="24" height="12" viewBox="0 0 24 12" fill="none">
+          <rect x="1" y="1" width="19" height="10" rx="2.5" stroke="currentColor" stroke-width="1.2"/>
+          <rect x="3" y="3" width="15" height="6" rx="1" fill="currentColor"/>
+          <path d="M22 4v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- App Navigation -->
+    <header class="nav-bar">
+      <button class="nav-btn" type="button" aria-label="Back">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </button>
+      <h1 class="nav-title">Subscriptions</h1>
+      <div class="nav-spacer" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <rect x="2" y="2" width="20" height="20" rx="6" fill="#111111"/>
+          <circle cx="12" cy="12" r="5.5" stroke="#ffffff" stroke-width="2"/>
+          <rect x="10.5" y="10.5" width="3" height="3" rx="0.5" fill="#ffffff"/>
+        </svg>
+      </div>
+    </header>
+
+    <!-- Account Switcher -->
+    <nav class="account-bar" aria-label="Choose account or card">
+      <button class="account-pill" type="button" data-account="checking" aria-pressed="true">
+        <span class="account-badge account-badge--checking" aria-hidden="true">C</span>
+        <span class="account-meta">
+          <span class="account-name">Everyday Checking</span>
+          <span class="account-sub">4 active</span>
+        </span>
+      </button>
+      <button class="account-pill" type="button" data-account="travel" aria-pressed="false">
+        <span class="account-badge account-badge--travel" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+          </svg>
+        </span>
+        <span class="account-meta">
+          <span class="account-name">Travel Card</span>
+          <span class="account-sub">1 active</span>
+        </span>
+      </button>
+    </nav>
+
+    <!-- Scrollable Ledger -->
+    <div class="screen-scroll" id="screen-content">
+      <!-- Card Replacement Checklist Progress -->
+      <section class="progress-card" aria-live="polite">
+        <div class="progress-top">
+          <span class="progress-title" id="progress-text">1 of 4 updated</span>
+          <span class="progress-label">New card checklist</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="1" id="progress-bar">
+          <div class="progress-fill" id="progress-fill" style="width: 25%"></div>
+        </div>
+      </section>
+
+      <!-- Active Subscriptions -->
+      <div class="section-head">
+        <h2 class="section-title">Active</h2>
+        <span class="section-count" id="active-count">4</span>
+      </div>
+      <ul class="merchant-list" id="active-list"></ul>
+
+      <!-- Moved Subscriptions -->
+      <div id="moved-section">
+        <div class="section-head">
+          <h2 class="section-title">Moved</h2>
+          <span class="section-count section-count--muted" id="moved-count">1</span>
+        </div>
+        <ul class="merchant-list" id="moved-list"></ul>
+      </div>
+
+      <!-- Ended Subscriptions -->
+      <div id="ended-section">
+        <div class="section-head">
+          <h2 class="section-title">Ended</h2>
+          <span class="section-count section-count--muted" id="ended-count">1</span>
+        </div>
+        <ul class="merchant-list" id="ended-list"></ul>
+      </div>
+
+      <p class="history-note">
+        Detected from account transaction history, not physical card number.
+      </p>
+    </div>
+
+    <!-- iOS Home Indicator -->
+    <div class="home-bar" aria-hidden="true">
+      <div class="home-indicator"></div>
+    </div>
+  </main>
+
+  <script>
+    const ICONS = {
+      play: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="7 4 20 12 7 20 7 4"/></svg>`,
+      gym: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="12" x2="18" y2="12"/><rect x="3" y="8" width="3" height="8" rx="1"/><rect x="18" y="8" width="3" height="8" rx="1"/></svg>`,
+      news: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/></svg>`,
+      cloud: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H7a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17.2 9.2 4 4 0 0 1 17.5 19Z"/></svg>`,
+      camera: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7l1.5-2.5h5L16 7"/><circle cx="12" cy="13.5" r="3"/></svg>`,
+      bowl: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16a7 7 0 0 1-14 0Z"/><line x1="9" y1="6" x2="9" y2="9"/><line x1="15" y1="6" x2="15" y2="9"/></svg>`,
+      check: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`
+    };
+
+    const ACCOUNTS = {
+      checking: {
+        name: 'Everyday Checking',
+        active: [
+          { id: 'streamly', name: 'Streamly', amount: '$15.49', freq: 'Monthly', last: 'Nov 14', next: 'Dec 14', updated: false, updatedDate: '', tile: 'dark', icon: 'play' },
+          { id: 'gym', name: 'Gym Club', amount: '$45.00', freq: 'Monthly', last: 'Nov 20', next: 'Dec 20', updated: false, updatedDate: '', tile: 'dark', icon: 'gym' },
+          { id: 'newsdaily', name: 'Newsdaily', amount: '$120.00', freq: 'Yearly', last: 'Jan 2', next: 'Jan 2', updated: false, updatedDate: '', tile: 'light', icon: 'news' },
+          { id: 'cloud', name: 'Cloud Locker', amount: '$2.99', freq: 'Monthly', last: 'Nov 6', next: 'Dec 6', updated: true, updatedDate: 'Dec 6', tile: 'light', icon: 'cloud' }
+        ],
+        moved: [
+          { id: 'photo', name: 'Photo Pro', amount: '$9.99', freq: 'Monthly', movedTo: 'Now on Travel Card', since: 'Oct 5', tile: 'dark', icon: 'camera' }
+        ],
+        ended: [
+          { id: 'mealkit', name: 'Meal Kit', amount: '$64.00', freq: 'Every 2 wks', last: 'Oct 23', tile: 'stopped', icon: 'bowl' }
+        ]
+      },
+      travel: {
+        name: 'Travel Card',
+        active: [
+          { id: 'photo-travel', name: 'Photo Pro', amount: '$9.99', freq: 'Monthly', last: 'Nov 5', next: 'Dec 5', updated: false, updatedDate: '', tile: 'dark', icon: 'camera' }
+        ],
+        moved: [],
+        ended: []
+      }
+    };
+
+    let currentAccountKey = 'checking';
+
+    const activeList = document.getElementById('active-list');
+    const movedList = document.getElementById('moved-list');
+    const endedList = document.getElementById('ended-list');
+    const movedSection = document.getElementById('moved-section');
+    const endedSection = document.getElementById('ended-section');
+    const activeCount = document.getElementById('active-count');
+    const movedCount = document.getElementById('moved-count');
+    const endedCount = document.getElementById('ended-count');
+    const progressText = document.getElementById('progress-text');
+    const progressBar = document.getElementById('progress-bar');
+    const progressFill = document.getElementById('progress-fill');
+
+    function renderAccount(key) {
+      currentAccountKey = key;
+      const account = ACCOUNTS[key];
+
+      // Update switcher pills
+      document.querySelectorAll('.account-pill').forEach(btn => {
+        btn.setAttribute('aria-pressed', btn.dataset.account === key ? 'true' : 'false');
+      });
+
+      // Update progress
+      const total = account.active.length;
+      const done = account.active.filter(item => item.updated).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      progressText.textContent = `${done} of ${total} updated`;
+      progressBar.setAttribute('aria-valuemax', String(total));
+      progressBar.setAttribute('aria-valuenow', String(done));
+      progressFill.style.width = `${pct}%`;
+      progressFill.classList.toggle('is-complete', total > 0 && done === total);
+
+      // Render active
+      activeCount.textContent = String(total);
+      activeList.innerHTML = account.active.map((item, idx) => {
+        const meta = item.updated && item.updatedDate
+          ? `${item.freq} · Updated ${item.updatedDate} · Next ${item.next}`
+          : `${item.freq} · Last ${item.last} · Next ${item.next}`;
+        return `
+          <li class="merchant-row merchant-row--interactive" style="animation-delay: ${idx * 45}ms" data-id="${item.id}">
+            <div class="tile tile--${item.tile}" aria-hidden="true">${ICONS[item.icon]}</div>
+            <div class="merchant-info">
+              <div class="merchant-name-line">
+                <span class="merchant-name">${item.name}</span>
+                ${item.updated ? '<span class="tag tag--updated">Updated</span>' : ''}
+              </div>
+              <div class="merchant-meta">${meta}</div>
+            </div>
+            <div class="merchant-right">
+              <span class="merchant-amount">${item.amount}</span>
+              <button
+                class="check-btn"
+                type="button"
+                role="checkbox"
+                aria-checked="${item.updated ? 'true' : 'false'}"
+                aria-label="Mark ${item.name} as updated"
+              >${ICONS.check}</button>
+            </div>
+          </li>
+        `;
+      }).join('');
+
+      // Render moved
+      if (account.moved.length) {
+        movedSection.hidden = false;
+        movedCount.textContent = String(account.moved.length);
+        movedList.innerHTML = account.moved.map((item, idx) => `
+          <li class="merchant-row" style="animation-delay: ${(total + idx) * 45}ms">
+            <div class="tile tile--${item.tile}" aria-hidden="true">${ICONS[item.icon]}</div>
+            <div class="merchant-info">
+              <div class="merchant-name-line">
+                <span class="merchant-name">${item.name}</span>
+                <span class="tag tag--moved">${item.movedTo}</span>
+              </div>
+              <div class="merchant-meta">${item.freq} · Since ${item.since}</div>
+            </div>
+            <div class="merchant-right">
+              <span class="merchant-amount">${item.amount}</span>
+            </div>
+          </li>
+        `).join('');
+      } else {
+        movedSection.hidden = true;
+      }
+
+      // Render ended
+      if (account.ended.length) {
+        endedSection.hidden = false;
+        endedCount.textContent = String(account.ended.length);
+        endedList.innerHTML = account.ended.map((item, idx) => `
+          <li class="merchant-row merchant-row--stopped" style="animation-delay: ${(total + account.moved.length + idx) * 45}ms">
+            <div class="tile tile--${item.tile}" aria-hidden="true">${ICONS[item.icon]}</div>
+            <div class="merchant-info">
+              <div class="merchant-name-line">
+                <span class="merchant-name">${item.name}</span>
+                <span class="tag tag--stopped">Stopped</span>
+              </div>
+              <div class="merchant-meta">${item.freq} · Last ${item.last}</div>
+            </div>
+            <div class="merchant-right">
+              <span class="merchant-amount">${item.amount}</span>
+            </div>
+          </li>
+        `).join('');
+      } else {
+        endedSection.hidden = true;
+      }
+    }
+
+    // Toggle checklist item on row or checkbox click
+    activeList.addEventListener('click', (e) => {
+      const row = e.target.closest('.merchant-row--interactive');
+      if (!row) return;
+      const item = ACCOUNTS[currentAccountKey].active.find(m => m.id === row.dataset.id);
+      if (!item) return;
+      item.updated = !item.updated;
+      if (item.updated && !item.updatedDate) {
+        item.updatedDate = 'Today';
+      }
+      renderAccount(currentAccountKey);
+    });
+
+    // Account switching
+    document.querySelectorAll('.account-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.account !== currentAccountKey) {
+          renderAccount(btn.dataset.account);
+        }
+      });
+    });
+
+    // Initial render
+    renderAccount('checking');
+  </script>
+</body>
+</html>

@@ -19,7 +19,7 @@ struct SubscriptionsView: View {
             header(report, unreviewed: all.filter { $0.state == .active && $0.decision == nil }.count)
             Divider().overlay(ThemeColor.line)
             if let accountID {
-                CardChecklistView(accountID: accountID)
+                CardChecklistView(accountID: Binding(get: { accountID }, set: { self.accountID = $0 }), showsAccountChips: false)
             } else {
                 review(all)
             }

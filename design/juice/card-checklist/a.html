@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Coinbox — Recurring Charges</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ground: #f8f6f8;
+    --surface: #ffffff;
+    --ink: #171717;
+    --muted: #888888;
+    --label: #999999;
+    --pill-neutral: #f0edf0;
+    --pill-dark: #e5e1e5;
+    --pill-subtle: #f1f0f4;
+    --border-light: #eeeeee;
+    --border-mid: #dddddd;
+    --accent-blue: #4963eb;
+    --accent-toggle: #365bdb;
+    --accent-slate: #425fa8;
+    --accent-navy: #183551;
+    --accent-green: #237564;
+    --accent-red: #f5422b;
+    --shadow-row: 0 10px 22px rgba(0, 0, 0, 0.03);
+    --radius-pill: 30px;
+    --radius-card: 14px;
+    --radius-row: 12px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    background-color: var(--ground);
+    color: var(--ink);
+    font-family: 'Arimo', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 14px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  /* Centering wrapper for desktop preview; full-bleed on iPhone */
+  .app-shell {
+    width: 100%;
+    max-width: 414px;
+    min-height: 100vh;
+    margin: 0 auto;
+    background-color: var(--ground);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  /* iOS Status Bar */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 24px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .status-icons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .status-icons svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+  }
+
+  /* Top Navigation Bar */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 20px 14px;
+  }
+
+  .nav-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: none;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 6px 0;
+  }
+
+  .brand-mark {
+    width: 22px;
+    height: 22px;
+    color: var(--ink);
+  }
+
+  /* Main Content */
+  .screen-body {
+    flex: 1;
+    padding: 4px 20px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  /* Header & Account Switcher */
+  .header-block {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .screen-title {
+    font-size: 28px;
+    font-weight: 400;
+    letter-spacing: -0.8px;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+
+  .account-switcher {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .account-switcher::-webkit-scrollbar {
+    display: none;
+  }
+
+  .account-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-mid);
+    background-color: var(--surface);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  .account-pill .card-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .account-pill.is-active {
+    background-color: var(--accent-blue);
+    border-color: var(--accent-blue);
+    color: #ffffff;
+  }
+
+  .account-pill.is-active .card-dot {
+    background-color: #ffffff !important;
+  }
+
+  /* Checklist Progress Card */
+  .progress-card {
+    background-color: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-card);
+    padding: 16px 18px;
+    box-shadow: var(--shadow-row);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .progress-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .progress-heading {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: -0.2px;
+  }
+
+  .progress-count {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent-blue);
+    white-space: nowrap;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 6px;
+    background-color: var(--pill-neutral);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background-color: var(--accent-blue);
+    border-radius: 99px;
+    transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Sections */
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .section-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--label);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding-left: 2px;
+  }
+
+  .merchant-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Merchant Row */
+  .merchant-row {
+    background-color: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-row);
+    padding: 14px 14px;
+    box-shadow: var(--shadow-row);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: border-color 150ms ease, opacity 200ms ease, transform 240ms ease;
+    animation: rowIn 280ms ease both;
+  }
+
+  @keyframes rowIn {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .merchant-row.is-interactive {
+    cursor: pointer;
+  }
+
+  .merchant-row.is-interactive:active {
+    transform: scale(0.99);
+  }
+
+  .merchant-row.is-updated {
+    border-color: var(--border-light);
+    background-color: #fcfbfc;
+  }
+
+  .merchant-row.is-muted {
+    background-color: rgba(255, 255, 255, 0.72);
+    box-shadow: none;
+  }
+
+  /* Checkbox button */
+  .check-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border-mid);
+    background-color: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: transparent;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  .merchant-row.is-updated .check-btn {
+    background-color: var(--accent-toggle);
+    border-color: var(--accent-toggle);
+    color: #ffffff;
+  }
+
+  .check-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* Merchant Dot (for non-checklist rows) */
+  .merchant-dot-wrap {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .merchant-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  /* Row Content */
+  .merchant-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .merchant-name-line {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .name-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .merchant-name {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .merchant-row.is-updated .merchant-name {
+    color: var(--muted);
+  }
+
+  .merchant-meta {
+    font-size: 12px;
+    color: var(--label);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .merchant-right {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .merchant-amount {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.2px;
+  }
+
+  .merchant-row.is-updated .merchant-amount,
+  .merchant-row.is-muted .merchant-amount {
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .merchant-cadence {
+    font-size: 11px;
+    color: var(--label);
+  }
+
+  /* Status Pills */
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: var(--radius-pill);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .status-pill.updated {
+    background-color: var(--pill-subtle);
+    color: var(--accent-slate);
+  }
+
+  .status-pill.moved {
+    background-color: var(--pill-subtle);
+    color: var(--accent-navy);
+  }
+
+  .status-pill.stopped {
+    background-color: var(--pill-neutral);
+    color: var(--muted);
+  }
+
+  /* Footnote */
+  .footnote {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--label);
+    text-align: center;
+    padding: 4px 12px 0;
+  }
+
+  /* Home Indicator */
+  .home-indicator-wrap {
+    padding: 12px 0 8px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .home-indicator {
+    width: 134px;
+    height: 5px;
+    border-radius: 99px;
+    background-color: var(--ink);
+    opacity: 0.18;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .merchant-row,
+    .progress-fill,
+    .account-pill,
+    .check-btn {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- iOS Status Bar -->
+    <header class="status-bar" aria-hidden="true">
+      <span>9:41</span>
+      <div class="status-icons">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="18" x2="4" y2="14"></line>
+          <line x1="9" y1="18" x2="9" y2="11"></line>
+          <line x1="14" y1="18" x2="14" y2="8"></line>
+          <line x1="19" y1="18" x2="19" y2="5"></line>
+        </svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12.5a10 10 0 0 1 14 0"></path>
+          <path d="M8.5 16a5 5 0 0 1 7 0"></path>
+          <circle cx="12" cy="19" r="1" fill="currentColor"></circle>
+        </svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="7" width="17" height="10" rx="2"></rect>
+          <line x1="22" y1="10" x2="22" y2="14"></line>
+          <rect x="4.5" y="9.5" width="12" height="5" rx="1" fill="currentColor" stroke="none"></rect>
+        </svg>
+      </div>
+    </header>
+
+    <!-- App Top Bar -->
+    <nav class="top-bar" aria-label="Navigation">
+      <button class="nav-back" type="button" aria-label="Back to Accounts">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span>Accounts</span>
+      </button>
+      <!-- Coinbox Hexagon Mark -->
+      <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-label="Coinbox">
+        <polygon points="12 2 20.5 7 20.5 17 12 22 3.5 17 3.5 7"></polygon>
+        <line x1="8.5" y1="12" x2="15.5" y2="12"></line>
+      </svg>
+    </nav>
+
+    <main class="screen-body">
+      <!-- Title & Account Switcher -->
+      <section class="header-block">
+        <h1 class="screen-title">Recurring charges</h1>
+        <div class="account-switcher" role="tablist" aria-label="Choose account or card">
+          <button class="account-pill is-active" type="button" role="tab" aria-selected="true" data-account="checking">
+            <span class="card-dot" style="background-color: #183551;"></span>
+            Everyday Checking
+          </button>
+          <button class="account-pill" type="button" role="tab" aria-selected="false" data-account="travel">
+            <span class="card-dot" style="background-color: #237564;"></span>
+            Travel Card
+          </button>
+        </div>
+      </section>
+
+      <!-- Card Replacement Progress -->
+      <section class="progress-card" aria-live="polite">
+        <div class="progress-top">
+          <span class="progress-heading">Card update checklist</span>
+          <span class="progress-count" id="progressCount">1 of 4 updated</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="1" id="progressTrack">
+          <div class="progress-fill" id="progressFill" style="width: 25%;"></div>
+        </div>
+      </section>
+
+      <!-- Active Subscriptions -->
+      <section class="section" aria-labelledby="activeLabel">
+        <h2 class="section-label" id="activeLabel">Active</h2>
+        <div class="merchant-list" id="activeList"></div>
+      </section>
+
+      <!-- Moved Subscriptions -->
+      <section class="section" id="movedSection" aria-labelledby="movedLabel">
+        <h2 class="section-label" id="movedLabel">Moved</h2>
+        <div class="merchant-list" id="movedList"></div>
+      </section>
+
+      <!-- Ended Subscriptions -->
+      <section class="section" id="endedSection" aria-labelledby="endedLabel">
+        <h2 class="section-label" id="endedLabel">Ended</h2>
+        <div class="merchant-list" id="endedList"></div>
+      </section>
+
+      <!-- Account-level detection note -->
+      <p class="footnote">Detected from transaction history by account, not physical card.</p>
+    </main>
+
+    <div class="home-indicator-wrap" aria-hidden="true">
+      <div class="home-indicator"></div>
+    </div>
+  </div>
+
+  <script>
+    const accountsData = {
+      checking: {
+        active: [
+          {
+            id: 'streamly',
+            name: 'Streamly',
+            dot: '#000000',
+            amount: '$15.49',
+            cadence: 'Monthly',
+            meta: 'Last Nov 14 · Next Dec 14',
+            updated: false
+          },
+          {
+            id: 'gym-club',
+            name: 'Gym Club',
+            dot: '#4963eb',
+            amount: '$45.00',
+            cadence: 'Monthly',
+            meta: 'Last Nov 20 · Next Dec 20',
+            updated: false
+          },
+          {
+            id: 'newsdaily',
+            name: 'Newsdaily',
+            dot: '#237564',
+            amount: '$120.00',
+            cadence: 'Yearly',
+            meta: 'Last Jan 2 · Next Jan 2',
+            updated: false
+          },
+          {
+            id: 'cloud-locker',
+            name: 'Cloud Locker',
+            dot: '#425fa8',
+            amount: '$2.99',
+            cadence: 'Monthly',
+            meta: 'Updated Dec 6',
+            updated: true
+          }
+        ],
+        moved: [
+          {
+            id: 'photo-pro',
+            name: 'Photo Pro',
+            dot: '#183551',
+            amount: '$9.99',
+            cadence: 'Monthly',
+            meta: 'Since Oct 5',
+            badge: 'Now on Travel Card'
+          }
+        ],
+        ended: [
+          {
+            id: 'meal-kit',
+            name: 'Meal Kit',
+            dot: '#f5422b',
+            amount: '$64.00',
+            cadence: 'Every 2 weeks',
+            meta: 'Last charged Oct 23',
+            badge: 'Stopped'
+          }
+        ]
+      },
+      travel: {
+        active: [
+          {
+            id: 'photo-pro-travel',
+            name: 'Photo Pro',
+            dot: '#183551',
+            amount: '$9.99',
+            cadence: 'Monthly',
+            meta: 'Last Nov 5 · Next Dec 5',
+            updated: false
+          }
+        ],
+        moved: [],
+        ended: []
+      }
+    };
+
+    let currentAccount = 'checking';
+
+    const activeList = document.getElementById('activeList');
+    const movedSection = document.getElementById('movedSection');
+    const movedList = document.getElementById('movedList');
+    const endedSection = document.getElementById('endedSection');
+    const endedList = document.getElementById('endedList');
+    const progressCount = document.getElementById('progressCount');
+    const progressFill = document.getElementById('progressFill');
+    const progressTrack = document.getElementById('progressTrack');
+    const accountButtons = document.querySelectorAll('.account-pill');
+
+    function updateProgress(items) {
+      const total = items.length;
+      const done = items.filter(item => item.updated).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      progressCount.textContent = `${done} of ${total} updated`;
+      progressFill.style.width = `${pct}%`;
+      progressTrack.setAttribute('aria-valuemax', String(total));
+      progressTrack.setAttribute('aria-valuenow', String(done));
+    }
+
+    function renderAccount() {
+      const data = accountsData[currentAccount];
+
+      // Active rows
+      activeList.innerHTML = '';
+      data.active.forEach((item, index) => {
+        const row = document.createElement('div');
+        row.className = `merchant-row is-interactive${item.updated ? ' is-updated' : ''}`;
+        row.style.animationDelay = `${index * 45}ms`;
+        row.setAttribute('role', 'checkbox');
+        row.setAttribute('aria-checked', String(item.updated));
+        row.setAttribute('tabindex', '0');
+
+        row.innerHTML = `
+          <span class="check-btn" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </span>
+          <div class="merchant-info">
+            <div class="merchant-name-line">
+              <span class="name-dot" style="background-color: ${item.dot};"></span>
+              <span class="merchant-name">${item.name}</span>
+            </div>
+            <div class="merchant-meta">${item.meta}</div>
+          </div>
+          <div class="merchant-right">
+            <span class="merchant-amount">${item.amount}</span>
+            ${item.updated
+              ? '<span class="status-pill updated">Updated</span>'
+              : `<span class="merchant-cadence">${item.cadence}</span>`
+            }
+          </div>
+        `;
+
+        const toggle = () => {
+          item.updated = !item.updated;
+          if (item.updated && !item.meta.startsWith('Updated')) {
+            item.prevMeta = item.meta;
+            item.meta = 'Updated today';
+          } else if (!item.updated && item.prevMeta) {
+            item.meta = item.prevMeta;
+          }
+          renderAccount();
+        };
+
+        row.addEventListener('click', toggle);
+        row.addEventListener('keydown', (e) => {
+          if (e.key === ' ' || e.key === 'Enter') {
+            e.preventDefault();
+            toggle();
+          }
+        });
+
+        activeList.appendChild(row);
+      });
+
+      updateProgress(data.active);
+
+      // Moved rows
+      if (data.moved.length) {
+        movedSection.hidden = false;
+        movedList.innerHTML = '';
+        data.moved.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'merchant-row is-muted';
+          row.innerHTML = `
+            <span class="merchant-dot-wrap" aria-hidden="true">
+              <span class="merchant-dot" style="background-color: ${item.dot};"></span>
+            </span>
+            <div class="merchant-info">
+              <div class="merchant-name-line">
+                <span class="merchant-name">${item.name}</span>
+              </div>
+              <div class="merchant-meta">${item.cadence} · ${item.meta}</div>
+            </div>
+            <div class="merchant-right">
+              <span class="merchant-amount">${item.amount}</span>
+              <span class="status-pill moved">${item.badge}</span>
+            </div>
+          `;
+          movedList.appendChild(row);
+        });
+      } else {
+        movedSection.hidden = true;
+      }
+
+      // Ended rows
+      if (data.ended.length) {
+        endedSection.hidden = false;
+        endedList.innerHTML = '';
+        data.ended.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'merchant-row is-muted';
+          row.innerHTML = `
+            <span class="merchant-dot-wrap" aria-hidden="true">
+              <span class="merchant-dot" style="background-color: ${item.dot};"></span>
+            </span>
+            <div class="merchant-info">
+              <div class="merchant-name-line">
+                <span class="merchant-name">${item.name}</span>
+              </div>
+              <div class="merchant-meta">${item.cadence} · ${item.meta}</div>
+            </div>
+            <div class="merchant-right">
+              <span class="merchant-amount">${item.amount}</span>
+              <span class="status-pill stopped">${item.badge}</span>
+            </div>
+          `;
+          endedList.appendChild(row);
+        });
+      } else {
+        endedSection.hidden = true;
+      }
+    }
+
+    accountButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentAccount = btn.dataset.account;
+        accountButtons.forEach(b => {
+          const active = b.dataset.account === currentAccount;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        renderAccount();
+      });
+    });
+
+    renderAccount();
+  </script>
+</body>
+</html>

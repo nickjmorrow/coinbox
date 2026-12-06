@@ -190,7 +190,7 @@ struct PhoneAccountsView: View {
             Section("Subscriptions by card") {
                 ForEach(cards, id: \.accountID) { c in
                     NavigationLink {
-                        CardChecklistView(accountID: c.accountID).navigationTitle(c.accountName).navigationBarTitleDisplayMode(.inline)
+                        PhoneRecurringChargesView(accountID: c.accountID)
                     } label: {
                         ListRow(c.accountName, subtitle: c.updated == 0 ? nil : "\(c.updated) updated to a new card", value: "\(c.active)")
                     }
@@ -208,6 +208,14 @@ struct PhoneAccountsView: View {
                 }.listRowBackground(ThemeColor.card.view)
             }
         }
+    }
+}
+
+/// Recurring charges, one account at a time (chips switch accounts), as a checklist for replacing its card.
+struct PhoneRecurringChargesView: View {
+    @State var accountID: String
+    var body: some View {
+        CardChecklistView(accountID: $accountID).navigationTitle("Recurring charges").navigationBarTitleDisplayMode(.large)
     }
 }
 

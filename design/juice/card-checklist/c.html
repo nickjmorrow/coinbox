@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Coinbox — Subscriptions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-page: #f8f6f8;
+    --bg-screen: #ffffff;
+    --bg-card: #f8f8f8;
+    --bg-row: #fafafa;
+    --bg-pill-active: #161616;
+    --bg-action: #171717;
+    --ink-primary: #191919;
+    --ink-phone: #222222;
+    --ink-body: #333333;
+    --ink-glyph: #555555;
+    --ink-sub: #666666;
+    --ink-muted: #999999;
+    --ink-status: #787878;
+    --line-hair: #eeeeee;
+    --line-border: #dddddd;
+    --accent-green: #35b579;
+    --accent-purple: #9544cb;
+    --accent-red: #ff0000;
+    --accent-dark: #111111;
+    --radius-card: 12px;
+    --radius-tile: 10px;
+    --radius-pill: 9999px;
+    --shadow-screen: 0 20px 40px rgba(221, 221, 221, 0.45);
+    --font-sans: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: var(--font-sans);
+    background: var(--bg-page);
+    color: var(--ink-phone);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 0;
+  }
+
+  @media (min-width: 480px) {
+    body {
+      padding: 24px 16px;
+    }
+  }
+
+  .screen {
+    width: 100%;
+    max-width: 393px;
+    min-height: 100dvh;
+    background: var(--bg-screen);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  @media (min-width: 480px) {
+    .screen {
+      min-height: 852px;
+      border-radius: 40px;
+      box-shadow: var(--shadow-screen);
+      border: 1px solid var(--line-hair);
+    }
+  }
+
+  /* Status Bar */
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 24px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-status);
+    user-select: none;
+  }
+
+  .status-icons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink-glyph);
+  }
+
+  .status-icons svg {
+    width: 14px;
+    height: 14px;
+    display: block;
+  }
+
+  /* Main Content */
+  .content {
+    flex: 1;
+    padding: 8px 20px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Top Bar */
+  .top-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .brand-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .coinbox-mark {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+
+  h1 {
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: var(--ink-primary);
+    line-height: 1.15;
+  }
+
+  /* Account Picker */
+  .account-picker {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .account-picker::-webkit-scrollbar {
+    display: none;
+  }
+
+  .account-pill {
+    appearance: none;
+    border: 1px solid var(--line-hair);
+    background: var(--bg-card);
+    color: var(--ink-sub);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 120ms ease;
+  }
+
+  .account-pill:active {
+    transform: scale(0.97);
+  }
+
+  .account-pill[aria-selected="true"] {
+    background: var(--bg-pill-active);
+    color: #ffffff;
+    border-color: var(--bg-pill-active);
+  }
+
+  /* Checklist Progress Card */
+  .progress-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-card);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .progress-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .progress-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-sub);
+  }
+
+  .progress-count {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 5px;
+    background: var(--line-hair);
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--bg-pill-active);
+    border-radius: var(--radius-pill);
+    width: 25%;
+    transition: width 300ms cubic-bezier(0.22, 1, 0.36, 1), background-color 250ms ease;
+  }
+
+  .progress-fill.complete {
+    background: var(--accent-green);
+  }
+
+  /* Sections */
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .section-heading {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    letter-spacing: 0.2px;
+    padding: 0 2px;
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* Subscription Row */
+  .sub-row {
+    width: 100%;
+    background: var(--bg-row);
+    border: 1px solid var(--line-hair);
+    border-radius: var(--radius-card);
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    text-align: left;
+    font-family: var(--font-sans);
+    transition: background-color 160ms ease, border-color 160ms ease, opacity 180ms ease, transform 120ms ease;
+  }
+
+  button.sub-row {
+    cursor: pointer;
+  }
+
+  button.sub-row:hover {
+    border-color: var(--line-border);
+  }
+
+  button.sub-row:active {
+    transform: scale(0.99);
+  }
+
+  .sub-row.is-updated {
+    background: #ffffff;
+    border-color: var(--line-hair);
+  }
+
+  .sub-row.is-muted {
+    opacity: 0.78;
+  }
+
+  /* Checkbox */
+  .check-circle {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.75px solid #cccccc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #ffffff;
+    background: #ffffff;
+    transition: background-color 180ms ease, border-color 180ms ease, transform 160ms ease;
+  }
+
+  .sub-row.is-updated .check-circle {
+    background: var(--bg-pill-active);
+    border-color: var(--bg-pill-active);
+  }
+
+  .check-circle svg {
+    width: 12px;
+    height: 12px;
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity 150ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .sub-row.is-updated .check-circle svg {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  /* Merchant Tile */
+  .merchant-tile {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-tile);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: #ffffff;
+    flex-shrink: 0;
+    letter-spacing: -0.3px;
+  }
+
+  .tile-streamly { background: #191919; }
+  .tile-gym { background: #35b579; }
+  .tile-news { background: #9544cb; }
+  .tile-cloud { background: #30353d; }
+  .tile-photo { background: #555555; }
+  .tile-meal { background: #888888; }
+  .tile-lounge { background: #191919; }
+
+  /* Row Text */
+  .sub-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .sub-name-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .sub-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-phone);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sub-row.is-updated .sub-name {
+    color: var(--ink-sub);
+  }
+
+  .sub-meta {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--ink-sub);
+    line-height: 1.35;
+  }
+
+  .sub-meta-strong {
+    color: var(--ink-primary);
+    font-weight: 500;
+  }
+
+  /* Right Amount & State */
+  .sub-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .sub-amount {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sub-row.is-updated .sub-amount {
+    color: var(--ink-sub);
+  }
+
+  .sub-status {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  .sub-row.is-updated .sub-status {
+    color: var(--accent-green);
+  }
+
+  /* Footnote */
+  .footnote {
+    margin-top: auto;
+    padding-top: 4px;
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--ink-muted);
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .footnote svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    color: var(--ink-muted);
+  }
+
+  /* Subtle entrance */
+  .account-view {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    animation: fadeSlide 240ms ease-out;
+  }
+
+  @keyframes fadeSlide {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="screen" aria-label="Coinbox Subscriptions">
+    <!-- iOS Status Bar -->
+    <div class="status-bar" aria-hidden="true">
+      <span>9:41</span>
+      <div class="status-icons">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="18" x2="4" y2="14"></line>
+          <line x1="9" y1="18" x2="9" y2="11"></line>
+          <line x1="14" y1="18" x2="14" y2="8"></line>
+          <line x1="19" y1="18" x2="19" y2="5"></line>
+        </svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+          <circle cx="12" cy="19" r="1" fill="currentColor"></circle>
+        </svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="7" width="18" height="10" rx="2"></rect>
+          <line x1="22" y1="10" x2="22" y2="14"></line>
+        </svg>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- Header -->
+      <header class="top-header">
+        <div class="brand-title">
+          <svg class="coinbox-mark" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="4" width="16" height="16" rx="1.5" transform="rotate(45 12 12)" fill="#191919"/>
+            <rect x="8.5" y="8.5" width="7" height="7" rx="0.75" transform="rotate(45 12 12)" fill="#ffffff"/>
+          </svg>
+          <h1>Subscriptions</h1>
+        </div>
+      </header>
+
+      <!-- Account Selector -->
+      <div class="account-picker" role="tablist" aria-label="Choose account or card">
+        <button class="account-pill" role="tab" aria-selected="true" data-account="checking">Everyday Checking</button>
+        <button class="account-pill" role="tab" aria-selected="false" data-account="travel">Travel Card</button>
+      </div>
+
+      <!-- Dynamic Account View (pre-rendered for Everyday Checking so it works without JS) -->
+      <div id="accountView" class="account-view" role="tabpanel">
+        <!-- Card Replacement Progress -->
+        <section class="progress-card" aria-label="Card replacement checklist">
+          <div class="progress-top">
+            <span class="progress-label">Card replacement</span>
+            <span class="progress-count" id="progressCount">1 of 4 updated</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="progressFill" style="width: 25%;"></div>
+          </div>
+        </section>
+
+        <!-- Active Subscriptions -->
+        <section class="section" aria-labelledby="sec-active">
+          <h2 class="section-heading" id="sec-active">Active</h2>
+          <div class="list" id="activeList">
+            <button type="button" class="sub-row" data-id="streamly" aria-pressed="false">
+              <span class="check-circle" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </span>
+              <span class="merchant-tile tile-streamly" aria-hidden="true">S</span>
+              <span class="sub-info">
+                <span class="sub-name">Streamly</span>
+                <span class="sub-meta">Monthly · Last Nov 14 · Next Dec 14</span>
+              </span>
+              <span class="sub-right">
+                <span class="sub-amount">$15.49</span>
+                <span class="sub-status">To update</span>
+              </span>
+            </button>
+
+            <button type="button" class="sub-row" data-id="gym" aria-pressed="false">
+              <span class="check-circle" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </span>
+              <span class="merchant-tile tile-gym" aria-hidden="true">G</span>
+              <span class="sub-info">
+                <span class="sub-name">Gym Club</span>
+                <span class="sub-meta">Monthly · Next Dec 20</span>
+              </span>
+              <span class="sub-right">
+                <span class="sub-amount">$45.00</span>
+                <span class="sub-status">To update</span>
+              </span>
+            </button>
+
+            <button type="button" class="sub-row" data-id="news" aria-pressed="false">
+              <span class="check-circle" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </span>
+              <span class="merchant-tile tile-news" aria-hidden="true">N</span>
+              <span class="sub-info">
+                <span class="sub-name">Newsdaily</span>
+                <span class="sub-meta">Yearly · Next Jan 2</span>
+              </span>
+              <span class="sub-right">
+                <span class="sub-amount">$120.00</span>
+                <span class="sub-status">To update</span>
+              </span>
+            </button>
+
+            <button type="button" class="sub-row is-updated" data-id="cloud" aria-pressed="true">
+              <span class="check-circle" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </span>
+              <span class="merchant-tile tile-cloud" aria-hidden="true">C</span>
+              <span class="sub-info">
+                <span class="sub-name">Cloud Locker</span>
+                <span class="sub-meta">Monthly · Updated Dec 6</span>
+              </span>
+              <span class="sub-right">
+                <span class="sub-amount">$2.99</span>
+                <span class="sub-status">Updated</span>
+              </span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Moved Subscriptions -->
+        <section class="section" aria-labelledby="sec-moved">
+          <h2 class="section-heading" id="sec-moved">Moved</h2>
+          <div class="list">
+            <div class="sub-row is-muted">
+              <span class="merchant-tile tile-photo" aria-hidden="true">P</span>
+              <span class="sub-info">
+                <span class="sub-name">Photo Pro</span>
+                <span class="sub-meta">Monthly · <span class="sub-meta-strong">Now on Travel Card</span> · Oct 5</span>
+              </span>
+              <span class="sub-right">
+                <span class="sub-amount">$9.99</span>
+                <span class="sub-status">Moved</span>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Ended Subscriptions -->
+        <section class="section" aria-labelledby="sec-ended">
+          <h2 class="section-heading" id="sec-ended">Ended</h2>
+          <div class="list">
+            <div class="sub-row is-muted">
+              <span class="merchant-tile tile-meal" aria-hidden="true">M</span>
+              <span class="sub-info">
+                <span class="sub-name">Meal Kit</span>
+                <span class="sub-meta">Every 2 weeks · Last Oct 23</span>
+              </span>
+              <span class="sub-right">
+                <span class="sub-amount">$64.00</span>
+                <span class="sub-status">Stopped</span>
+              </span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Account-level detection note -->
+      <footer class="footnote">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <line x1="12" y1="11" x2="12" y2="16"></line>
+          <circle cx="12" cy="8" r="0.5" fill="currentColor"></circle>
+        </svg>
+        <span>Detected from account transactions. Coinbox tracks accounts, not individual physical cards.</span>
+      </footer>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const accounts = {
+        checking: {
+          active: [
+            { id: 'streamly', name: 'Streamly', initial: 'S', tile: 'tile-streamly', amount: '$15.49', meta: 'Monthly · Last Nov 14 · Next Dec 14', updatedMeta: 'Monthly · Updated today', updated: false },
+            { id: 'gym', name: 'Gym Club', initial: 'G', tile: 'tile-gym', amount: '$45.00', meta: 'Monthly · Next Dec 20', updatedMeta: 'Monthly · Updated today', updated: false },
+            { id: 'news', name: 'Newsdaily', initial: 'N', tile: 'tile-news', amount: '$120.00', meta: 'Yearly · Next Jan 2', updatedMeta: 'Yearly · Updated today', updated: false },
+            { id: 'cloud', name: 'Cloud Locker', initial: 'C', tile: 'tile-cloud', amount: '$2.99', meta: 'Monthly · Next Jan 6', updatedMeta: 'Monthly · Updated Dec 6', updated: true }
+          ],
+          moved: [
+            { name: 'Photo Pro', initial: 'P', tile: 'tile-photo', amount: '$9.99', meta: 'Monthly · <span class="sub-meta-strong">Now on Travel Card</span> · Oct 5' }
+          ],
+          ended: [
+            { name: 'Meal Kit', initial: 'M', tile: 'tile-meal', amount: '$64.00', meta: 'Every 2 weeks · Last Oct 23' }
+          ]
+        },
+        travel: {
+          active: [
+            { id: 'photo-travel', name: 'Photo Pro', initial: 'P', tile: 'tile-photo', amount: '$9.99', meta: 'Monthly · Last Nov 5 · Next Dec 5', updatedMeta: 'Monthly · Updated today', updated: false },
+            { id: 'lounge', name: 'Airline Lounge', initial: 'A', tile: 'tile-lounge', amount: '$29.00', meta: 'Monthly · Last Nov 18 · Next Dec 18', updatedMeta: 'Monthly · Updated today', updated: false }
+          ],
+          moved: [],
+          ended: []
+        }
+      };
+
+      let currentAccount = 'checking';
+      const viewEl = document.getElementById('accountView');
+      const pills = document.querySelectorAll('.account-pill');
+
+      const checkSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+
+      function render() {
+        const data = accounts[currentAccount];
+        const total = data.active.length;
+        const done = data.active.filter(item => item.updated).length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+
+        let html = `
+          <section class="progress-card" aria-label="Card replacement checklist">
+            <div class="progress-top">
+              <span class="progress-label">Card replacement</span>
+              <span class="progress-count">${done} of ${total} updated</span>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill ${done === total && total > 0 ? 'complete' : ''}" style="width: ${pct}%;"></div>
+            </div>
+          </section>
+
+          <section class="section" aria-labelledby="sec-active">
+            <h2 class="section-heading" id="sec-active">Active</h2>
+            <div class="list">
+              ${data.active.map(item => `
+                <button type="button" class="sub-row ${item.updated ? 'is-updated' : ''}" data-id="${item.id}" aria-pressed="${item.updated}">
+                  <span class="check-circle" aria-hidden="true">${checkSvg}</span>
+                  <span class="merchant-tile ${item.tile}" aria-hidden="true">${item.initial}</span>
+                  <span class="sub-info">
+                    <span class="sub-name">${item.name}</span>
+                    <span class="sub-meta">${item.updated ? item.updatedMeta : item.meta}</span>
+                  </span>
+                  <span class="sub-right">
+                    <span class="sub-amount">${item.amount}</span>
+                    <span class="sub-status">${item.updated ? 'Updated' : 'To update'}</span>
+                  </span>
+                </button>
+              `).join('')}
+            </div>
+          </section>
+        `;
+
+        if (data.moved.length) {
+          html += `
+            <section class="section" aria-labelledby="sec-moved">
+              <h2 class="section-heading" id="sec-moved">Moved</h2>
+              <div class="list">
+                ${data.moved.map(item => `
+                  <div class="sub-row is-muted">
+                    <span class="merchant-tile ${item.tile}" aria-hidden="true">${item.initial}</span>
+                    <span class="sub-info">
+                      <span class="sub-name">${item.name}</span>
+                      <span class="sub-meta">${item.meta}</span>
+                    </span>
+                    <span class="sub-right">
+                      <span class="sub-amount">${item.amount}</span>
+                      <span class="sub-status">Moved</span>
+                    </span>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          `;
+        }
+
+        if (data.ended.length) {
+          html += `
+            <section class="section" aria-labelledby="sec-ended">
+              <h2 class="section-heading" id="sec-ended">Ended</h2>
+              <div class="list">
+                ${data.ended.map(item => `
+                  <div class="sub-row is-muted">
+                    <span class="merchant-tile ${item.tile}" aria-hidden="true">${item.initial}</span>
+                    <span class="sub-info">
+                      <span class="sub-name">${item.name}</span>
+                      <span class="sub-meta">${item.meta}</span>
+                    </span>
+                    <span class="sub-right">
+                      <span class="sub-amount">${item.amount}</span>
+                      <span class="sub-status">Stopped</span>
+                    </span>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          `;
+        }
+
+        viewEl.innerHTML = html;
+      }
+
+      viewEl.addEventListener('click', function (e) {
+        const row = e.target.closest('button.sub-row');
+        if (!row) return;
+        const id = row.getAttribute('data-id');
+        const item = accounts[currentAccount].active.find(x => x.id === id);
+        if (item) {
+          item.updated = !item.updated;
+          render();
+        }
+      });
+
+      pills.forEach(pill => {
+        pill.addEventListener('click', function () {
+          const next = pill.getAttribute('data-account');
+          if (next === currentAccount) return;
+          currentAccount = next;
+          pills.forEach(p => p.setAttribute('aria-selected', p === pill ? 'true' : 'false'));
+          render();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
