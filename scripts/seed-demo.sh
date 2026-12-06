@@ -33,4 +33,19 @@ c transaction put --json "{\"id\":\"e1\",\"accountID\":\"visa\",\"date\":\"$mont
 c transaction put --json "{\"id\":\"u1\",\"accountID\":\"chk\",\"date\":\"$month-06\",\"amount\":-5400,\"approved\":false,\"rawPayee\":\"STARBUCKS #1182\"}"
 c transaction put --json "{\"id\":\"u2\",\"accountID\":\"chk\",\"date\":\"$month-06\",\"amount\":-71200,\"approved\":false,\"rawPayee\":\"CITY POWER AND LIGHT\"}"
 c rule put-many --json '[{"id":"ru1","name":"Coffee","payee":{"mode":"contains","text":"starbucks"},"actions":{"renamePayee":"Starbucks","categoryID":"eat","approve":true}},{"id":"ru2","name":"Electric","payee":{"mode":"contains","text":"power and light"},"actions":{"renamePayee":"City Power","categoryID":"power"}}]'
+# Invented subscriptions: steady charges on Checking (one stopped, one moved to the Visa) for the subscriptions and card screens.
+c category put --json '{"id":"subs","groupID":"life","name":"Subscriptions"}'
+sub() { c transaction put --json "{\"id\":\"$1\",\"accountID\":\"$2\",\"date\":\"$3\",\"amount\":-$4,\"categoryID\":\"subs\",\"cleared\":\"cleared\",\"rawPayee\":\"$5\"}"; }
+for i in 1 2 3 4 5; do
+  m="$(date -v-${i}m +%Y-%m)"
+  sub "st$i" chk "$m-14" 15490 "Streamly"
+  sub "cl$i" chk "$m-02" 2990 "Cloud Locker"
+  sub "gy$i" chk "$m-20" 45000 "Gym Club"
+  sub "mb$i" visa "$m-09" 10990 "Music Box"
+  if [ "$i" -ge 3 ]; then sub "pp$i" chk "$m-05" 9990 "Photo Pro"; else sub "pp$i" visa "$m-05" 9990 "Photo Pro"; fi
+done
+for d in 100 86 72 58 44; do sub "mk$d" chk "$(date -v-${d}d +%Y-%m-%d)" 64000 "Meal Kit"; done
+sub nd1 chk "$(date -v-23m +%Y-%m)-02" 120000 "Newsdaily"
+sub nd2 chk "$(date -v-11m +%Y-%m)-02" 120000 "Newsdaily"
+c card-updated --account chk "raw:cloudlocker"
 echo "seeded $db"

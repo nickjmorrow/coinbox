@@ -84,6 +84,50 @@ struct SubscriptionsCommand: ParsableCommand {
     }
 }
 
+struct CardSubscriptionsCommand: ParsableCommand {
+    static let configuration = CommandConfiguration(commandName: "card-subscriptions",
+        abstract: "Subscriptions billed to an account, as a checklist for replacing its card. Without --account, the accounts that have any.",
+        discussion: "Coinbox knows accounts, not which physical card paid, so a debit card is its checking account.")
+    @OptionGroup var global: GlobalOptions
+    @Option(help: "Account id.") var account: String?
+    @Option(help: "The day to judge from, YYYY-MM-DD (default today).") var asOf: String?
+    func run() throws {
+        let c = try global.open()
+        let day = asOf ?? ISO8601DateFormatter().string(from: Date()).prefix(10).description
+        if let account { try Output.json(try c.cardChecklist(accountID: account, asOf: day)) } else { try Output.json(try c.cardSummaries(asOf: day)) }
+    }
+}
+
+struct CardUpdatedCommand: ParsableCommand {
+    static let configuration = CommandConfiguration(commandName: "card-updated",
+        abstract: "Mark a subscription as having an account's new card details, clear that mark, or clear every mark on the account (--all --clear).")
+    @OptionGroup var global: GlobalOptions
+    @Option(help: "Account id.") var account: String
+    @Argument(help: "The subscription's key: a payee id, or raw:… for bank text with no payee.") var key: String?
+    @Flag(help: "Clear the mark instead.") var clear = false
+    @Flag(help: "With --clear: every mark on the account, to start over for the next card.") var all = false
+    @Option(help: "The day it was updated, YYYY-MM-DD (default today).") var on: String?
+    func run() throws {
+        let c = try global.open()
+        if all {
+            guard clear, key == nil else { throw CoinboxError.invalid("--all goes with --clear and no key") }
+            let ops = try c.clearCardUpdatesOps(accountID: account)
+            if !ops.isEmpty { try c.perform(ops, author: global.author) }
+            try Output.json(["cleared": ops.count])
+            return
+        }
+        guard let key else { throw CoinboxError.invalid("give the subscription's key, or --all --clear") }
+        if clear {
+            try c.perform([.deleteCardUpdate(accountID: account, key: key)], author: global.author)
+            try Output.json(["cleared": key])
+            return
+        }
+        let update = CardUpdate(accountID: account, key: key, updatedOn: on ?? ISO8601DateFormatter().string(from: Date()).prefix(10).description)
+        try c.perform([.putCardUpdate(update)], author: global.author)
+        try Output.json(update)
+    }
+}
+
 struct SubscriptionMarkCommand: ParsableCommand {
     static let configuration = CommandConfiguration(commandName: "subscription-mark", abstract: "Decide about a subscription: keep, cancel, ignore (not a subscription) or clear.")
     @OptionGroup var global: GlobalOptions

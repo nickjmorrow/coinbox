@@ -83,6 +83,11 @@ public struct Subscription: Codable, Sendable, Equatable {
     public var nextExpected: String
     public var state: SubscriptionState
     public var decision: SubscriptionDecision?
+    /// The account the latest charge came out of.
+    public var accountID: String
+    /// When the charges moved to `accountID` from another account recently: that account, and the first charge on the new one.
+    public var movedFromAccountID: String?
+    public var movedOn: String?
 }
 
 public struct SubscriptionReport: Codable, Sendable, Equatable {
@@ -110,8 +115,10 @@ enum SubscriptionDetector {
     static let graceDays = 5.0
     /// Shorter payee names are too likely to turn up inside unrelated bank text.
     static let shortestMatchedName = 4
+    /// A move to another account older than this is history, not news.
+    static let recentMoveDays = 180
 
-    struct Charge { var date: String; var day: Int; var amount: Milliunits; var categoryID: String? }
+    struct Charge { var date: String; var day: Int; var amount: Milliunits; var categoryID: String?; var accountID: String }
 
     static func detect(transactions: [Transaction], payees: [Payee], categories: [Category], marks: [SubscriptionMark], asOf: String) -> SubscriptionReport {
         let payeeByID = Dictionary(payees.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
@@ -125,7 +132,7 @@ enum SubscriptionDetector {
             guard let key = resolve(t), let day = MonthKey.dayNumber(t.date) else { continue }
             if let p = payeeByID[key], p.transferAccountID != nil { continue }
             if payeeByID[key] == nil { rawName[key] = t.rawPayee }
-            byPayee[key, default: []].append(Charge(date: t.date, day: day, amount: -t.amount, categoryID: t.categoryID ?? t.splits.first?.categoryID))
+            byPayee[key, default: []].append(Charge(date: t.date, day: day, amount: -t.amount, categoryID: t.categoryID ?? t.splits.first?.categoryID, accountID: t.accountID))
         }
         var found: [Subscription] = []
         for (pid, unsorted) in byPayee {
@@ -143,11 +150,13 @@ enum SubscriptionDetector {
             case .keep, nil: state = isCharging ? .active : .stopped
             }
             let previous = charges.count >= 2 ? charges[charges.count - 2].amount : last.amount
+            let move = recentMove(charges, today: today)
             let yearly = last.amount * cadence.chargesPerYear
             found.append(Subscription(key: pid, payee: payeeByID[pid]?.name ?? rawName[pid] ?? pid, categoryID: charges.last(where: { $0.categoryID != nil })?.categoryID, cadence: cadence, amount: last.amount,
                                       previousAmount: previous == last.amount ? nil : previous, monthlyCost: Money.divideRounded(yearly, 12), yearlyCost: yearly,
                                       charges: charges.count, firstDate: charges[0].date, lastDate: last.date,
-                                      nextExpected: MonthKey.date(dayNumber: last.day + Int(cadence.days.rounded())), state: state, decision: decision))
+                                      nextExpected: MonthKey.date(dayNumber: last.day + Int(cadence.days.rounded())), state: state, decision: decision,
+                                      accountID: last.accountID, movedFromAccountID: move?.from, movedOn: move?.on))
         }
         let order: [SubscriptionState] = [.active, .cancelling, .cancelled, .stopped, .ignored]
         found.sort { (order.firstIndex(of: $0.state)!, -$0.yearlyCost, $0.payee) < (order.firstIndex(of: $1.state)!, -$1.yearlyCost, $1.payee) }
@@ -188,6 +197,14 @@ enum SubscriptionDetector {
         guard let c = [SubscriptionCadence.weekly, .biweekly, .monthly, .quarterly, .yearly].first(where: { $0.gapRange.contains(median) }) else { return nil }
         let fitting = gaps.filter { c.gapRange.contains($0) }.count
         return Double(fitting) >= Double(gaps.count) * regularShare ? c : nil
+    }
+
+    /// The account the charges came from before the latest run on one account, when that run began within `recentMoveDays`.
+    static func recentMove(_ charges: [Charge], today: Int) -> (from: String, on: String)? {
+        guard let current = charges.last?.accountID, let before = charges.lastIndex(where: { $0.accountID != current }) else { return nil }
+        let firstOnCurrent = charges[before + 1]
+        guard today - firstOnCurrent.day <= recentMoveDays else { return nil }
+        return (charges[before].accountID, firstOnCurrent.date)
     }
 
     static func steadyAmount(_ charges: [Charge]) -> Bool {

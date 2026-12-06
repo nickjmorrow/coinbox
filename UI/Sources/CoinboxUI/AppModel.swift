@@ -197,6 +197,29 @@ public final class AppModel {
         perform([decision.map { .putSubscriptionMark(SubscriptionMark(key: key, decision: $0)) } ?? .deleteSubscriptionMark(key: key)])
     }
 
+    /// Open accounts with subscriptions still charging them. Reads `summary` so views showing it refresh after every change.
+    public func cardSummaries() -> [CardSummary] {
+        _ = summary
+        return (try? coinbox.cardSummaries(asOf: Fmt.today())) ?? []
+    }
+
+    /// The subscriptions on one account, as a checklist for replacing its card.
+    public func cardChecklist(_ accountID: String) -> CardChecklist? {
+        _ = summary
+        return try? coinbox.cardChecklist(accountID: accountID, asOf: Fmt.today())
+    }
+
+    /// Marks a subscription as having the account's new card details, or clears that.
+    public func setCardUpdated(account accountID: String, key: String, _ updated: Bool) {
+        perform([updated ? .putCardUpdate(CardUpdate(accountID: accountID, key: key, updatedOn: Fmt.today())) : .deleteCardUpdate(accountID: accountID, key: key)])
+    }
+
+    /// Clears every "updated" mark on an account, for the next time its card is replaced.
+    public func startOverCard(_ accountID: String) {
+        guard let ops = try? coinbox.clearCardUpdatesOps(accountID: accountID), !ops.isEmpty else { return }
+        perform(ops)
+    }
+
     public func moveMoney(from: String, to: String, amount: Milliunits) {
         guard amount > 0, from != to else { return }
         let a = summary.categories[from]?.assigned ?? 0, b = summary.categories[to]?.assigned ?? 0

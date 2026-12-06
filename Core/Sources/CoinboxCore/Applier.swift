@@ -117,6 +117,17 @@ enum Applier {
             guard let previous = try Store.subscriptionMark(key, db) else { throw CoinboxError.notFound("subscription decision for \(key)") }
             try db.execute(sql: "DELETE FROM subscription_marks WHERE key = ?", arguments: [key])
             return .putSubscriptionMark(previous)
+        case let .putCardUpdate(u):
+            guard try Store.account(u.accountID, db) != nil else { throw CoinboxError.notFound("account \(u.accountID)") }
+            guard MonthKey.isValidDate(u.updatedOn) else { throw CoinboxError.invalid("the date must look like 2026-01-31") }
+            guard !u.key.isEmpty, u.key != SubscriptionMark.rawPrefix else { throw CoinboxError.invalid("a new-card update needs the subscription's key") }
+            let previous = try Store.cardUpdate(accountID: u.accountID, key: u.key, db)
+            try db.execute(sql: "INSERT OR REPLACE INTO card_updates (account_id, key, updated_on) VALUES (?, ?, ?)", arguments: [u.accountID, u.key, u.updatedOn])
+            return previous.map(Op.putCardUpdate) ?? .deleteCardUpdate(accountID: u.accountID, key: u.key)
+        case let .deleteCardUpdate(accountID, key):
+            guard let previous = try Store.cardUpdate(accountID: accountID, key: key, db) else { throw CoinboxError.notFound("new-card update for \(key)") }
+            try db.execute(sql: "DELETE FROM card_updates WHERE account_id = ? AND key = ?", arguments: [accountID, key])
+            return .putCardUpdate(previous)
         case let .putIncome(i):
             try Store.validate(i, db)
             let previous = try Store.income(i.id, db)

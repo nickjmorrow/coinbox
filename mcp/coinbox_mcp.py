@@ -159,6 +159,14 @@ TOOLS.update({
     "mark_subscription": (*S("Record the user's decision about a subscription. Only mark what the user decided.", key=("string", "The subscription's key from list_subscriptions (a payee id, or raw:… for bank text with no payee)"),
                              decision=("string", "keep, cancel, ignore (not a subscription) or clear")),
                           lambda a: positional(["subscription-mark"], a["key"], a["decision"])),
+    "card_subscriptions": (*S("Subscriptions billed to one account, as a checklist for replacing its card: active (soonest charge first; updatedOn once marked as having the new card, "
+                              "chargedSinceUpdate when a charge came through after that), movedAway (now charging another account, accountID) and ended. Without account: the accounts that have any. "
+                              "Coinbox knows accounts, not physical cards: a debit card is its checking account.",
+                              account=("string", "Account id", "opt"), as_of=("string", "Judge from this day YYYY-MM-DD (default today)", "opt")),
+                           lambda a: opt(opt(["card-subscriptions"], "--account", a.get("account")), "--as-of", a.get("as_of"))),
+    "mark_card_updated": (*S("Record that the user gave a subscription the account's new card details (or clear=true to undo). Only mark what the user did.",
+                             account=("string", "Account id"), key=("string", "The subscription's key from card_subscriptions"), clear=("boolean", "Clear the mark instead", "opt")),
+                          lambda a: positional(flag(opt(["card-updated"], "--account", a["account"]), "--clear", a.get("clear")), a["key"])),
     "amazon_split": (*S("Split an Amazon charge by what was in the order (read the order history in Chrome; Amazon has no API). Tax is prorated across the items and the lines add up exactly. Give tax in dollars, or leave it out to work it out from the charge.",
                         transaction_id=("string", "The Amazon transaction id"), order=("string", "Amazon order number"),
                         items=("array", "Items: {name, amount (milliunits before tax, positive), categoryID}"), tax=("string", "Total tax in dollars", "opt")),

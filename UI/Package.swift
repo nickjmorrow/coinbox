@@ -5,7 +5,7 @@ let package = Package(
     name: "CoinboxUI",
     platforms: [.macOS(.v15), .iOS(.v18)],
     products: [.library(name: "CoinboxUI", targets: ["CoinboxUI"])],
-    dependencies: [.package(path: "../Core"), .package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.6.8")],
+    dependencies: [.package(path: "../Core"), .package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.6.10")],
     targets: [
         .target(name: "CoinboxUI", dependencies: [.product(name: "CoinboxCore", package: "Core"), .product(name: "SharedUI", package: "shared-ui")],
                 swiftSettings: [.swiftLanguageMode(.v5)]),

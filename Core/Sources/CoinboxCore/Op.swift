@@ -22,6 +22,8 @@ public indirect enum Op: Codable, Sendable, Equatable {
     case deleteAmazonLink(transactionID: String)
     case putSubscriptionMark(SubscriptionMark)
     case deleteSubscriptionMark(key: String)
+    case putCardUpdate(CardUpdate)
+    case deleteCardUpdate(accountID: String, key: String)
     case putIncome(Income)
     case deleteIncome(id: String)
     case putForecastSettings(ForecastSettings)
@@ -66,6 +68,8 @@ public indirect enum Op: Codable, Sendable, Equatable {
             case .ignore: return "Marked a payee as not a subscription"
             }
         case .deleteSubscriptionMark: return "Cleared a subscription decision"
+        case .putCardUpdate: return "Marked a subscription as updated to a new card"
+        case .deleteCardUpdate: return "Cleared a new-card update"
         case let .putIncome(i): return "Saved income “\(i.name)”"
         case .deleteIncome: return "Deleted an income"
         case .putForecastSettings: return "Saved forecast settings"
@@ -104,6 +108,8 @@ public indirect enum Op: Codable, Sendable, Equatable {
         case let .deleteAmazonLink(id): return ["amazon:\(id)"]
         case let .putSubscriptionMark(m): return ["subscriptionMark:\(m.key)"]
         case let .deleteSubscriptionMark(id): return ["subscriptionMark:\(id)"]
+        case let .putCardUpdate(u): return ["cardUpdate:\(u.accountID)|\(u.key)"]
+        case let .deleteCardUpdate(accountID, key): return ["cardUpdate:\(accountID)|\(key)"]
         case let .putIncome(i): return ["income:\(i.id)"]
         case let .deleteIncome(id): return ["income:\(id)"]
         case .putForecastSettings, .deleteForecastSettings: return ["forecast:settings"]

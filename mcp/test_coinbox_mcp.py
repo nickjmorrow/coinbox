@@ -142,6 +142,18 @@ class McpTests(unittest.TestCase):
         self.assertEqual([(s["key"], s["state"]) for s in report["subscriptions"]], [("stream", "cancelling")])
         self.assertEqual(report["monthlySavings"], 12000)
 
+    def test_card_subscriptions(self):
+        self.ok("put_account", account={"id": "chk", "name": "Checking"})
+        self.ok("put_payee", payee={"id": "stream", "name": "Stream"})
+        for i, d in enumerate(["2026-01-10", "2026-02-10", "2026-03-10"]):
+            self.ok("put_transaction", transaction={"id": f"s{i}", "accountID": "chk", "date": d, "amount": -12000, "payeeID": "stream"})
+        self.assertEqual([(c["accountID"], c["active"]) for c in self.ok("card_subscriptions", as_of="2026-03-20")], [("chk", 1)])
+        self.ok("mark_card_updated", account="chk", key="stream")
+        checklist = self.ok("card_subscriptions", account="chk", as_of="2026-03-20")
+        self.assertEqual((checklist["updatedCount"], checklist["active"][0]["subscription"]["key"]), (1, "stream"))
+        self.ok("mark_card_updated", account="chk", key="stream", clear=True)
+        self.assertEqual(self.ok("card_subscriptions", account="chk", as_of="2026-03-20")["updatedCount"], 0)
+
     def test_errors_are_flagged(self):
         text, err = self.tool("get_account", id="nope")
         self.assertTrue(err)

@@ -172,6 +172,7 @@ struct PhoneAccountsView: View {
             accountSection("Cash", model.cashAccounts)
             accountSection("Credit", model.creditAccounts)
             accountSection("Tracking", model.trackingAccounts)
+            subscriptionsSection
             Section("Sync") {
                 Text(model.syncStatus).foregroundStyle(ThemeColor.dim)
                 if model.syncConfigured {
@@ -179,7 +180,24 @@ struct PhoneAccountsView: View {
                     Button(model.refreshingBank ? "Asking the bank…" : "Refresh bank") { Task { await model.refreshBank() } }.disabled(model.refreshingBank)
                 } else { NavigationLink("Set up sync") { PhoneSyncSetupView() } }
             }.listRowBackground(ThemeColor.card.view)
-        }.listSurface().navigationTitle("Accounts").toolbar { ToolbarItem(placement: .topBarTrailing) { AddButton(action: add) } }
+        }.rowsInList().listSurface().navigationTitle("Accounts").toolbar { ToolbarItem(placement: .topBarTrailing) { AddButton(action: add) } }
+    }
+
+    /// Each account with subscriptions on it, opening the checklist for replacing its card.
+    @ViewBuilder private var subscriptionsSection: some View {
+        let cards = model.cardSummaries()
+        if !cards.isEmpty {
+            Section("Subscriptions by card") {
+                ForEach(cards, id: \.accountID) { c in
+                    NavigationLink {
+                        CardChecklistView(accountID: c.accountID).navigationTitle(c.accountName).navigationBarTitleDisplayMode(.inline)
+                    } label: {
+                        ListRow(c.accountName, subtitle: c.updated == 0 ? nil : "\(c.updated) updated to a new card", value: "\(c.active)")
+                    }
+                }
+                .listRowBackground(ThemeColor.card.view)
+            }
+        }
     }
 
     @ViewBuilder private func accountSection(_ title: String, _ accounts: [Account]) -> some View {

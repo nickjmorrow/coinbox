@@ -9,6 +9,8 @@ struct SubscriptionsView: View {
     @Environment(AppModel.self) private var model
     @State private var showStopped = false
     @State private var showIgnored = false
+    /// The account whose card checklist is showing; nil shows every subscription.
+    @State private var accountID: String?
 
     var body: some View {
         let report = model.subscriptions()
@@ -16,7 +18,17 @@ struct SubscriptionsView: View {
         VStack(spacing: 0) {
             header(report, unreviewed: all.filter { $0.state == .active && $0.decision == nil }.count)
             Divider().overlay(ThemeColor.line)
-            ScrollView {
+            if let accountID {
+                CardChecklistView(accountID: accountID)
+            } else {
+                review(all)
+            }
+        }
+        .screenSurface()
+    }
+
+    private func review(_ all: [Subscription]) -> some View {
+        ScrollView {
                 LazyVStack(alignment: .leading, spacing: Space.xl) {
                     if all.isEmpty { Text("No regular charges found yet.").foregroundStyle(ThemeColor.dim) }
                     section("To review", all.filter { $0.state == .active && $0.decision == nil })
@@ -29,8 +41,6 @@ struct SubscriptionsView: View {
                 }
                 .padding(.horizontal, Space.l).padding(.vertical, Space.l)
             }
-        }
-        .screenSurface()
     }
 
     // MARK: header
@@ -39,17 +49,36 @@ struct SubscriptionsView: View {
         VStack(alignment: .leading, spacing: Space.m) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Subscriptions").textRole(.title)
+                accountMenu
                 Spacer()
-                if let r {
+                if let r, accountID == nil {
                     figure("A month", r.monthlyTotal, ThemeColor.text)
                     figure("A year", r.yearlyTotal, ThemeColor.text)
                     if r.monthlySavings > 0 { figure("Cancelling saves", r.monthlySavings, ThemeColor.done, suffix: "/mo") }
                 }
             }
-            Text(unreviewed == 0 ? "Everything still charging has a decision." : "\(unreviewed) to review. Keep, cancel, or set aside what isn't a subscription (rent, utilities).")
+            Text(accountID != nil ? "What's billed to \(model.accountName(accountID ?? "")), as a checklist for replacing its card."
+                : unreviewed == 0 ? "Everything still charging has a decision." : "\(unreviewed) to review. Keep, cancel, or set aside what isn't a subscription (rent, utilities).")
                 .foregroundStyle(ThemeColor.dim)
         }
         .padding(.horizontal, Space.l).padding(.vertical, Space.l).background(ThemeColor.bar)
+    }
+
+    /// All subscriptions, or the ones billed to one account (for replacing its card).
+    private var accountMenu: some View {
+        Menu {
+            Button("All subscriptions") { accountID = nil }
+            Section("By card") {
+                ForEach(model.cardSummaries(), id: \.accountID) { c in
+                    Button("\(c.accountName) (\(c.active))") { accountID = c.accountID }
+                }
+            }
+        } label: {
+            Chip(accountID.map { model.accountName($0) } ?? "All", trailingSystemImage: "chevron.down", tone: .accent)
+        }
+        .menuStyle(.button).buttonStyle(.plain).fixedSize()
+        .accessibilityLabel("Show subscriptions for")
+        .accessibilityValue(accountID.map { model.accountName($0) } ?? "All accounts")
     }
 
     private func figure(_ title: String, _ amount: Milliunits, _ color: ThemeColor, suffix: String = "") -> some View {
