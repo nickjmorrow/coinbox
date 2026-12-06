@@ -167,14 +167,8 @@ struct PayeeRow: View {
             CategoryPicker(title: "Default category", selection: Binding(get: { payee.defaultCategoryID }, set: { var p = payee; p.defaultCategoryID = $0; model.save(p) }), inline: true)
                 .dropdownStyle(.valueOnly).frame(width: 220, alignment: .leading)
             let locked = Binding(get: { payee.defaultLocked }, set: { var p = payee; p.defaultLocked = $0; model.save(p) })
-            HStack(spacing: 0) {
-                CheckBox(isOn: locked, label: "Lock \(payee.name)'s default")
-                // CheckBox has no label of its own yet, so the word toggles it too, as a checkbox label does.
-                Button { locked.wrappedValue.toggle() } label: { Text("Lock").foregroundStyle(ThemeColor.dim) }
-                    .buttonStyle(.plain)
-                    .accessibilityHidden(true)
-            }
-            .help("A locked default never changes by itself.")
+            CheckBox("Lock", isOn: locked, accessibilityLabel: "Lock \(payee.name)'s default")
+                .help("A locked default never changes by itself.")
         }
     }
 }
