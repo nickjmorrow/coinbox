@@ -16,7 +16,7 @@ packages:
   # The widget draws from the same tokens as the app; keep the version in step with UI/Package.swift.
   SharedUI:
     url: https://github.com/nickjmorrow/shared-ui
-    from: 0.10.0
+    from: 0.11.0
 schemes:
   # Running from Xcode installs the optimized build: a Debug build of the app, CoinboxCore and GRDB is far slower on the phone.
   CoinboxiOS:
