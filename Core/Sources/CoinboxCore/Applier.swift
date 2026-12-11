@@ -5,6 +5,24 @@ enum Applier {
     /// Applies one op and returns the op that undoes it.
     static func apply(_ op: Op, in db: Database) throws -> Op {
         switch op {
+        case .putMonthNote, .deleteMonthNote, .putAccount, .deleteAccount, .putPayee, .deletePayee, .putRule, .deleteRule, .putTransaction, .deleteTransaction:
+            return try applyRecord(op, db)
+        case .putCategoryGroup, .deleteCategoryGroup, .putCategory, .deleteCategory, .putAssignment, .deleteAssignment, .putTarget, .deleteTarget:
+            return try applyBudget(op, db)
+        case .putCardTerms, .deleteCardTerms, .putAmazonLink, .deleteAmazonLink, .putSubscriptionMark, .deleteSubscriptionMark, .putCardUpdate, .deleteCardUpdate:
+            return try applyCard(op, db)
+        case .putIncome, .deleteIncome, .putForecastSettings, .deleteForecastSettings, .putForecastBaseline, .deleteForecastBaseline:
+            return try applyPlan(op, db)
+        case let .batch(ops):
+            var inverses: [Op] = []
+            for o in ops { inverses.append(try apply(o, in: db)) }
+            return .batch(inverses.reversed())
+        }
+    }
+
+    /// Month notes, accounts, payees, rules and transactions.
+    private static func applyRecord(_ op: Op, _ db: Database) throws -> Op {
+        switch op {
         case let .putMonthNote(n):
             let previous = try Store.monthNote(n.month, db)
             try Store.writeMonthNote(n, db)
@@ -23,6 +41,39 @@ enum Applier {
             if n > 0 { throw CoinboxError.hasHistory("account \(id) has \(n) transactions; delete them first, or close the account instead") }
             try db.execute(sql: "DELETE FROM accounts WHERE id = ?", arguments: [id])
             return .putAccount(previous)
+        case let .putPayee(p):
+            let previous = try Store.payee(p.id, db)
+            try Store.writePayee(p, db)
+            return previous.map(Op.putPayee) ?? .deletePayee(id: p.id)
+        case let .deletePayee(id):
+            guard let previous = try Store.payee(id, db) else { throw CoinboxError.notFound("payee \(id)") }
+            try db.execute(sql: "DELETE FROM payees WHERE id = ?", arguments: [id])
+            return .putPayee(previous)
+        case let .putRule(r):
+            let previous = try Store.rule(r.id, db)
+            try Store.writeRule(r, db)
+            return previous.map(Op.putRule) ?? .deleteRule(id: r.id)
+        case let .deleteRule(id):
+            guard let previous = try Store.rule(id, db) else { throw CoinboxError.notFound("rule \(id)") }
+            try db.execute(sql: "DELETE FROM rules WHERE id = ?", arguments: [id])
+            return .putRule(previous)
+        case let .putTransaction(t):
+            try validate(t, in: db)
+            let previous = try Store.transaction(t.id, db)
+            try Store.writeTransaction(t, db)
+            return previous.map(Op.putTransaction) ?? .deleteTransaction(id: t.id)
+        case let .deleteTransaction(id):
+            guard let previous = try Store.transaction(id, db) else { throw CoinboxError.notFound("transaction \(id)") }
+            try db.execute(sql: "DELETE FROM transactions WHERE id = ?", arguments: [id])
+            return .putTransaction(previous)
+        default:
+            preconditionFailure("\(op) is not handled by applyRecord")
+        }
+    }
+
+    /// Category groups, categories, assignments and targets.
+    private static func applyBudget(_ op: Op, _ db: Database) throws -> Op {
+        switch op {
         case let .putCategoryGroup(g):
             let previous = try Store.group(g.id, db)
             try Store.writeGroup(g, db)
@@ -46,14 +97,6 @@ enum Applier {
             if uses > 0 { throw CoinboxError.hasHistory("category \(id) is used by assignments, a target or transactions; remove those first") }
             try db.execute(sql: "DELETE FROM categories WHERE id = ?", arguments: [id])
             return .putCategory(previous)
-        case let .putPayee(p):
-            let previous = try Store.payee(p.id, db)
-            try Store.writePayee(p, db)
-            return previous.map(Op.putPayee) ?? .deletePayee(id: p.id)
-        case let .deletePayee(id):
-            guard let previous = try Store.payee(id, db) else { throw CoinboxError.notFound("payee \(id)") }
-            try db.execute(sql: "DELETE FROM payees WHERE id = ?", arguments: [id])
-            return .putPayee(previous)
         case let .putAssignment(a):
             guard MonthKey(a.month) != nil else { throw CoinboxError.invalid("month must look like 2026-01") }
             guard let c = try Store.category(a.categoryID, db) else { throw CoinboxError.notFound("category \(a.categoryID)") }
@@ -77,15 +120,14 @@ enum Applier {
             guard let previous = try Store.target(categoryID, db) else { throw CoinboxError.notFound("target \(categoryID)") }
             try db.execute(sql: "DELETE FROM targets WHERE category_id = ?", arguments: [categoryID])
             return .putTarget(previous)
-        case let .putTransaction(t):
-            try validate(t, in: db)
-            let previous = try Store.transaction(t.id, db)
-            try Store.writeTransaction(t, db)
-            return previous.map(Op.putTransaction) ?? .deleteTransaction(id: t.id)
-        case let .deleteTransaction(id):
-            guard let previous = try Store.transaction(id, db) else { throw CoinboxError.notFound("transaction \(id)") }
-            try db.execute(sql: "DELETE FROM transactions WHERE id = ?", arguments: [id])
-            return .putTransaction(previous)
+        default:
+            preconditionFailure("\(op) is not handled by applyBudget")
+        }
+    }
+
+    /// Card terms, Amazon links, subscription decisions and new-card updates.
+    private static func applyCard(_ op: Op, _ db: Database) throws -> Op {
+        switch op {
         case let .putCardTerms(t):
             guard let a = try Store.account(t.accountID, db), a.kind == .creditCard else { throw CoinboxError.invalid("card terms belong to a credit card account") }
             guard t.aprBasisPoints >= 0, t.minimumPayment >= 0 else { throw CoinboxError.invalid("the rate and minimum can't be negative") }
@@ -128,6 +170,14 @@ enum Applier {
             guard let previous = try Store.cardUpdate(accountID: accountID, key: key, db) else { throw CoinboxError.notFound("new-card update for \(key)") }
             try db.execute(sql: "DELETE FROM card_updates WHERE account_id = ? AND key = ?", arguments: [accountID, key])
             return .putCardUpdate(previous)
+        default:
+            preconditionFailure("\(op) is not handled by applyCard")
+        }
+    }
+
+    /// Incomes and the forecast.
+    private static func applyPlan(_ op: Op, _ db: Database) throws -> Op {
+        switch op {
         case let .putIncome(i):
             try Store.validate(i, db)
             let previous = try Store.income(i.id, db)
@@ -151,18 +201,8 @@ enum Applier {
             guard let previous: ForecastBaseline = try Store.forecastValue("baseline", db) else { throw CoinboxError.notFound("forecast plan") }
             try db.execute(sql: "DELETE FROM forecast WHERE key = 'baseline'")
             return .putForecastBaseline(previous)
-        case let .putRule(r):
-            let previous = try Store.rule(r.id, db)
-            try Store.writeRule(r, db)
-            return previous.map(Op.putRule) ?? .deleteRule(id: r.id)
-        case let .deleteRule(id):
-            guard let previous = try Store.rule(id, db) else { throw CoinboxError.notFound("rule \(id)") }
-            try db.execute(sql: "DELETE FROM rules WHERE id = ?", arguments: [id])
-            return .putRule(previous)
-        case let .batch(ops):
-            var inverses: [Op] = []
-            for o in ops { inverses.append(try apply(o, in: db)) }
-            return .batch(inverses.reversed())
+        default:
+            preconditionFailure("\(op) is not handled by applyPlan")
         }
     }
 

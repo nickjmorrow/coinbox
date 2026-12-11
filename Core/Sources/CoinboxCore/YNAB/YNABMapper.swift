@@ -187,7 +187,16 @@ public enum YNABMapper {
             if toRTA { out.transactions[out.transactions.count - 1].categoryID = Category.readyToAssignID }
         }
 
-        // Assignments, opening assignments, month notes
+        mapMonths(s, categoryMap: categoryMap, into: &out, warnings: &warnings)
+
+        out.report.warnings = warnings
+        out.report.counts = ["accounts": out.accounts.count, "groups": out.groups.count, "categories": out.categories.count, "payees": out.payees.count,
+                             "assignments": out.assignments.count, "targets": out.targets.count, "transactions": out.transactions.count, "monthNotes": out.monthNotes.count]
+        return out
+    }
+
+    /// Assignments, opening assignments (what each category carried into the first month) and month notes.
+    private static func mapMonths(_ s: YNABSnapshot, categoryMap: [String: String?], into out: inout YNABDesired, warnings: inout [String]) {
         let firstMonth = s.months.compactMap(\.key).min()
         for m in s.months {
             guard let key = m.key else { continue }
@@ -204,10 +213,5 @@ public enum YNABMapper {
             }
             if let note = m.note, !note.isEmpty { out.monthNotes.append(MonthNote(month: key.string, text: note)) }
         }
-
-        out.report.warnings = warnings
-        out.report.counts = ["accounts": out.accounts.count, "groups": out.groups.count, "categories": out.categories.count, "payees": out.payees.count,
-                             "assignments": out.assignments.count, "targets": out.targets.count, "transactions": out.transactions.count, "monthNotes": out.monthNotes.count]
-        return out
     }
 }
