@@ -52,9 +52,11 @@ CLI/.build/release/coinbox --help
 
 ```bash
 scripts/seed-demo.sh /tmp/coinbox-demo.sqlite      # needs the release CLI above
-scripts/build-mac.sh                                # generates App/Coinbox.xcodeproj and builds into App/build.noindex
+scripts/build-mac.sh                                # generates App/Coinbox.xcodeproj and builds into App/build.noindex (build only)
 open -n --env COINBOX_DB=/tmp/coinbox-demo.sqlite App/build.noindex/Build/Products/Debug/Coinbox.app
 ```
+
+To install the Mac app into /Applications: `scripts/install-mac [Release|Debug]` (default Release). If Coinbox is running it is never quit: the build is staged beside it and the app swaps it in by itself.
 
 Without `COINBOX_DB` the apps and CLI use `~/Library/Application Support/Coinbox/coinbox.sqlite`.
 
