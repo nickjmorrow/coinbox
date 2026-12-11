@@ -136,6 +136,8 @@ struct CategoryRow: View {
         }
         .padding(.horizontal, Space.l).padding(.vertical, Space.s)
         .contentShape(Rectangle())
+        // A half-typed assigned amount or move (the popover isn't a sheet, so LiveReload can't see it by itself).
+        .holdsLiveReload(focused || showMove)
         .contextMenu {
             Button("Edit…", action: edit)
             Button("Move up") { model.move(category, by: -1) }

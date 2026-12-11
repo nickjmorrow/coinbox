@@ -8,6 +8,7 @@ struct CoinboxMacApp: App {
 
     init() {
         SharedTheme.appDefault = .coinbox
+        LiveReload.start()
         do { _model = State(initialValue: try AppModel.openDefault()) } catch { fatalError("Can't open the Coinbox database: \(error)") }
     }
 
