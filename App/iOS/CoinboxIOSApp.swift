@@ -23,7 +23,8 @@ struct CoinboxIOSApp: App {
 
     var body: some Scene {
         WindowGroup {
-            PhoneRootView().environment(model)
+            PhoneRootView(appGroup: WidgetSnapshot.group).environment(model)
+                .followsLookIcons(appGroup: WidgetSnapshot.group)
                 .onAppear { model.startWatching(); model.startAutoSync(interval: 120); publish() }
                 .onChange(of: model.summary) { _, _ in publish() }
                 .onChange(of: model.pinned) { _, _ in publish() }

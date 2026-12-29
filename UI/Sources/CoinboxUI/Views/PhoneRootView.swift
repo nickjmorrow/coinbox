@@ -8,15 +8,17 @@ public struct PhoneRootView: View {
     @Environment(AppModel.self) private var model
     @State private var tab = 0
     @State private var adding = false
+    private let appGroup: String?
 
-    public init() {}
+    /// `appGroup` is the group the widgets read, so the season look chosen here reaches them too.
+    public init(appGroup: String? = nil) { self.appGroup = appGroup }
 
     public var body: some View {
         TabView(selection: $tab) {
             Tab("Plan", systemImage: "chart.pie", value: 0) { NavigationStack { PhonePlanView(add: { adding = true }) } }
             Tab("Approve", systemImage: "checkmark.circle", value: 1) { NavigationStack { PhoneApproveView(add: { adding = true }) } }.badge(model.unapprovedCount)
             Tab("Forecast", systemImage: "chart.line.uptrend.xyaxis", value: 3) { NavigationStack { ForecastView().navigationTitle("Forecast") } }
-            Tab("Accounts", systemImage: "building.columns", value: 2) { NavigationStack { PhoneAccountsView(add: { adding = true }) } }
+            Tab("Accounts", systemImage: "building.columns", value: 2) { NavigationStack { PhoneAccountsView(appGroup: appGroup, add: { adding = true }) } }
         }
         .sheet(isPresented: $adding) { AddTransactionView() }
         .sharedTheme(.coinbox)
@@ -165,6 +167,7 @@ struct PhoneMoveMoneyView: View {
 }
 
 struct PhoneAccountsView: View {
+    let appGroup: String?
     let add: () -> Void
     @Environment(AppModel.self) private var model
     var body: some View {
@@ -179,6 +182,9 @@ struct PhoneAccountsView: View {
                     Button(model.syncing ? "Syncing…" : "Sync now") { Task { await model.syncNow() } }.disabled(model.syncing)
                     Button(model.refreshingBank ? "Asking the bank…" : "Refresh bank") { Task { await model.refreshBank() } }.disabled(model.refreshingBank)
                 } else { NavigationLink("Set up sync") { PhoneSyncSetupView() } }
+            }.listRowBackground(ThemeColor.card.view)
+            Section("Appearance") {
+                SeasonIconsRow(appGroup: appGroup)
             }.listRowBackground(ThemeColor.card.view)
         }.rowsInList().listSurface().navigationTitle("Accounts").toolbar { ToolbarItem(placement: .topBarTrailing) { AddButton(action: add) } }
     }
