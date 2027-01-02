@@ -37,11 +37,11 @@ struct ForecastGroup: ParsableCommand {
     }
 
     struct ResetSettings: ParsableCommand {
-        static let configuration = CommandConfiguration(commandName: "reset-settings", abstract: "Put every threshold back to the sources' defaults.")
+        static let configuration = CommandConfiguration(commandName: "reset-settings", abstract: "Put every threshold back to the sources' defaults. Your goals and account choices stay.")
         @OptionGroup var global: GlobalOptions
         func run() throws {
             let c = try global.open()
-            try c.perform([.deleteForecastSettings], author: global.author)
+            try c.perform([.putForecastSettings(try c.forecastSettings().resettingThresholds())], author: global.author)
             try Output.json(try c.forecastSettings())
         }
     }

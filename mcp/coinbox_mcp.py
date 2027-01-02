@@ -87,17 +87,19 @@ TOOLS["put_income"] = (*S(f"Create or replace an income (a job's pay schedule). 
 TOOLS["paydays"] = (*S("The paydays of one income between two dates (default: today through a year from today).", id=("string", "Income id"), from_date=("string", "First day YYYY-MM-DD", "opt"), through=("string", "Last day YYYY-MM-DD", "opt")),
                     lambda a: positional(opt(opt(["income", "paydays"], "--from", a.get("from_date")), "--through", a.get("through")), a["id"]))
 FORECAST_SETTINGS_SHAPE = ("{starterFundFloor, starterFundMonths, highInterestAPRBasisPoints, emergencyFundMonths, iraAnnualLimit, hsaAnnualLimit, retirementPlanAnnualLimit, "
-                           "retirementSavingsRateBasisPoints, reservedCash, emergencyAccountID, iraAccountID, hsaAccountID}: amounts in milliunits, rates in basis points (1000 = 10%); "
-                           "give only the keys to change, null clears an account")
+                           "retirementSavingsRateBasisPoints, reservedCash, emergencyAccountID, iraAccountID, hsaAccountID, emergencyFundAmount, spendingBasis, goals}: amounts in milliunits, rates in basis points (1000 = 10%); "
+                           "spendingBasis is automatic, history or targets; goals is the whole list in funding order, each {id, name, amount, due?: YYYY-MM-DD, accountID?: tracking account}; "
+                           "give only the keys to change, null clears an account or the set emergency fund amount")
 TOOLS.update({
-    "forecast": (*S("Every account projected paycheck by paycheck under published general guidance (docs/forecast-rules.md): the steps with their status and completion dates, "
+    "forecast": (*S("Every account projected paycheck by paycheck under published general guidance (docs/forecast-rules.md): the steps with their status, progress, monthly pace and completion dates, living costs from spending history and from targets, where things stand in a year, "
+                    "suggested values for each setting, "
                     "each account's line, each paycheck's moves, the retirement savings rate and warnings. Not individual financial advice; say so when presenting it.",
                     from_date=("string", "Start day YYYY-MM-DD (default today)", "opt"), months=("integer", "Months to project (default 12)", "opt")),
                  lambda a: opt(opt(["forecast", "show"], "--from", a.get("from_date")), "--months", a.get("months"))),
     "get_forecast_settings": (*S("The forecast's thresholds (defaults are the cited sources' values)."), lambda a: ["forecast", "settings"]),
     "update_forecast_settings": (*S(f"Change some forecast thresholds or account choices: {FORECAST_SETTINGS_SHAPE}", settings=("object", FORECAST_SETTINGS_SHAPE)),
                                  lambda a: put_json(["forecast", "settings"], a, "settings")),
-    "reset_forecast_settings": (*S("Put every forecast threshold back to the sources' defaults."), lambda a: ["forecast", "reset-settings"]),
+    "reset_forecast_settings": (*S("Put every forecast threshold back to the sources' defaults (goals and account choices stay)."), lambda a: ["forecast", "reset-settings"]),
     "set_forecast_plan": (*S("Save the forecast as it stands as the plan that actual balances are compared against (replaces the saved plan).",
                              from_date=("string", "Start day YYYY-MM-DD (default today)", "opt"), months=("integer", "Months to project (default 12)", "opt")),
                           lambda a: opt(opt(["forecast", "set-plan"], "--from", a.get("from_date")), "--months", a.get("months"))),

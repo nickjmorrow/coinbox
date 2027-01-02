@@ -48,4 +48,20 @@ for d in 100 86 72 58 44; do sub "mk$d" chk "$(date -v-${d}d +%Y-%m-%d)" 64000 "
 sub nd1 chk "$(date -v-23m +%Y-%m)-02" 120000 "Newsdaily"
 sub nd2 chk "$(date -v-11m +%Y-%m)-02" 120000 "Newsdaily"
 c card-updated --account chk "raw:cloudlocker"
+# Invented pay, six earlier months of spending, one big purchase and two goals, for the forecast.
+c account put --json '{"id":"ira","name":"Roth IRA","kind":"asset","onBudget":false}'
+next="$(date -v+6d +%Y-%m-%d)"
+c income put --json "{\"id\":\"job\",\"name\":\"Example Co\",\"netPay\":2100000,\"grossPay\":3000000,\"cadence\":{\"type\":\"biweekly\"},\"nextPayDate\":\"$next\",\"depositAccountID\":\"chk\",\"deductions\":[{\"kind\":\"retirement\",\"name\":\"401(k)\",\"amount\":120000,\"employerAmount\":90000,\"fullMatchAmount\":120000}]}"
+c card-terms put --account visa --apr 22 --minimum 35
+spent() { c transaction put --json "{\"id\":\"$1\",\"accountID\":\"chk\",\"date\":\"$2\",\"amount\":-$3,\"categoryID\":\"$4\",\"cleared\":\"cleared\",\"rawPayee\":\"$5\"}"; }
+for i in 1 2 3 4 5 6; do
+  m="$(date -v-${i}m +%Y-%m)"
+  spent "hr$i" "$m-01" 1400000 rent "LANDLORD LLC"
+  spent "hg$i" "$m-08" $((520000 + i * 9000)) groc "CORNER MARKET"
+  spent "he$i" "$m-16" $((140000 + i * 4000)) eat "SUSHI PLACE"
+  spent "hp$i" "$m-15" 90000 power "CITY POWER AND LIGHT"
+  c transaction put --json "{\"id\":\"hi$i\",\"accountID\":\"chk\",\"date\":\"$m-03\",\"amount\":1900000,\"categoryID\":\"ready-to-assign\",\"cleared\":\"cleared\",\"rawPayee\":\"PAYROLL\"}"
+done
+spent big1 "$(date -v-3m +%Y-%m)-21" 1850000 fun "FURNITURE BARN"
+c forecast settings --json "{\"goals\":[{\"id\":\"trip\",\"name\":\"Summer trip\",\"amount\":4000000,\"due\":\"$(date -v+14m +%Y-%m-%d)\"},{\"id\":\"bike\",\"name\":\"New bike\",\"amount\":1500000}]}"
 echo "seeded $db"

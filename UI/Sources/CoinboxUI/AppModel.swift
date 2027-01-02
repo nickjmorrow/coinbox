@@ -307,7 +307,7 @@ public final class AppModel {
 
     @discardableResult
     public func save(_ settings: ForecastSettings) -> Bool { perform([.putForecastSettings(settings)]) }
-    public func resetForecastSettings() { perform([.deleteForecastSettings]) }
+    public func resetForecastSettings() { perform([.putForecastSettings(forecastSettings.resettingThresholds())]) }
 
     /// Saves the forecast as it stands as the plan to compare actual balances against.
     public func setForecastPlan(months: Int) {

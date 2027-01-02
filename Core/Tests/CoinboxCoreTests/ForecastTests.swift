@@ -71,12 +71,13 @@ import Testing
         try f.tx("chk", "2026-12-20", 50000, Category.readyToAssignID)
         var fc = try f.c.forecast(from: "2027-01-01", months: 13)
         #expect(line(fc, "forecast:ira").points.first?.balance == usd(7500) && line(fc, "forecast:ira").points.last?.balance == usd(15000))
-        #expect(step(fc, 5).status == .done && step(fc, 6).status == .skipped)
+        // The cash is there, but money that has to move isn't done until it has moved.
+        #expect(step(fc, 5).status != .done && step(fc, 5).completesOn == "2027-01-01" && step(fc, 6).status == .skipped)
 
         var s = ForecastSettings(); s.hsaAccountID = "h"
         try f.c.perform([.putForecastSettings(s)], author: .mac)
         fc = try f.c.forecast(from: "2027-01-01", months: 1)
-        #expect(line(fc, "h").points.first?.balance == usd(4500) && step(fc, 6).status == .done)
+        #expect(line(fc, "h").points.first?.balance == usd(4500) && step(fc, 6).completesOn == "2027-01-01")
     }
 
     @Test func noIncomeAndAMissingRateAreWarnings() throws {
